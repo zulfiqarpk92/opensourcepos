@@ -21,7 +21,11 @@ class Sales extends Secure_Controller
 	public function index()
 	{
 		$this->session->set_userdata('allow_temp_items', 1);
-		$this->_reload();
+    $sale_id = $this->sale_lib->get_sale_id();
+    if($sale_id > 0){
+      $this->sale_lib->clear_all();
+    }
+    $this->_reload();
 	}
 
 	public function manage()
@@ -1489,5 +1493,12 @@ class Sales extends Secure_Controller
 
 		return NULL;
 	}
+  
+  public function editdetail($sale_id){
+    
+    $data = $this->_load_sale_data($sale_id);
+    $this->_reload();
+		// $this->sale_lib->clear_all();
+  }
 }
 ?>
