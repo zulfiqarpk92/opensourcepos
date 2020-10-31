@@ -33,12 +33,16 @@
       </tr>
     </thead>
     <tbody>
-      <?php foreach ($report_data as $rowName => $row) { ?>
+      <?php foreach ($report_data as $rowName => $row){
+        if($rowName != 'Inventory_Value'){ ?>
         <tr>
-          <td><?php echo str_replace('_', ' ', $rowName) ?></td>
+          <td>
+            <?php echo str_replace('_', ' ', $rowName) ?>
+            <span class="pull-right"><?php echo in_array($rowName, ['Investment', 'Sale_Payments']) ? '+' : '-'; ?></span>
+          </td>
           <td><?php echo to_currency($row) ?></td>
         </tr>
-      <?php } ?>
+      <?php }} ?>
     </tbody>
   </table>
 </div>
