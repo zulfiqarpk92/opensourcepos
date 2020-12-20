@@ -6,6 +6,19 @@
 	<fieldset id="supplier_basic_info">
     
     <input type="hidden" name="add_payment" value="1" />
+
+    <div class="form-group form-group-sm">
+			<?php echo form_label($this->lang->line('common_date'), 'payment_date', array('class' => 'required control-label col-xs-3')); ?>
+			<div class='col-xs-8'>
+				<?php echo form_input(array(
+					'name'  => 'payment_date',
+					'id'    => 'payment_date',
+					'class' => 'datetime form-control input-sm',
+          'value' => ''
+        )); ?>
+			</div>
+    </div>
+
     <div class="form-group form-group-sm">
 			<?php echo form_label('Amount', 'amount_tendered', array('class' => 'required control-label col-xs-3')); ?>
 			<div class='col-xs-8'>
@@ -17,17 +30,6 @@
         )); ?>
 			</div>
 		</div>
-    <div class="form-group form-group-sm">
-			<?php echo form_label('Date', 'payment_date', array('class' => 'required control-label col-xs-3')); ?>
-			<div class='col-xs-8'>
-				<?php echo form_input(array(
-					'name'  => 'payment_date',
-					'id'    => 'payment_date',
-					'class' => 'datetime form-control input-sm',
-          'value' => ''
-        )); ?>
-			</div>
-    </div>
 
 		<div class="form-group form-group-sm">	
 			<?php echo form_label('Reference', 'reference', array('class'=>'control-label col-xs-3')); ?>
@@ -42,7 +44,7 @@
 		</div>
 
     <div class="form-group form-group-sm">	
-      <?php echo form_label('Comments', 'comments', array('class'=>'control-label col-xs-3')); ?>
+      <?php echo form_label($this->lang->line('common_comments'), 'comments', array('class'=>'control-label col-xs-3')); ?>
       <div class='col-xs-8'>
         <?php echo form_textarea(array(
           'name'  => 'comments',
