@@ -134,12 +134,24 @@ class Customer extends Person
 		$this->db->where('sales.sale_status', COMPLETED);
 		$this->db->group_by('sales.customer_id');
 
-		$stat = $this->db->get()->row();
+		$stats = $this->db->get()->row();
 
 		// drop the temporary table to contain memory consumption as it's no longer required
 		$this->db->query('DROP TEMPORARY TABLE IF EXISTS ' . $this->db->dbprefix('sales_items_temp'));
 
-		return $stat;
+    if(empty($stats))
+    {
+      //create object with empty properties.
+      $stats = new stdClass;
+      $stats->total = 0;
+      $stats->cash_payment = 0;
+      $stats->min = 0;
+      $stats->max = 0;
+      $stats->average = 0;
+      $stats->avg_discount = 0;
+      $stats->quantity = 0;
+    }
+		return $stats;
 	}
 
 	/*
