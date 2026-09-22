@@ -20,6 +20,7 @@ class Customers extends Persons
 	public function index()
 	{
 		$data['table_headers'] = $this->xss_clean(get_customer_manage_table_headers());
+		$data['filters'] = array('is_deleted' => $this->lang->line('common_deleted'));
 
 		$this->load->view('people/manage', $data);
 	}
@@ -47,8 +48,15 @@ class Customers extends Persons
 		$sort   = $this->input->get('sort');
 		$order  = $this->input->get('order');
 
-		$customers = $this->Customer->search($search, $limit, $offset, $sort, $order);
-		$total_rows = $this->Customer->get_found_rows($search);
+		$filters = array('is_deleted' => FALSE);
+		$filter_input = $this->input->get('filters');
+		if(is_array($filter_input))
+		{
+			$filters = array_merge($filters, array_fill_keys($filter_input, TRUE));
+		}
+
+		$customers = $this->Customer->search($search, $limit, $offset, $sort, $order, FALSE, $filters);
+		$total_rows = $this->Customer->get_found_rows($search, $filters);
 
 		$data_rows = array();
 		foreach($customers->result() as $person)
@@ -395,6 +403,21 @@ class Customers extends Persons
 		else
 		{
 			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('customers_cannot_be_deleted')));
+		}
+	}
+
+	public function restore()
+	{
+		$customers_to_restore = $this->input->post('ids');
+
+		if($this->Customer->undelete_list($customers_to_restore))
+		{
+			echo json_encode(array('success' => TRUE,
+				'message' => $this->lang->line('common_successful_undeleted') . ' ' . count($customers_to_restore) . ' ' . $this->lang->line('customers_one_or_multiple')));
+		}
+		else
+		{
+			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('common_cannot_be_undeleted')));
 		}
 	}
 

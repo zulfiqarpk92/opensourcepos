@@ -203,6 +203,16 @@ class Labor extends Person
 		return $this->db->update('labors', array('deleted' => 1));
  	}
 
+	/*
+	Restores a list of labors
+	*/
+	public function undelete_list($labor_ids)
+	{
+		$this->db->where_in('person_id', $labor_ids);
+
+		return $this->db->update('labors', array('deleted' => 0));
+	}
+
  	/*
 	Get search suggestions to find labors
 	*/
@@ -264,15 +274,15 @@ class Labor extends Person
  	/*
 	Gets rows
 	*/
-	public function get_found_rows($search)
+	public function get_found_rows($search, $filters = array())
 	{
-		return $this->search($search, 0, 0, 'last_name', 'asc', TRUE);
+		return $this->search($search, 0, 0, 'last_name', 'asc', TRUE, $filters);
 	}
 
 	/*
 	Performs a search on labors
 	*/
-	public function search($search, $rows = 0, $limit_from = 0, $sort = 'last_name', $order = 'asc', $count_only = FALSE)
+	public function search($search, $rows = 0, $limit_from = 0, $sort = 'last_name', $order = 'asc', $count_only = FALSE, $filters = array())
 	{
     $this->db->select('people.*, labors.*, 
     SUM(IF(labors_payments.credit = 0, 0, labors_payments.amount)) AS credit, 
@@ -287,7 +297,7 @@ class Labor extends Person
 			$this->db->or_like('phone_number', $search);
 			$this->db->or_like('CONCAT(first_name, " ", last_name)', $search);
 		$this->db->group_end();
-		$this->db->where('deleted', 0);
+		$this->db->where('deleted', !empty($filters['is_deleted']) ? 1 : 0);
 
 		// get_found_rows case
 		if($count_only == TRUE)

@@ -123,17 +123,27 @@ class Expense_category extends CI_Model
  	}
 
 	/*
+	Restores a list of expense categories
+	*/
+	public function undelete_list($expense_category_ids)
+	{
+		$this->db->where_in('expense_category_id', $expense_category_ids);
+
+		return $this->db->update('expense_categories', array('deleted' => 0));
+	}
+
+	/*
 	Gets rows
 	*/
-	public function get_found_rows($search)
+	public function get_found_rows($search, $filters = array())
 	{
-		return $this->search($search, 0, 0, 'category_name', 'asc', TRUE);
+		return $this->search($search, 0, 0, 'category_name', 'asc', TRUE, $filters);
 	}
 
 	/*
 	Perform a search on expense_category
 	*/
-	public function search($search, $rows = 0, $limit_from = 0, $sort = 'category_name', $order='asc', $count_only = FALSE)
+	public function search($search, $rows = 0, $limit_from = 0, $sort = 'category_name', $order='asc', $count_only = FALSE, $filters = array())
 	{
 		// get_found_rows case
 		if($count_only == TRUE)
@@ -146,7 +156,7 @@ class Expense_category extends CI_Model
 			$this->db->like('category_name', $search);
 			$this->db->or_like('category_description', $search);
 		$this->db->group_end();
-		$this->db->where('deleted', 0);
+		$this->db->where('deleted', !empty($filters['is_deleted']) ? 1 : 0);
 
 		// get_found_rows case
 		if($count_only == TRUE)

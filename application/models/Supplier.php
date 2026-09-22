@@ -142,6 +142,16 @@ class Supplier extends Person
 
 		return $this->db->update('suppliers', array('deleted' => 1));
  	}
+
+	/*
+	Restores a list of suppliers
+	*/
+	public function undelete_list($supplier_ids)
+	{
+		$this->db->where_in('person_id', $supplier_ids);
+
+		return $this->db->update('suppliers', array('deleted' => 0));
+	}
  	
  	/*
 	Get search suggestions to find suppliers
@@ -231,15 +241,15 @@ class Supplier extends Person
  	/*
 	Gets rows
 	*/
-	public function get_found_rows($search)
+	public function get_found_rows($search, $filters = array())
 	{
-		return $this->search($search, 0, 0, 'last_name', 'asc', TRUE);
+		return $this->search($search, 0, 0, 'last_name', 'asc', TRUE, $filters);
 	}
 	
 	/*
 	Perform a search on suppliers
 	*/
-	public function search($search, $rows = 0, $limit_from = 0, $sort = 'last_name', $order = 'asc', $count_only = FALSE)
+	public function search($search, $rows = 0, $limit_from = 0, $sort = 'last_name', $order = 'asc', $count_only = FALSE, $filters = array())
 	{
 		// get_found_rows case
 		if($count_only == TRUE)
@@ -267,7 +277,7 @@ class Supplier extends Person
 			$this->db->or_like('account_number', $search);
 			$this->db->or_like('CONCAT(first_name, " ", last_name)', $search);
 		$this->db->group_end();
-		$this->db->where('deleted', 0);
+		$this->db->where('deleted', !empty($filters['is_deleted']) ? 1 : 0);
 		
 		// get_found_rows case
 		if($count_only == TRUE)

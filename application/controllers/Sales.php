@@ -202,11 +202,13 @@ class Sales extends Secure_Controller
                 $data['filters'] = array('only_cash' => $this->lang->line('sales_cash_filter'),
                     'only_due' => $this->lang->line('sales_due_filter'),
                     'only_check' => $this->lang->line('sales_check_filter'),
-                    'only_invoices' => $this->lang->line('sales_invoice_filter'));
+                    'only_invoices' => $this->lang->line('sales_invoice_filter'),
+                    'is_deleted' => $this->lang->line('sales_is_deleted'));
             } else {
                 $data['filters'] = array('only_cash' => $this->lang->line('sales_cash_filter'),
                     'only_due' => $this->lang->line('sales_due_filter'),
-                    'only_check' => $this->lang->line('sales_check_filter'));
+                    'only_check' => $this->lang->line('sales_check_filter'),
+                    'is_deleted' => $this->lang->line('sales_is_deleted'));
             }
 
             $this->load->view('sales/manage', $data);
@@ -237,6 +239,7 @@ class Sales extends Secure_Controller
             'only_due' => FALSE,
             'only_check' => FALSE,
             'only_invoices' => $this->config->item('invoice_enable') && $this->input->get('only_invoices'),
+            'is_deleted' => FALSE,
             'is_valid_receipt' => $this->Sale->is_valid_receipt($search));
 
         // check if any filter is set in the multiselect dropdown

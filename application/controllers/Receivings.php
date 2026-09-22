@@ -38,7 +38,8 @@ class Receivings extends Secure_Controller
       $data['filters'] = array(
         'only_cash'   => $this->lang->line('sales_cash_filter'),
         'only_due'    => $this->lang->line('sales_due_filter'),
-        'only_check'  => $this->lang->line('sales_check_filter')
+        'only_check'  => $this->lang->line('sales_check_filter'),
+        'is_deleted'  => $this->lang->line('common_deleted')
       );
 
 			$this->load->view('receivings/manage', $data);
@@ -82,6 +83,7 @@ class Receivings extends Secure_Controller
       'only_due'          => FALSE,
       'only_check'        => FALSE,
       'only_invoices'     => $this->config->item('invoice_enable') && $this->input->get('only_invoices'),
+      'is_deleted'        => FALSE,
       'is_valid_receipt'  => $this->Receiving->is_valid_receipt($search)
     );
 
@@ -285,6 +287,26 @@ class Receivings extends Secure_Controller
 		else
 		{
 			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('receivings_cannot_be_deleted')));
+		}
+	}
+
+	public function restore($receiving_id = -1, $update_inventory = TRUE)
+	{
+		$employee_id = $this->Employee->get_logged_in_employee_info()->person_id;
+		$receiving_ids = $receiving_id == -1 ? $this->input->post('ids') : array($receiving_id);
+		if(empty($receiving_ids)){
+			echo json_encode(array('success' => FALSE, 'message' => 'No receiving ids provided'));
+			return;
+		}
+
+		if($this->Receiving->restore_list($receiving_ids, $employee_id, $update_inventory))
+		{
+			echo json_encode(array('success' => TRUE, 'message' => $this->lang->line('receivings_successfully_restored') . ' ' .
+							count($receiving_ids) . ' ' . $this->lang->line('receivings_one_or_multiple'), 'ids' => $receiving_ids));
+		}
+		else
+		{
+			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('receivings_unsuccessfully_restored')));
 		}
 	}
 

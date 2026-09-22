@@ -12,6 +12,7 @@ class Expenses_categories extends Secure_Controller
 	public function index()
 	{
 		 $data['table_headers'] = $this->xss_clean(get_expense_category_manage_table_headers());
+		 $data['filters'] = array('is_deleted' => $this->lang->line('common_deleted'));
 
 		 $this->load->view('expenses_categories/manage', $data);
 	}
@@ -27,8 +28,15 @@ class Expenses_categories extends Secure_Controller
 		$sort   = $this->input->get('sort');
 		$order  = $this->input->get('order');
 
-		$expense_categories = $this->Expense_category->search($search, $limit, $offset, $sort, $order);
-		$total_rows = $this->Expense_category->get_found_rows($search);
+		$filters = array('is_deleted' => FALSE);
+		$filter_input = $this->input->get('filters');
+		if(is_array($filter_input))
+		{
+			$filters = array_merge($filters, array_fill_keys($filter_input, TRUE));
+		}
+
+		$expense_categories = $this->Expense_category->search($search, $limit, $offset, $sort, $order, FALSE, $filters);
+		$total_rows = $this->Expense_category->get_found_rows($search, $filters);
 
 		$data_rows = array();
 		foreach($expense_categories->result() as $expense_category)
@@ -91,6 +99,20 @@ class Expenses_categories extends Secure_Controller
 		else
 		{
 			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('expenses_categories_cannot_be_deleted')));
+		}
+	}
+
+	public function restore()
+	{
+		$expense_category_to_restore = $this->input->post('ids');
+
+		if($this->Expense_category->undelete_list($expense_category_to_restore))
+		{
+			echo json_encode(array('success' => TRUE, 'message' => $this->lang->line('common_successful_undeleted') . ' ' . count($expense_category_to_restore) . ' ' . $this->lang->line('expenses_categories_one_or_multiple')));
+		}
+		else
+		{
+			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('common_cannot_be_undeleted')));
 		}
 	}
 }

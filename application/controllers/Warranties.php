@@ -14,6 +14,7 @@ class Warranties extends Secure_Controller
 		$data['table_headers'] = $this->xss_clean(get_warranties_manage_table_headers());
 
 		$data['filters'] = $this->Warranty->get_statuses();
+		$data['filters']['is_deleted'] = $this->lang->line('warranties_is_deleted');
 
 		$suppliers = array('' => $this->lang->line('warranties_all_suppliers'));
 		foreach($this->Warranty->get_suppliers()->result() as $supplier)
@@ -37,14 +38,17 @@ class Warranties extends Secure_Controller
 			'start_date' => $this->input->get('start_date'),
 			'end_date' => $this->input->get('end_date'),
 			'supplier_id' => $this->input->get('supplier_id'),
-			'is_deleted' => 0,
+			'is_deleted' => FALSE,
 			'statuses' => array()
 		);
 
 		$status_filters = $this->input->get('filters');
 		if(is_array($status_filters))
 		{
-			$status_filters = array_filter($status_filters);
+			$filters['is_deleted'] = in_array('is_deleted', $status_filters, TRUE);
+			$status_filters = array_values(array_filter($status_filters, function($filter) {
+				return $filter !== 'is_deleted' && $filter !== '';
+			}));
 			if(!empty($status_filters))
 			{
 				$filters['statuses'] = $status_filters;
@@ -281,6 +285,28 @@ class Warranties extends Secure_Controller
 			echo json_encode(array(
 				'success' => FALSE,
 				'message' => $this->lang->line('warranties_cannot_be_deleted'),
+				'ids' => $ids
+			));
+		}
+	}
+
+	public function restore()
+	{
+		$ids = $this->input->post('ids');
+
+		if($this->Warranty->undelete_list($ids))
+		{
+			echo json_encode(array(
+				'success' => TRUE,
+				'message' => $this->lang->line('common_successful_undeleted') . ' ' . count($ids) . ' ' . $this->lang->line('warranties_one_or_multiple'),
+				'ids' => $ids
+			));
+		}
+		else
+		{
+			echo json_encode(array(
+				'success' => FALSE,
+				'message' => $this->lang->line('common_cannot_be_undeleted'),
 				'ids' => $ids
 			));
 		}

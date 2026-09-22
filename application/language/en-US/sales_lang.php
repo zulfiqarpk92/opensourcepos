@@ -73,6 +73,7 @@ $lang["sales_invoice"] = "Invoice";
 $lang["sales_invoice_confirm"] = "This invoice will be sent to";
 $lang["sales_invoice_enable"] = "Invoice Number";
 $lang["sales_invoice_filter"] = "Invoices";
+$lang["sales_is_deleted"] = "Deleted";
 $lang["sales_invoice_no_email"] = "This customer does not have a valid email address.";
 $lang["sales_invoice_number"] = "Invoice #";
 $lang["sales_invoice_number_duplicate"] = "Invoice Number %1 must be unique.";

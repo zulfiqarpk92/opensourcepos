@@ -113,8 +113,9 @@ class Sale extends CI_Model
 	 */
 	public function search($search, $filters, $rows = 0, $limit_from = 0, $sort = 'sales.sale_time', $order = 'desc', $count_only = FALSE)
 	{
-		// Pick up only non-suspended records
-		$where = 'sales.sale_status = 0 AND ';
+		// Pick up completed sales by default, or canceled (deleted) sales when filtered
+		$status = !empty($filters['is_deleted']) ? CANCELED : COMPLETED;
+		$where = 'sales.sale_status = ' . $status . ' AND ';
 
 		if(empty($this->config->item('date_or_time_format')))
 		{
@@ -186,6 +187,7 @@ class Sale extends CI_Model
 					MAX(sales.sale_time) AS sale_time,
 					MAX(sales.invoice_number) AS invoice_number,
 					MAX(sales.quote_number) AS quote_number,
+					MAX(sales.sale_status) AS sale_status,
 					SUM(sales_items.quantity_purchased) AS items_purchased,
 					MAX(CONCAT(customer_p.first_name, " ", customer_p.last_name)) AS customer_name,
 					MAX(customer.company_name) AS company_name,
@@ -933,12 +935,53 @@ class Sale extends CI_Model
 	 */
 	public function restore_list($sale_ids, $employee_id, $update_inventory = TRUE)
 	{
+		$result = TRUE;
+
 		foreach($sale_ids as $sale_id)
 		{
-			$this->update_sale_status($sale_id, SUSPENDED);
+			$result &= $this->restore($sale_id, $employee_id, $update_inventory);
 		}
 
-		return TRUE;
+		return $result;
+	}
+
+	/**
+	 * Restore a canceled sale back to completed and reverse the inventory adjustment.
+	 */
+	public function restore($sale_id, $employee_id, $update_inventory = TRUE)
+	{
+		$this->db->trans_start();
+
+		$sale_status = $this->get_sale_status($sale_id);
+
+		if($update_inventory && $sale_status == CANCELED)
+		{
+			$items = $this->get_sale_items($sale_id)->result_array();
+			foreach($items as $item)
+			{
+				$cur_item_info = $this->Item->get_info($item['item_id']);
+
+				if($cur_item_info->stock_type == HAS_STOCK)
+				{
+					$inv_data = array(
+						'trans_date' => date('Y-m-d H:i:s'),
+						'trans_items' => $item['item_id'],
+						'trans_user' => $employee_id,
+						'trans_comment' => 'Restoring sale ' . $sale_id,
+						'trans_location' => $item['item_location'],
+						'trans_inventory' => -$item['quantity_purchased']
+					);
+					$this->Inventory->insert($inv_data);
+					$this->Item_quantity->change_quantity($item['item_id'], $item['item_location'], -$item['quantity_purchased']);
+				}
+			}
+		}
+
+		$this->update_sale_status($sale_id, COMPLETED);
+
+		$this->db->trans_complete();
+
+		return $this->db->trans_status();
 	}
 
 	/**

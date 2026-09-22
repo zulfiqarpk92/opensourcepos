@@ -139,27 +139,16 @@ class Employee extends Person
 	*/
 	public function delete($employee_id)
 	{
-		$success = FALSE;
-
 		//Don't let employees delete theirself
 		if($employee_id == $this->get_logged_in_employee_info()->person_id)
 		{
 			return FALSE;
 		}
 
-		//Run these queries as a transaction, we want to make sure we do all or nothing
-		$this->db->trans_start();
+		// Keep grants so a later restore returns the employee with their permissions
+		$this->db->where('person_id', $employee_id);
 
-		//Delete permissions
-		if($this->db->delete('grants', array('person_id' => $employee_id)))
-		{
-			$this->db->where('person_id', $employee_id);
-			$success = $this->db->update('employees', array('deleted' => 1));
-		}
-
-		$this->db->trans_complete();
-
-		return $success;
+		return $this->db->update('employees', array('deleted' => 1));
 	}
 
 	/*
@@ -175,22 +164,22 @@ class Employee extends Person
 			return FALSE;
 		}
 
-		//Run these queries as a transaction, we want to make sure we do all or nothing
-		$this->db->trans_start();
-
+		// Keep grants so a later restore returns the employee with their permissions
 		$this->db->where_in('person_id', $employee_ids);
-		//Delete permissions
-		if($this->db->delete('grants'))
-		{
-			//delete from employee table
-			$this->db->where_in('person_id', $employee_ids);
-			$success = $this->db->update('employees', array('deleted' => 1));
-		}
-
-		$this->db->trans_complete();
+		$success = $this->db->update('employees', array('deleted' => 1));
 
 		return $success;
  	}
+
+	/*
+	Restores a list of employees
+	*/
+	public function undelete_list($employee_ids)
+	{
+		$this->db->where_in('person_id', $employee_ids);
+
+		return $this->db->update('employees', array('deleted' => 0));
+	}
 
 	/*
 	Get search suggestions to find employees
@@ -267,15 +256,15 @@ class Employee extends Person
  	/*
 	Gets rows
 	*/
-	public function get_found_rows($search)
+	public function get_found_rows($search, $filters = array())
 	{
-		return $this->search($search, 0, 0, 'last_name', 'asc', TRUE);
+		return $this->search($search, 0, 0, 'last_name', 'asc', TRUE, $filters);
 	}
 
 	/*
 	Performs a search on employees
 	*/
-	public function search($search, $rows = 0, $limit_from = 0, $sort = 'last_name', $order = 'asc', $count_only = FALSE)
+	public function search($search, $rows = 0, $limit_from = 0, $sort = 'last_name', $order = 'asc', $count_only = FALSE, $filters = array())
 	{
 		// get_found_rows case
 		if($count_only == TRUE)
@@ -293,7 +282,7 @@ class Employee extends Person
 			$this->db->or_like('username', $search);
 			$this->db->or_like('CONCAT(first_name, " ", last_name)', $search);
 		$this->db->group_end();
-		$this->db->where('deleted', 0);
+		$this->db->where('deleted', !empty($filters['is_deleted']) ? 1 : 0);
 
 		// get_found_rows case
 		if($count_only == TRUE)

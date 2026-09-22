@@ -12,6 +12,7 @@ class Giftcards extends Secure_Controller
 	public function index()
 	{
 		$data['table_headers'] = $this->xss_clean(get_giftcards_manage_table_headers());
+		$data['filters'] = array('is_deleted' => $this->lang->line('common_deleted'));
 
 		$this->load->view('giftcards/manage', $data);
 	}
@@ -27,8 +28,15 @@ class Giftcards extends Secure_Controller
 		$sort   = $this->input->get('sort');
 		$order  = $this->input->get('order');
 
-		$giftcards = $this->Giftcard->search($search, $limit, $offset, $sort, $order);
-		$total_rows = $this->Giftcard->get_found_rows($search);
+		$filters = array('is_deleted' => FALSE);
+		$filter_input = $this->input->get('filters');
+		if(is_array($filter_input))
+		{
+			$filters = array_merge($filters, array_fill_keys($filter_input, TRUE));
+		}
+
+		$giftcards = $this->Giftcard->search($search, $limit, $offset, $sort, $order, FALSE, $filters);
+		$total_rows = $this->Giftcard->get_found_rows($search, $filters);
 
 		$data_rows = array();
 		foreach($giftcards->result() as $giftcard)
@@ -146,6 +154,21 @@ class Giftcards extends Secure_Controller
 		else
 		{
 			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('giftcards_cannot_be_deleted')));
+		}
+	}
+
+	public function restore()
+	{
+		$giftcards_to_restore = $this->xss_clean($this->input->post('ids'));
+
+		if($this->Giftcard->undelete_list($giftcards_to_restore))
+		{
+			echo json_encode(array('success' => TRUE, 'message' => $this->lang->line('common_successful_undeleted') . ' ' .
+							count($giftcards_to_restore).' '.$this->lang->line('giftcards_one_or_multiple')));
+		}
+		else
+		{
+			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('common_cannot_be_undeleted')));
 		}
 	}
 }

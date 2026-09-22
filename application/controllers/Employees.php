@@ -20,8 +20,15 @@ class Employees extends Persons
 		$sort   = $this->input->get('sort');
 		$order  = $this->input->get('order');
 
-		$employees = $this->Employee->search($search, $limit, $offset, $sort, $order);
-		$total_rows = $this->Employee->get_found_rows($search);
+		$filters = array('is_deleted' => FALSE);
+		$filter_input = $this->input->get('filters');
+		if(is_array($filter_input))
+		{
+			$filters = array_merge($filters, array_fill_keys($filter_input, TRUE));
+		}
+
+		$employees = $this->Employee->search($search, $limit, $offset, $sort, $order, FALSE, $filters);
+		$total_rows = $this->Employee->get_found_rows($search, $filters);
 
 		$data_rows = array();
 		foreach($employees->result() as $person)
@@ -188,6 +195,21 @@ class Employees extends Persons
 		else
 		{
 			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('employees_cannot_be_deleted')));
+		}
+	}
+
+	public function restore()
+	{
+		$employees_to_restore = $this->xss_clean($this->input->post('ids'));
+
+		if($this->Employee->undelete_list($employees_to_restore))
+		{
+			echo json_encode(array('success' => TRUE,
+				'message' => $this->lang->line('common_successful_undeleted') . ' ' . count($employees_to_restore) . ' ' . $this->lang->line('employees_one_or_multiple')));
+		}
+		else
+		{
+			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('common_cannot_be_undeleted')));
 		}
 	}
 }

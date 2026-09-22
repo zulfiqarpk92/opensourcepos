@@ -548,18 +548,6 @@
 		}
 		?>
 
-		<div class="form-group form-group-sm">
-			<?php echo form_label($this->lang->line('items_is_deleted'), 'is_deleted', array('class'=>'control-label col-xs-3')); ?>
-			<div class='col-xs-1'>
-				<?php echo form_checkbox(array(
-						'name'=>'is_deleted',
-						'id'=>'is_deleted',
-						'value'=>1,
-						'checked'=>($item_info->deleted) ? 1 : 0)
-						);?>
-			</div>
-		</div>
-
 	</fieldset>
 <?php echo form_close(); ?>
 

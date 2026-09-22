@@ -83,6 +83,12 @@ $(document).ready(function()
 		table_support.do_delete("<?php echo site_url($controller_name); ?>", <?php echo $receiving_info['receiving_id']; ?>);
 	});
 
+	$('button#restore').click(function()
+	{
+		dialog_support.hide();
+		table_support.do_restore("<?php echo site_url($controller_name); ?>", <?php echo $receiving_info['receiving_id']; ?>);
+	});
+
 	$('#receivings_edit_form').validate($.extend({
 		submitHandler: function(form) {
 			$(form).ajaxSubmit({

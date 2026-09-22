@@ -208,5 +208,15 @@ class Cashup extends CI_Model
 
 		return $success;
 	}
+
+	/*
+	Restores a list of cashups
+	*/
+	public function undelete_list($cashup_ids)
+	{
+		$this->db->where_in('cashup_id', $cashup_ids);
+
+		return $this->db->update('cash_up', array('deleted' => 0));
+	}
 }
 ?>

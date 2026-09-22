@@ -9,7 +9,17 @@
 			resource: '<?php echo site_url($controller_name);?>',
 			headers: <?php echo $table_headers; ?>,
 			pageSize: <?php echo $this->config->item('lines_per_page'); ?>,
-			uniqueId: 'definition_id'
+			uniqueId: 'definition_id',
+			queryParams: function() {
+				return $.extend(arguments[0], {
+					filters: $("#filters").val() || [""]
+				});
+			}
+		});
+
+		$('#filters').on('hidden.bs.select', function(e)
+		{
+			table_support.refresh();
 		});
 	});
 </script>
@@ -27,6 +37,10 @@
 		<button id="delete" class="btn btn-default btn-sm print_hide">
 			<span class="glyphicon glyphicon-trash">&nbsp</span><?php echo $this->lang->line("common_delete"); ?>
 		</button>
+		<button id="restore" class="btn btn-default btn-sm print_hide" style="display:none">
+			<span class="glyphicon glyphicon-retweet">&nbsp</span><?php echo $this->lang->line("common_restore"); ?>
+		</button>
+		<?php echo form_multiselect('filters[]', $filters, '', array('id'=>'filters', 'class'=>'selectpicker show-menu-arrow', 'data-none-selected-text'=>$this->lang->line('common_none_selected_text'), 'data-selected-text-format'=>'count > 1', 'data-style'=>'btn-default btn-sm', 'data-width'=>'fit')); ?>
 	</div>
 </div>
 

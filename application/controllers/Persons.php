@@ -12,6 +12,7 @@ abstract class Persons extends Secure_Controller
 	public function index()
 	{
 		$data['table_headers'] = $this->xss_clean(get_people_manage_table_headers());
+		$data['filters'] = array('is_deleted' => $this->lang->line('common_deleted'));
 
 		$this->load->view('people/manage', $data);
 	}

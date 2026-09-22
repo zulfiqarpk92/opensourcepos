@@ -12,6 +12,7 @@ class Attributes extends Secure_Controller
 	public function index()
 	{
 		$data['table_headers'] = $this->xss_clean(get_attribute_definition_manage_table_headers());
+		$data['filters'] = array('is_deleted' => $this->lang->line('common_deleted'));
 
 		$this->load->view('attributes/manage', $data);
 	}
@@ -27,8 +28,15 @@ class Attributes extends Secure_Controller
 		$sort   = $this->input->get('sort');
 		$order  = $this->input->get('order');
 
-		$attributes = $this->Attribute->search($search, $limit, $offset, $sort, $order);
-		$total_rows = $this->Attribute->get_found_rows($search);
+		$filters = array('is_deleted' => FALSE);
+		$filter_input = $this->input->get('filters');
+		if(is_array($filter_input))
+		{
+			$filters = array_merge($filters, array_fill_keys($filter_input, TRUE));
+		}
+
+		$attributes = $this->Attribute->search($search, $limit, $offset, $sort, $order, $filters);
+		$total_rows = $this->Attribute->get_found_rows($search, $filters);
 
 		$data_rows = array();
 		foreach($attributes->result() as $attribute)
@@ -179,6 +187,21 @@ class Attributes extends Secure_Controller
 		else
 		{
 			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('attributes_definition_cannot_be_deleted')));
+		}
+	}
+
+	public function restore()
+	{
+		$attributes_to_restore = $this->input->post('ids');
+
+		if($this->Attribute->undelete_list($attributes_to_restore))
+		{
+			$message = $this->lang->line('common_successful_undeleted') . ' ' . count($attributes_to_restore) . ' ' . $this->lang->line('attributes_definition_one_or_multiple');
+			echo json_encode(array('success' => TRUE, 'message' => $message));
+		}
+		else
+		{
+			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('common_cannot_be_undeleted')));
 		}
 	}
 }

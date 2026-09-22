@@ -159,6 +159,16 @@ class Giftcard extends CI_Model
 		return $this->db->update('giftcards', array('deleted' => 1));
  	}
 
+	/*
+	Restores a list of giftcards
+	*/
+	public function undelete_list($giftcard_ids)
+	{
+		$this->db->where_in('giftcard_id', $giftcard_ids);
+
+		return $this->db->update('giftcards', array('deleted' => 0));
+	}
+
  	/*
 	Get search suggestions to find giftcards
 	*/
@@ -201,15 +211,15 @@ class Giftcard extends CI_Model
 	/*
 	Gets gift cards
 	*/
-	public function get_found_rows($search)
+	public function get_found_rows($search, $filters = array())
 	{
-		return $this->search($search, 0, 0, 'giftcard_number', 'asc', TRUE);
+		return $this->search($search, 0, 0, 'giftcard_number', 'asc', TRUE, $filters);
 	}
 
 	/*
 	Performs a search on giftcards
 	*/
-	public function search($search, $rows = 0, $limit_from = 0, $sort = 'giftcard_number', $order = 'asc', $count_only = FALSE)
+	public function search($search, $rows = 0, $limit_from = 0, $sort = 'giftcard_number', $order = 'asc', $count_only = FALSE, $filters = array())
 	{
 		// get_found_rows case
 		if($count_only == TRUE)
@@ -226,7 +236,7 @@ class Giftcard extends CI_Model
 			$this->db->or_like('giftcards.giftcard_number', $search);
 			$this->db->or_like('giftcards.person_id', $search);
 		$this->db->group_end();
-		$this->db->where('giftcards.deleted', 0);
+		$this->db->where('giftcards.deleted', !empty($filters['is_deleted']) ? 1 : 0);
 
 		// get_found_rows case
 		if($count_only == TRUE)

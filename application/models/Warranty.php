@@ -84,7 +84,7 @@ class Warranty extends CI_Model
 			$this->db->group_end();
 		}
 
-		$this->db->where('warranties.deleted', isset($filters['is_deleted']) ? $filters['is_deleted'] : 0);
+		$this->db->where('warranties.deleted', !empty($filters['is_deleted']) ? 1 : 0);
 
 		if(!empty($filters['start_date']) && !empty($filters['end_date']))
 		{
@@ -289,6 +289,13 @@ class Warranty extends CI_Model
 		$this->db->trans_complete();
 
 		return $success;
+	}
+
+	public function undelete_list($warranty_ids)
+	{
+		$this->db->where_in('warranty_id', $warranty_ids);
+
+		return $this->db->update('warranties', array('deleted' => 0));
 	}
 }
 ?>

@@ -117,8 +117,10 @@ function get_sale_data_row($sale)
 	$row['receipt'] = anchor($controller_name."/receipt/$sale->sale_id", '<span class="glyphicon glyphicon-eye-open"></span>',
 		array('title' => $CI->lang->line('sales_show_receipt'))
 	);
+	$edit_button_key = (isset($sale->sale_status) && $sale->sale_status == CANCELED) ? 'data-btn-restore' : 'data-btn-delete';
+	$edit_button_label = ($edit_button_key == 'data-btn-restore') ? $CI->lang->line('common_restore') : $CI->lang->line('common_delete');
 	$row['edit'] = anchor($controller_name."/edit/$sale->sale_id", '<span class="glyphicon glyphicon-edit"></span>',
-		array('class' => 'modal-dlg print_hide', 'data-btn-delete' => $CI->lang->line('common_delete'), 'data-btn-submit' => $CI->lang->line('common_submit'), 'title' => $CI->lang->line($controller_name.'_update'))
+		array('class' => 'modal-dlg print_hide', $edit_button_key => $edit_button_label, 'data-btn-submit' => $CI->lang->line('common_submit'), 'title' => $CI->lang->line($controller_name.'_update'))
 	);
 	$row['fulledit'] = anchor($controller_name."/editdetail/$sale->sale_id", '<span class="glyphicon glyphicon-edit text-danger"></span>',
 		array('class' => 'print_hide', 'data-btn-delete' => $CI->lang->line('common_delete'), 'data-btn-submit' => $CI->lang->line('common_submit'), 'title' => $CI->lang->line($controller_name.'_update'))
@@ -205,8 +207,10 @@ function get_receiving_data_row($CI, $receiving)
 	$row['receipt'] = anchor($controller_name."/receipt/$receiving->receiving_id", '<span class="glyphicon glyphicon-eye-open"></span>',
 		array('title' => $CI->lang->line('sales_show_receipt'))
 	);
+	$edit_button_key = (!empty($receiving->deleted)) ? 'data-btn-restore' : 'data-btn-delete';
+	$edit_button_label = ($edit_button_key == 'data-btn-restore') ? $CI->lang->line('common_restore') : $CI->lang->line('common_delete');
 	$row['edit'] = anchor($controller_name."/edit/$receiving->receiving_id", '<span class="glyphicon glyphicon-edit"></span>',
-		array('class' => 'modal-dlg print_hide', 'data-btn-delete' => $CI->lang->line('common_delete'), 'data-btn-submit' => $CI->lang->line('common_submit'), 'title' => $CI->lang->line($controller_name.'_update'))
+		array('class' => 'modal-dlg print_hide', $edit_button_key => $edit_button_label, 'data-btn-submit' => $CI->lang->line('common_submit'), 'title' => $CI->lang->line($controller_name.'_update'))
 	);
 	$row['fulledit'] = anchor($controller_name."/editdetail/$receiving->receiving_id", '<span class="glyphicon glyphicon-edit text-danger"></span>',
 		array('class' => 'print_hide', 'data-btn-delete' => $CI->lang->line('common_delete'), 'data-btn-submit' => $CI->lang->line('common_submit'), 'title' => $CI->lang->line($controller_name.'_update'))

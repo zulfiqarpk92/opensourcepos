@@ -528,7 +528,6 @@ class Items extends Secure_Controller
 			'qty_per_pack' => $this->input->post('qty_per_pack') == NULL ? 1 : $this->input->post('qty_per_pack'),
 			'pack_name' => $this->input->post('pack_name') == NULL ? $default_pack_name : $this->input->post('pack_name'),
 			'low_sell_item_id' => $this->input->post('low_sell_item_id') == NULL ? $item_id : $this->input->post('low_sell_item_id'),
-			'deleted' => $this->input->post('is_deleted') != NULL,
 			'hsn_code' => $this->input->post('hsn_code') == NULL ? '' : $this->input->post('hsn_code')
 		);
 
@@ -566,6 +565,7 @@ class Items extends Secure_Controller
 		}
 
 		$employee_id = $this->Employee->get_logged_in_employee_info()->person_id;
+		$already_deleted = ($item_id != -1 && !empty($this->Item->get_info($item_id)->deleted));
 
 		if($this->Item->save($item_data, $item_id))
 		{
@@ -598,35 +598,38 @@ class Items extends Secure_Controller
 				$success &= $this->Item_taxes->save($items_taxes_data, $item_id);
 			}
 
-		//Save item quantity
-			$stock_locations = $this->Stock_location->get_undeleted_all()->result_array();
-			foreach($stock_locations as $location)
+		//Save item quantity. Deleted items keep the stock from Delete/Restore, not from this form.
+			if(!$already_deleted)
 			{
-				$updated_quantity = parse_quantity($this->input->post('quantity_' . $location['location_id']));
-				if($item_data['item_type'] == ITEM_TEMP)
+				$stock_locations = $this->Stock_location->get_undeleted_all()->result_array();
+				foreach($stock_locations as $location)
 				{
-					$updated_quantity = 0;
-				}
-				$location_detail = array('item_id' => $item_id,
-					'location_id' => $location['location_id'],
-					'quantity' => $updated_quantity);
+					$updated_quantity = parse_quantity($this->input->post('quantity_' . $location['location_id']));
+					if($item_data['item_type'] == ITEM_TEMP)
+					{
+						$updated_quantity = 0;
+					}
+					$location_detail = array('item_id' => $item_id,
+						'location_id' => $location['location_id'],
+						'quantity' => $updated_quantity);
 
-				$item_quantity = $this->Item_quantity->get_item_quantity($item_id, $location['location_id']);
+					$item_quantity = $this->Item_quantity->get_item_quantity($item_id, $location['location_id']);
 
-				if($item_quantity->quantity != $updated_quantity || $new_item)
-				{
-					$success &= $this->Item_quantity->save($location_detail, $item_id, $location['location_id']);
+					if($item_quantity->quantity != $updated_quantity || $new_item)
+					{
+						$success &= $this->Item_quantity->save($location_detail, $item_id, $location['location_id']);
 
-					$inv_data = array(
-						'trans_date' => date('Y-m-d H:i:s'),
-						'trans_items' => $item_id,
-						'trans_user' => $employee_id,
-						'trans_location' => $location['location_id'],
-						'trans_comment' => $this->lang->line('items_manually_editing_of_quantity'),
-						'trans_inventory' => $updated_quantity - $item_quantity->quantity
-					);
+						$inv_data = array(
+							'trans_date' => date('Y-m-d H:i:s'),
+							'trans_items' => $item_id,
+							'trans_user' => $employee_id,
+							'trans_location' => $location['location_id'],
+							'trans_comment' => $this->lang->line('items_manually_editing_of_quantity'),
+							'trans_inventory' => $updated_quantity - $item_quantity->quantity
+						);
 
-					$success &= $this->Inventory->insert($inv_data);
+						$success &= $this->Inventory->insert($inv_data);
+					}
 				}
 			}
 
@@ -645,10 +648,6 @@ class Items extends Secure_Controller
 				$this->Attribute->save_link($item_id, $definition_id, $attribute_id);
 			}
 
-      if($item_data['deleted']){
-        $this->Item_quantity->reset_quantity($item_id);
-        $this->Inventory->reset_quantity($item_id);
-      }
 			if($success && $upload_success)
 			{
 				$message = $this->xss_clean($this->lang->line('items_successful_' . ($new_item ? 'adding' : 'updating')) . ' ' . $item_data['name']);
@@ -767,10 +766,7 @@ class Items extends Secure_Controller
 			{
 				$item_data["$key"] = $value;
 			}
-      elseif($key == 'undelete'){
-        $item_data['deleted'] = '0';
-      }
-			elseif($value != '' && !(in_array($key, array('item_ids', 'tax_names', 'tax_percents'))))
+			elseif($value != '' && !(in_array($key, array('item_ids', 'tax_names', 'tax_percents', 'undelete', 'deleted'))))
 			{
 				$item_data["$key"] = $value;
 			}
@@ -819,6 +815,21 @@ class Items extends Secure_Controller
 		else
 		{
 			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('items_cannot_be_deleted')));
+		}
+	}
+
+	public function restore()
+	{
+		$items_to_restore = $this->input->post('ids');
+
+		if($this->Item->undelete_list($items_to_restore))
+		{
+			$message = $this->lang->line('common_successful_undeleted') . ' ' . count($items_to_restore) . ' ' . $this->lang->line('items_one_or_multiple');
+			echo json_encode(array('success' => TRUE, 'message' => $message));
+		}
+		else
+		{
+			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('common_cannot_be_undeleted')));
 		}
 	}
 

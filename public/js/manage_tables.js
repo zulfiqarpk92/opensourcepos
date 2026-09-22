@@ -23,7 +23,8 @@
 
 	var button_class = {
 		'submit' : 'btn-primary',
-		'delete' : 'btn-danger'
+		'delete' : 'btn-danger',
+		'restore' : 'btn-warning'
 	};
 
 	var init = function(selector) {
@@ -101,10 +102,26 @@
 
 (function(table_support, $) {
 
+	var viewing_deleted = function() {
+		var filters = $("#filters").val() || [];
+		if (!$.isArray(filters)) {
+			filters = [filters];
+		}
+		return $.inArray('is_deleted', filters) !== -1;
+	};
+
+	var sync_state_buttons = function() {
+		var deleted = viewing_deleted();
+		$("#delete").toggle(!deleted);
+		$("#restore").toggle(deleted);
+		$("#bulk_edit, #generate_barcodes").toggle(!deleted);
+	};
+
 	var enable_actions = function(callback) {
 		return function() {
 			var selection_empty = selected_rows().length == 0;
 			$("#toolbar button:not(.dropdown-toggle)").attr('disabled', selection_empty);
+			sync_state_buttons();
 			typeof callback == 'function' && callback();
 		}
 	};
@@ -250,6 +267,8 @@
 		enable_actions();
 		init_delete();
 		init_restore();
+		sync_state_buttons();
+		$('#filters').on('changed.bs.select hidden.bs.select', sync_state_buttons);
 		toggle_column_visibility();
 		dialog_support.init("button.modal-dlg");
 	};

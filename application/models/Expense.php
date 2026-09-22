@@ -245,8 +245,15 @@ class Expense extends CI_Model
 	}
 
 	/*
-	Gets the payment summary for the expenses (expenses/manage) view
+	Restores a list of expenses
 	*/
+	public function undelete_list($expense_ids)
+	{
+		$this->db->where_in('expense_id', $expense_ids);
+
+		return $this->db->update('expenses', array('deleted' => 0));
+	}
+
 	public function get_payments_summary($search, $filters)
 	{
 		// get payment summary

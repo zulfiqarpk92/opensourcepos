@@ -10,11 +10,21 @@ $(document).ready(function()
 		headers: <?php echo $table_headers; ?>,
 		pageSize: <?php echo $this->config->item('lines_per_page'); ?>,
 		uniqueId: 'people.person_id',
+		queryParams: function() {
+			return $.extend(arguments[0], {
+				filters: $("#filters").val() || [""]
+			});
+		},
 		enableActions: function()
 		{
 			var email_disabled = $("td input:checkbox:checked").parents("tr").find("td a[href^='mailto:']").length == 0;
 			$("#email").prop('disabled', email_disabled);
 		}
+	});
+
+	$('#filters').on('hidden.bs.select', function(e)
+	{
+		table_support.refresh();
 	});
 
 	$("#email").click(function(event)
@@ -48,13 +58,22 @@ $(document).ready(function()
 </div>
 
 <div id="toolbar">
-	<div class="pull-left btn-toolbar">
+	<div class="pull-left form-inline" role="toolbar">
 		<button id="delete" class="btn btn-default btn-sm">
 			<span class="glyphicon glyphicon-trash">&nbsp</span><?php echo $this->lang->line("common_delete");?>
+		</button>
+		<button id="restore" class="btn btn-default btn-sm" style="display:none">
+			<span class="glyphicon glyphicon-retweet">&nbsp</span><?php echo $this->lang->line("common_restore");?>
 		</button>
 		<button id="email" class="btn btn-default btn-sm">
 			<span class="glyphicon glyphicon-envelope">&nbsp</span><?php echo $this->lang->line("common_email");?>
 		</button>
+		<?php
+		if(!empty($filters))
+		{
+			echo form_multiselect('filters[]', $filters, '', array('id'=>'filters', 'class'=>'selectpicker show-menu-arrow', 'data-none-selected-text'=>$this->lang->line('common_none_selected_text'), 'data-selected-text-format'=>'count > 1', 'data-style'=>'btn-default btn-sm', 'data-width'=>'fit'));
+		}
+		?>
 	</div>
 </div>
 

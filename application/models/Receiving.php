@@ -202,7 +202,9 @@ class Receiving extends CI_Model
 		// start a transaction to assure data integrity
 		$this->db->trans_start();
 
-		if($update_inventory)
+		$already_deleted = $this->is_deleted($receiving_id);
+
+		if($update_inventory && !$already_deleted)
 		{
 			// defect, not all item deletions will be undone??
 			// get array with all the items involved in the sale to update the inventory tracking
@@ -228,17 +230,98 @@ class Receiving extends CI_Model
 			}
 		}
 
-		// delete all items
-		$this->db->delete('receivings_items', array('receiving_id' => $receiving_id));
-    if($delete_self){
-      // delete sale itself
-      $this->db->delete('receivings', array('receiving_id' => $receiving_id));
-    }
+		if($delete_self)
+		{
+			if($this->db->field_exists('deleted', 'receivings'))
+			{
+				if(!$already_deleted)
+				{
+					$this->db->where('receiving_id', $receiving_id);
+					$this->db->update('receivings', array('deleted' => 1));
+				}
+			}
+			else
+			{
+				$this->db->delete('receivings_items', array('receiving_id' => $receiving_id));
+				$this->db->delete('receivings', array('receiving_id' => $receiving_id));
+			}
+		}
+		else
+		{
+			// edit/re-save path: remove line items so they can be reinserted
+			$this->db->delete('receivings_items', array('receiving_id' => $receiving_id));
+		}
 
 		// execute transaction
 		$this->db->trans_complete();
 
 		return $this->db->trans_status();
+	}
+
+	public function restore_list($receiving_ids, $employee_id, $update_inventory = TRUE)
+	{
+		$success = TRUE;
+
+		$this->db->trans_start();
+
+		foreach($receiving_ids as $receiving_id)
+		{
+			$success &= $this->restore($receiving_id, $employee_id, $update_inventory);
+		}
+
+		$this->db->trans_complete();
+
+		$success &= $this->db->trans_status();
+
+		return $success;
+	}
+
+	public function is_deleted($receiving_id)
+	{
+		if(!$this->db->field_exists('deleted', 'receivings'))
+		{
+			return FALSE;
+		}
+
+		$this->db->select('deleted');
+		$this->db->from('receivings');
+		$this->db->where('receiving_id', $receiving_id);
+		$row = $this->db->get()->row();
+
+		return !empty($row) && (int)$row->deleted === 1;
+	}
+
+	public function restore($receiving_id, $employee_id, $update_inventory = TRUE)
+	{
+		if(!$this->is_deleted($receiving_id))
+		{
+			return TRUE;
+		}
+
+		if($update_inventory)
+		{
+			$items = $this->get_receiving_items($receiving_id)->result_array();
+			foreach($items as $item)
+			{
+				if($item['stock_type'] == HAS_STOCK)
+				{
+					$inv_data = array(
+						'trans_date' => date('Y-m-d H:i:s'),
+						'trans_items' => $item['item_id'],
+						'trans_user' => $employee_id,
+						'trans_comment' => 'Restoring receiving ' . $receiving_id,
+						'trans_location' => $item['item_location'],
+						'trans_inventory' => $item['quantity_purchased']
+					);
+					$this->Inventory->insert($inv_data);
+					$this->Item_quantity->change_quantity($item['item_id'], $item['item_location'], $item['quantity_purchased']);
+				}
+			}
+		}
+
+		$this->db->where('receiving_id', $receiving_id);
+
+		return $this->db->update('receivings', array('deleted' => 0));
 	}
 
 	public function get_receiving_items($receiving_id)
@@ -406,6 +489,10 @@ class Receiving extends CI_Model
         receivings.comment,
         receivings.reference
       ");
+			if($this->db->field_exists('deleted', 'receivings'))
+			{
+				$this->db->select('MAX(receivings.deleted) AS deleted', FALSE);
+			}
 		}
 
 		$this->db->from('receivings_items AS receivings_items');
@@ -466,6 +553,11 @@ class Receiving extends CI_Model
 		{
 			$this->db->where('receivings.supplier_id', $filters['supplier_id']);
     }
+
+		if(empty($filters['receiving_id']) && $this->db->field_exists('deleted', 'receivings'))
+		{
+			$this->db->where('receivings.deleted', !empty($filters['is_deleted']) ? 1 : 0);
+		}
 
 		// get_found_rows case
 		if($count_only == TRUE)

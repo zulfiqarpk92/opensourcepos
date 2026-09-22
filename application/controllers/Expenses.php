@@ -136,8 +136,7 @@ class Expenses extends Secure_Controller
 			'expense_category_id' => $this->input->post('expense_category_id'),
 			'description' => $this->input->post('description'),
 			'employee_id' => $this->input->post('employee_id'),
-			'is_monthly' => $this->input->post('is_monthly') ? '1' : '0',
-			'deleted' => $this->input->post('deleted') != NULL
+			'is_monthly' => $this->input->post('is_monthly') ? '1' : '0'
 		);
 
 		if($this->Expense->save($expense_data, $expense_id))
@@ -178,6 +177,20 @@ class Expenses extends Secure_Controller
 		else
 		{
 			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('expenses_cannot_be_deleted'), 'ids' => $expenses_to_delete));
+		}
+	}
+
+	public function restore()
+	{
+		$expenses_to_restore = $this->input->post('ids');
+
+		if($this->Expense->undelete_list($expenses_to_restore))
+		{
+			echo json_encode(array('success' => TRUE, 'message' => $this->lang->line('common_successful_undeleted') . ' ' . count($expenses_to_restore) . ' ' . $this->lang->line('expenses_one_or_multiple'), 'ids' => $expenses_to_restore));
+		}
+		else
+		{
+			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('common_cannot_be_undeleted'), 'ids' => $expenses_to_restore));
 		}
 	}
 }

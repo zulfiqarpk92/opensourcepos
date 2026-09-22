@@ -451,6 +451,16 @@ class Item extends CI_Model
 	}
 
 	/*
+	Restores a list of items
+	*/
+	public function undelete_list($item_ids)
+	{
+		$this->db->where_in('item_id', $item_ids);
+
+		return $this->db->update('items', array('deleted' => 0));
+	}
+
+	/*
 	Deletes a list of items
 	*/
 	public function delete_list($item_ids)

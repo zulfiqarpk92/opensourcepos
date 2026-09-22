@@ -79,7 +79,7 @@
 		<link rel="stylesheet" type="text/css" href="dist/opensourcepos.min.css?rel=f466d16e66"/>
 		<!-- end mincss template tags -->
 		<!-- start minjs template tags -->
-		<script type="text/javascript" src="dist/opensourcepos.min.js?rel=fb358d48ce"></script>
+		<script type="text/javascript" src="dist/opensourcepos.min.js?rel=fb358d48cf"></script>
 		<!-- end minjs template tags -->
 	<?php endif; ?>
 

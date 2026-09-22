@@ -180,8 +180,7 @@ class Cashups extends Secure_Controller
 			'note' => $this->input->post('note') != NULL,
 			'description' => $this->input->post('description'),
 			'open_employee_id' => $this->input->post('open_employee_id'),
-			'close_employee_id' => $this->input->post('close_employee_id'),
-			'deleted' => $this->input->post('deleted') != NULL
+			'close_employee_id' => $this->input->post('close_employee_id')
 		);
 
 		if($this->Cashup->save($cash_up_data, $cashup_id))
@@ -215,6 +214,20 @@ class Cashups extends Secure_Controller
 		else
 		{
 			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('cashups_cannot_be_deleted'), 'ids' => $cash_ups_to_delete));
+		}
+	}
+
+	public function restore()
+	{
+		$cash_ups_to_restore = $this->input->post('ids');
+
+		if($this->Cashup->undelete_list($cash_ups_to_restore))
+		{
+			echo json_encode(array('success' => TRUE, 'message' => $this->lang->line('common_successful_undeleted') . ' ' . count($cash_ups_to_restore) . ' ' . $this->lang->line('cashups_one_or_multiple'), 'ids' => $cash_ups_to_restore));
+		}
+		else
+		{
+			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('common_cannot_be_undeleted'), 'ids' => $cash_ups_to_restore));
 		}
 	}
 

@@ -12,6 +12,7 @@ class Labors extends Persons
 	public function index()
 	{
 		$data['table_headers'] = get_labor_manage_table_headers();
+		$data['filters'] = array('is_deleted' => $this->lang->line('common_deleted'));
 
 		$this->load->view('people/manage', $data);
 	}
@@ -39,8 +40,15 @@ class Labors extends Persons
 		$sort   = $this->input->get('sort');
 		$order  = $this->input->get('order');
 
-		$labors = $this->Labor->search($search, $limit, $offset, $sort, $order);
-		$total_rows = $this->Labor->get_found_rows($search);
+		$filters = array('is_deleted' => FALSE);
+		$filter_input = $this->input->get('filters');
+		if(is_array($filter_input))
+		{
+			$filters = array_merge($filters, array_fill_keys($filter_input, TRUE));
+		}
+
+		$labors = $this->Labor->search($search, $limit, $offset, $sort, $order, FALSE, $filters);
+		$total_rows = $this->Labor->get_found_rows($search, $filters);
 
 		$data_rows = array();
 		foreach($labors->result() as $person)
@@ -231,6 +239,21 @@ class Labors extends Persons
 		else
 		{
 			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('labors_cannot_be_deleted')));
+		}
+	}
+
+	public function restore()
+	{
+		$labors_to_restore = $this->input->post('ids');
+
+		if($this->Labor->undelete_list($labors_to_restore))
+		{
+			echo json_encode(array('success' => TRUE,
+				'message' => $this->lang->line('common_successful_undeleted') . ' ' . count($labors_to_restore) . ' ' . $this->lang->line('labors_one_or_multiple')));
+		}
+		else
+		{
+			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('common_cannot_be_undeleted')));
 		}
 	}
 

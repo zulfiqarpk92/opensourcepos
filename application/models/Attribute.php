@@ -99,7 +99,7 @@ class Attribute extends CI_Model
 	/*
 	 Performs a search on attribute definitions
 	 */
-	public function search($search, $rows = 0, $limit_from = 0, $sort = 'definition.definition_name', $order = 'asc')
+	public function search($search, $rows = 0, $limit_from = 0, $sort = 'definition.definition_name', $order = 'asc', $filters = array())
 	{
 		$this->db->select('parent_definition.definition_name AS definition_group, definition.*');
 		$this->db->from('attribute_definitions AS definition');
@@ -109,7 +109,7 @@ class Attribute extends CI_Model
 		$this->db->like('definition.definition_name', $search);
 		$this->db->or_like('definition.definition_type', $search);
 		$this->db->group_end();
-		$this->db->where('definition.deleted', 0);
+		$this->db->where('definition.deleted', !empty($filters['is_deleted']) ? 1 : 0);
 		$this->db->order_by($sort, $order);
 
 		if($rows > 0)
@@ -251,9 +251,9 @@ class Attribute extends CI_Model
 	/*
 	 Get number of rows
 	 */
-	public function get_found_rows($search)
+	public function get_found_rows($search, $filters = array())
 	{
-		return $this->search($search)->num_rows();
+		return $this->search($search, 0, 0, 'definition.definition_name', 'asc', $filters)->num_rows();
 	}
 
 	private function check_data_validity($definition, $from, $to)
@@ -673,5 +673,15 @@ class Attribute extends CI_Model
 		$this->db->where('definition_id', $definition_id);
 
 		return $this->db->update('attribute_definitions', array('deleted'=>0));
+	}
+
+	/*
+	Restores a list of attribute definitions
+	*/
+	public function undelete_list($definition_ids)
+	{
+		$this->db->where_in('definition_id', $definition_ids);
+
+		return $this->db->update('attribute_definitions', array('deleted' => 0));
 	}
 }

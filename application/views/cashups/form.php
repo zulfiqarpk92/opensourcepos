@@ -217,25 +217,6 @@
 					);?>
 			</div>
 		</div>
-
-		<?php
-		if(!empty($cash_ups_info->cashup_id))
-		{
-		?>
-			<div class="form-group form-group-sm">
-				<?php echo form_label($this->lang->line('cashups_is_deleted').':', 'deleted', array('class'=>'control-label col-xs-3')); ?>
-				<div class='col-xs-5'>
-					<?php echo form_checkbox(array(
-						'name'=>'deleted',
-						'id'=>'deleted',
-						'value'=>1,
-						'checked'=>($cash_ups_info->deleted) ? 1 : 0)
-					);?>
-				</div>
-			</div>
-		<?php
-		}
-		?>
 	</fieldset>
 <?php echo form_close(); ?>
 

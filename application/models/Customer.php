@@ -287,6 +287,26 @@ class Customer extends Person
     }
 
     /*
+    Restores one customer
+    */
+    public function undelete($customer_id)
+    {
+        $this->db->where('person_id', $customer_id);
+
+        return $this->db->update('customers', array('deleted' => 0));
+    }
+
+    /*
+    Restores a list of customers
+    */
+    public function undelete_list($customer_ids)
+    {
+        $this->db->where_in('person_id', $customer_ids);
+
+        return $this->db->update('customers', array('deleted' => 0));
+    }
+
+    /*
    Get search suggestions to find customers
    */
     public function get_search_suggestions($search, $unique = TRUE, $limit = 25)
@@ -359,15 +379,15 @@ class Customer extends Person
     /*
    Gets rows
    */
-    public function get_found_rows($search)
+    public function get_found_rows($search, $filters = array())
     {
-        return $this->search($search, 0, 0, 'last_name', 'asc', TRUE);
+        return $this->search($search, 0, 0, 'last_name', 'asc', TRUE, $filters);
     }
 
     /*
     Performs a search on customers
     */
-    public function search($search, $rows = 0, $limit_from = 0, $sort = 'last_name', $order = 'asc', $count_only = FALSE)
+    public function search($search, $rows = 0, $limit_from = 0, $sort = 'last_name', $order = 'asc', $count_only = FALSE, $filters = array())
     {
         // get_found_rows case
         if ($count_only == TRUE) {
@@ -391,7 +411,7 @@ SUM(IF(sales_payments.payment_type = "Cash", sales_payments.payment_amount - sal
         $this->db->or_like('company_name', $search);
         $this->db->or_like('CONCAT(first_name, " ", last_name)', $search);
         $this->db->group_end();
-        $this->db->where('deleted', 0);
+        $this->db->where('deleted', !empty($filters['is_deleted']) ? 1 : 0);
         $this->db->group_by('customers.person_id');
 
         // get_found_rows case
