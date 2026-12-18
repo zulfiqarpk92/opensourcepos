@@ -159,6 +159,40 @@ class Reports extends Secure_Controller
 		$this->load->view('reports/tabular', $data);
 	}
 
+	// Installation & Maintenance receipts for the selected date range
+	public function summary_installation($start_date, $end_date)
+	{
+		$inputs = array('start_date' => $start_date, 'end_date' => $end_date);
+
+		$this->load->model('reports/Detailed_installation');
+		$model = $this->Detailed_installation;
+
+		$report_data = $model->getData($inputs);
+		$summary = $model->getSummaryData($inputs);
+
+		$tabular_data = array();
+		foreach($report_data as $row)
+		{
+			$tabular_data[] = $this->xss_clean(array(
+				'sale_date' => to_date(strtotime($row['sale_date'])),
+				'sale_id' => 'POS ' . $row['sale_id'],
+				'customer_name' => trim($row['customer_name']),
+				'phone_number' => $row['phone_number'],
+				'install_amount' => to_currency($row['install_amount'])
+			));
+		}
+
+		$data = array(
+			'title' => $this->lang->line('reports_installation'),
+			'subtitle' => $this->_get_subtitle_report($inputs),
+			'headers' => $this->xss_clean($model->getDataColumns()),
+			'data' => $tabular_data,
+			'summary_data' => $summary
+		);
+
+		$this->load->view('reports/tabular', $data);
+	}
+
 	//Summary Categories report
 	public function summary_categories($start_date, $end_date, $sale_type, $location_id = 'all', $discount_type = 0, $stock_type = 'all')
 	{

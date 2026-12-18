@@ -73,6 +73,7 @@ if(isset($error))
         }
 				show_report('specific', 'customer_statement', 'reports_customers_statement');
 				show_report('specific', 'supplier_statement', 'reports_suppliers_statement');
+				show_report('summary', 'installation', 'reports_installation');
 				?>
 			 </div>
 		</div>
