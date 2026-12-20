@@ -20,13 +20,7 @@ if(isset($error_message))
 	<table id="info">
 		<tr>
 			<td id="logo">
-				<?php if($this->config->item('company_logo') != '')
-				{
-				?>
-					<img id="image" src="<?php echo 'uploads/' . $this->config->item('company_logo'); ?>" alt="company_logo" />
-				<?php
-				}
-				?>
+				<img id="image" src="<?php echo base_url('images/rayyan-cctv-logo.svg'); ?>" alt="Rayyan CCTV &amp; Digital Zone" />
 			</td>
 			<td id="customer-title">
 				<div id="customer"><?php if(isset($customer)) { echo nl2br($customer_info); } ?></div>

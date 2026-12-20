@@ -13,13 +13,13 @@ pre { font-family: DejaVu Sans, Helvetica, Sans-Serif; font-size: 13px; }
 #page-wrap table { border-collapse: collapse; }
 #page-wrap table#items td { padding: 10px; }
 #page-wrap #meta table td, #page-wrap table th { border: 1px solid black; padding: 5px; }
-#header { height: 30px; width: 100%; margin: 20px 0; background-color: #222222; text-align: center; color: white; font-weight: bold; font-size: 26px; letter-spacing: 4px; padding: 8px 0px; }
+#header { height: 30px; width: 100%; margin: 20px 0; background-color: #1769aa; text-align: center; color: white; font-weight: bold; font-size: 26px; letter-spacing: 4px; padding: 8px 0px; }
 
 /* first row */
 #info { width: 100%; margin: 10px 0 30px 0; }
 #logo { width: 50%; text-align: left; border: 1px solid #ffffff; overflow: hidden; }
 
-#image { height: 120px; width: 163px; }
+#image { height: 120px; width: 163px; object-fit: contain; }
 #logoctr { display: none; }
 #logo:hover #logoctr, #logo.edit #logoctr { display: block; text-align: right; line-height: 25px; background: #eee; padding: 0 5px; }
 #logohelp { text-align: left; display: none; font-style: italic; padding: 10px 5px;}
@@ -34,10 +34,11 @@ pre { font-family: DejaVu Sans, Helvetica, Sans-Serif; font-size: 13px; }
 /* second row */
 #company-title { width: 50%; padding-left: 20px; }
 #meta td { text-align: right;  }
-#meta td.meta-head { text-align: left; background: #eee; }
+#meta td.meta-head { text-align: left; background: #eaf3fb; color: #174a7a; border-color: #1769aa; }
+#meta td { border-color: #1769aa; }
 #meta-content { width: 300px; }
-#items { width: 100%;  border: 1px solid black; }
-#items th { background: #eee; }
+#items { width: 100%; border: 1px solid #1769aa; }
+#items th { background: #1769aa; color: #ffffff; border-color: #1769aa; }
 #items tr.item-row td { border: 0; vertical-align: top; }
 #items td { font-family: DejaVu Sans, Helvetica, Sans-Serif; }
 #items td.description { width: 300px; }

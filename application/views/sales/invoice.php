@@ -58,14 +58,7 @@ $(document).ready(function()
 		</div>
 
 		<div id="logo">
-			<?php
-			if($this->Appconfig->get('company_logo') != '')
-			{
-			?>
-				<img id="image" src="<?php echo base_url('uploads/' . $this->Appconfig->get('company_logo')); ?>" alt="company_logo" />
-			<?php
-			}
-			?>
+			<img id="image" src="<?php echo base_url('images/rayyan-cctv-logo.svg'); ?>" alt="Rayyan CCTV &amp; Digital Zone" />
 			<div>&nbsp</div>
 			<?php
 			if($this->Appconfig->get('receipt_show_company_name'))
