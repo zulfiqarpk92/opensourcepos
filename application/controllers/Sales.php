@@ -360,6 +360,18 @@ class Sales extends Secure_Controller
 
         $item_suggestions = [];
         foreach ($suggestions as $s) {
+            if (isset($s['value']) && ctype_digit((string) $s['value'])) {
+                $item_id = (int) $s['value'];
+                $item_info = $this->Item->get_info($item_id);
+                $item_location = $this->sale_lib->get_sale_location();
+                $item_quantity = $this->Item_quantity->get_item_quantity($item_id, $item_location);
+
+                if (isset($s['label']) && $item_info) {
+                    $quantity = $item_quantity ? $item_quantity->quantity : 0;
+                    $s['label'] = $s['label'] . ' [Qty: ' . to_quantity_decimals($quantity) . ']';
+                }
+            }
+
             $item_suggestions[] = $s;
       if(isset($s['label'])){
             $s['label'] = $s['label'] . ' Wholesale';

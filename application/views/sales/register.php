@@ -96,7 +96,7 @@ if(isset($success))
 		<div class="panel-body form-group">
 			<ul>
 				<li class="pull-left first_li">
-					<label for="item" class='control-label'><?php echo $this->lang->line('sales_find_or_scan_item_or_receipt'); ?></label>
+					<label for="item" class='control-label'>Find or Scan Item Name / Receipt</label>
 				</li>
 				<li class="pull-left">
 					<?php echo form_input(array('name'=>'item', 'id'=>'item', 'class'=>'form-control input-sm', 'size'=>'50', 'tabindex'=>++$tabindex)); ?>
@@ -121,6 +121,7 @@ if(isset($success))
           <th style="width: 5%;"><?php echo $this->lang->line('common_delete'); ?></th>
           <th style="width: 15%;"><?php echo $this->lang->line('sales_item_number'); ?></th>
           <th style="width: 30%;"><?php echo $this->lang->line('sales_item_name'); ?></th>
+          <th style="width: 10%;"><?php echo $this->lang->line('items_cost_price'); ?></th>
           <th style="width: 10%;"><?php echo $this->lang->line('sales_price'); ?></th>
           <th style="width: 10%;"><?php echo $this->lang->line('sales_quantity'); ?></th>
           <th style="width: 15%;"><?php echo $this->lang->line('sales_discount'); ?></th>
@@ -135,7 +136,7 @@ if(isset($success))
         {
         ?>
           <tr>
-            <td colspan='8'>
+            <td colspan='9'>
               <div class='alert alert-dismissible alert-info'><?php echo $this->lang->line('sales_no_items_in_cart'); ?></div>
             </td>
           </tr>
@@ -176,6 +177,7 @@ if(isset($success))
                 <?php
                 }
                 ?>
+                <td class="w-120"><?php echo isset($item['cost_price']) ? to_currency($item['cost_price']) : to_currency(0); ?></td>
                 <?php
                 if($items_module_allowed && $change_price)
                 {
@@ -238,7 +240,7 @@ if(isset($success))
                 {
                 ?>
                   <td><?php echo form_input(array('type'=>'hidden', 'name'=>'item_id', 'value'=>$item['item_id'])); ?></td>
-                  <td style="align: center;" colspan="6">
+                  <td style="align: center;" colspan="7">
                     <?php echo form_input(array('name'=>'item_description', 'id'=>'item_description', 'class'=>'form-control input-sm', 'value'=>$item['description'], 'tabindex'=>++$tabindex));?>
                   </td>
                   <td> </td>
