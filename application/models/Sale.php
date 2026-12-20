@@ -218,6 +218,14 @@ class Sale extends CI_Model
 		{
 			$search_digits = preg_replace('/\D+/', '', $search);
 			$receipt_search = trim(preg_replace('/^(POS|POS\s*#|#)\s*/i', '', $search));
+			$receipt_match = array();
+
+			if(preg_match('/^(?:POS\s*#?|#)\s*(\d+)$/i', trim($search), $receipt_match))
+			{
+				$this->db->where('sales.sale_id', (int) $receipt_match[1]);
+			}
+			else
+			{
 
 			$this->db->group_start();
 				// receipt / sale ID
@@ -242,6 +250,7 @@ class Sale extends CI_Model
 					);
 				}
 			$this->db->group_end();
+			}
 		}
 
 		if($filters['location_id'] != 'all')

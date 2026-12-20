@@ -3,6 +3,19 @@
 <script type="text/javascript">
 $(document).ready(function()
 {
+	function escape_filter_value(value) {
+		return $('<div>').text(value == null ? '' : value).html();
+	}
+
+	$(document).on('click', '.sales-filter-link', function(event) {
+		event.preventDefault();
+		var $search = $("#table").closest(".bootstrap-table").find(".fixed-table-toolbar .search input");
+		var value = $(this).attr('data-value');
+		var type = $(this).attr('data-type');
+
+		$search.val(type == 'sale_id' ? 'POS ' + value : value).trigger('keyup');
+	});
+
 	// when any filter is clicked and the dropdown window is closed
 	$('#filters').on('hidden.bs.select', function(e) {
 		table_support.refresh();
@@ -38,6 +51,18 @@ $(document).ready(function()
 			});
 		},
 		columns: {
+			'sale_id': {
+				formatter: function(value) {
+					return '<a href="#" class="sales-filter-link" data-type="sale_id" data-value="' +
+						escape_filter_value(value) + '">' + escape_filter_value(value) + '</a>';
+				}
+			},
+			'customer_name': {
+				formatter: function(value) {
+					return '<a href="#" class="sales-filter-link" data-type="customer_name" data-value="' +
+						escape_filter_value(value) + '">' + escape_filter_value(value) + '</a>';
+				}
+			},
 			'invoice': {
 				align: 'center'
 			}
