@@ -27,6 +27,8 @@ $(document).ready(function()
 				$("#payment_summary").html(response.payment_summary);
 				$("#table tbody tr:last td:first").html("");
 			}
+			$("#table").closest(".bootstrap-table").find(".fixed-table-toolbar .search input")
+				.attr("placeholder", "Receipt ID, Customer ID or Mobile");
 		},
 		queryParams: function() {
 			return $.extend(arguments[0], {

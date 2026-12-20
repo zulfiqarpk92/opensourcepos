@@ -216,24 +216,32 @@ class Sale extends CI_Model
 
 		if(!empty($search))
 		{
-			if($filters['is_valid_receipt'] != FALSE)
-			{
-				$pieces = explode(' ', $search);
-				$this->db->where('sales.sale_id', $pieces[1]);
-			}
-			else
-			{
-				$this->db->group_start();
-					// customer last name
-					$this->db->like('customer_p.last_name', $search);
-					// customer first name
-					$this->db->or_like('customer_p.first_name', $search);
-					// customer first and last name
-					$this->db->or_like('CONCAT(customer_p.first_name, " ", customer_p.last_name)', $search);
-					// customer company name
-					$this->db->or_like('customer.company_name', $search);
-				$this->db->group_end();
-			}
+			$search_digits = preg_replace('/\D+/', '', $search);
+			$receipt_search = trim(preg_replace('/^(POS|POS\s*#|#)\s*/i', '', $search));
+
+			$this->db->group_start();
+				// receipt / sale ID
+				$this->db->or_like('CAST(sales.sale_id AS CHAR)', $receipt_search);
+				// customer ID
+				$this->db->or_like('CAST(sales.customer_id AS CHAR)', $receipt_search);
+				// invoice number
+				$this->db->or_like('sales.invoice_number', $receipt_search);
+				// customer mobile number
+				$this->db->or_like('customer_p.phone_number', $search);
+				// customer name
+				$this->db->or_like('customer_p.last_name', $search);
+				$this->db->or_like('customer_p.first_name', $search);
+				$this->db->or_like('CONCAT(customer_p.first_name, " ", customer_p.last_name)', $search);
+				$this->db->or_like('customer.company_name', $search);
+
+				if($search_digits != '')
+				{
+					$this->db->or_like(
+						'REPLACE(REPLACE(REPLACE(REPLACE(customer_p.phone_number, "-", ""), " ", ""), "+", ""), "(", "")',
+						$search_digits
+					);
+				}
+			$this->db->group_end();
 		}
 
 		if($filters['location_id'] != 'all')
