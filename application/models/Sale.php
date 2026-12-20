@@ -217,39 +217,36 @@ class Sale extends CI_Model
 		if(!empty($search))
 		{
 			$search_digits = preg_replace('/\D+/', '', $search);
-			$receipt_search = trim(preg_replace('/^(POS|POS\s*#|#)\s*/i', '', $search));
 			$receipt_match = array();
 
 			if(preg_match('/^(?:POS\s*#?|#)\s*(\d+)$/i', trim($search), $receipt_match))
 			{
 				$this->db->where('sales.sale_id', (int) $receipt_match[1]);
 			}
+			else if($search_digits != '' && strlen($search_digits) > 0 && $search_digits[0] === '0')
+			{
+				$normalized_phone = 'REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(customer_p.phone_number, "-", ""), " ", ""), "+", ""), "(", ""), ")", "")';
+				$this->db->group_start();
+					$this->db->or_like('customer_p.phone_number', $search);
+					$this->db->or_like($normalized_phone, $search_digits);
+				$this->db->group_end();
+			}
+			else if($search_digits != '')
+			{
+				$this->db->group_start();
+					$this->db->or_like('CAST(sales.sale_id AS CHAR)', $search_digits);
+					$this->db->or_like('CAST(sales.customer_id AS CHAR)', $search_digits);
+					$this->db->or_like('sales.invoice_number', $search_digits);
+				$this->db->group_end();
+			}
 			else
 			{
-
-			$this->db->group_start();
-				// receipt / sale ID
-				$this->db->or_like('CAST(sales.sale_id AS CHAR)', $receipt_search);
-				// customer ID
-				$this->db->or_like('CAST(sales.customer_id AS CHAR)', $receipt_search);
-				// invoice number
-				$this->db->or_like('sales.invoice_number', $receipt_search);
-				// customer mobile number
-				$this->db->or_like('customer_p.phone_number', $search);
-				// customer name
-				$this->db->or_like('customer_p.last_name', $search);
-				$this->db->or_like('customer_p.first_name', $search);
-				$this->db->or_like('CONCAT(customer_p.first_name, " ", customer_p.last_name)', $search);
-				$this->db->or_like('customer.company_name', $search);
-
-				if($search_digits != '')
-				{
-					$this->db->or_like(
-						'REPLACE(REPLACE(REPLACE(REPLACE(customer_p.phone_number, "-", ""), " ", ""), "+", ""), "(", "")',
-						$search_digits
-					);
-				}
-			$this->db->group_end();
+				$this->db->group_start();
+					$this->db->or_like('customer_p.last_name', $search);
+					$this->db->or_like('customer_p.first_name', $search);
+					$this->db->or_like('CONCAT(customer_p.first_name, " ", customer_p.last_name)', $search);
+					$this->db->or_like('customer.company_name', $search);
+				$this->db->group_end();
 			}
 		}
 
