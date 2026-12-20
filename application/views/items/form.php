@@ -567,6 +567,27 @@
 //validation and submit handling
 $(document).ready(function()
 {
+  var original_cost_price = parseFloat($('#cost_price').val()) || 0;
+  var wholesale_margin = 0;
+  var retail_margin = 0;
+
+  if(original_cost_price > 0)
+  {
+    var original_wholesale_price = parseFloat($('#wsale_price').val()) || 0;
+    var original_retail_price = parseFloat($('#unit_price').val()) || 0;
+    wholesale_margin = ((original_wholesale_price - original_cost_price) / original_cost_price) * 100;
+    retail_margin = ((original_retail_price - original_cost_price) / original_cost_price) * 100;
+  }
+
+  $('#cost_price').on('input change', function()
+  {
+    var cost_price = parseFloat($(this).val()) || 0;
+    if(cost_price >= 0)
+    {
+      $('#wsale_price').val((cost_price * (1 + wholesale_margin / 100)).toFixed(2));
+      $('#unit_price').val((cost_price * (1 + retail_margin / 100)).toFixed(2));
+    }
+  });
   
   <?php if($this->config->item('medical_pricing')){ ?>
   $('#unit_price,#percentage,#extra_percentage,#bonus,#bonus1').keyup(function(){

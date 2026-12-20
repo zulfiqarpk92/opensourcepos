@@ -193,6 +193,29 @@
 //validation and submit handling
 $(document).ready(function()
 {
+	var margin_values_set = false;
+	var wholesale_margin = 0;
+	var retail_margin = 0;
+
+	$('#cost_price').on('input change', function()
+	{
+		var cost_price = parseFloat($(this).val()) || 0;
+		if(!margin_values_set)
+		{
+			var wholesale_price = parseFloat($('#wsale_price').val()) || 0;
+			var retail_price = parseFloat($('#unit_price').val()) || 0;
+			if(cost_price > 0)
+			{
+				wholesale_margin = ((wholesale_price - cost_price) / cost_price) * 100;
+				retail_margin = ((retail_price - cost_price) / cost_price) * 100;
+			}
+			margin_values_set = true;
+		}
+
+		$('#wsale_price').val((cost_price * (1 + wholesale_margin / 100)).toFixed(2));
+		$('#unit_price').val((cost_price * (1 + retail_margin / 100)).toFixed(2));
+	});
+
 	$('#category').autocomplete({
 		source: "<?php echo site_url('items/suggest_category');?>",
 		appendTo: '.modal-content',
