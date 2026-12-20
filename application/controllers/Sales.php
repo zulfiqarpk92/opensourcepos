@@ -144,6 +144,7 @@ class Sales extends Secure_Controller
             $data['last_name'] = $customer_info->last_name;
             $data['customer_email'] = $customer_info->email;
             $data['customer_address'] = $customer_info->address_1;
+            $data['customer_phone'] = $customer_info->phone_number;
             if (!empty($customer_info->zip) || !empty($customer_info->city)) {
                 $data['customer_location'] = $customer_info->zip . ' ' . $customer_info->city . "\n" . $customer_info->state;
             } else {
@@ -678,6 +679,7 @@ class Sales extends Secure_Controller
         if ($customer_info != NULL) {
             $data["customer_comments"] = $customer_info->comments;
             $data['tax_id'] = $customer_info->tax_id;
+            $data['customer_phone'] = $customer_info->phone_number;
         }
         $tax_details = $this->tax_lib->get_taxes($data['cart']);
         $data['taxes'] = $tax_details[0];
