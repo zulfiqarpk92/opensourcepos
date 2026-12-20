@@ -5,45 +5,17 @@
 */
 
 * { box-sizing: border-box; }
-body { background: #fff; }
-.rayyan-invoice { width: 100%; max-width: 950px; margin: 0 auto 25px; color: #19243a; font-family: Arial, Helvetica, sans-serif; font-size: 13px; }
-.invoice-top { min-height: 150px; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #1d77ba; }
-.invoice-brand { width: 48%; }
-.invoice-brand img { width: 330px; max-height: 145px; object-fit: contain; }
-.invoice-contact { width: 43%; background: #1b2a44; color: #fff; padding: 16px 18px; margin-right: 0; clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%); }
-.contact-row { display: flex; gap: 10px; margin: 7px 0; line-height: 1.35; }
-.contact-icon { color: #36b8d5; font-size: 18px; width: 20px; text-align: center; }
-.invoice-bill-row { display: flex; justify-content: space-between; margin-top: 18px; }
-.invoice-customer { width: 58%; }
-.invoice-customer h3 { margin: 0 0 10px; font-size: 18px; }
-.customer-line { min-height: 25px; border-bottom: 1px dotted #9aa8b8; padding: 4px 0; }
-.customer-line span { display: inline-block; min-width: 120px; font-weight: 700; }
-.invoice-meta { width: 230px; border: 1px solid #8ca1b8; padding: 0 10px 8px; }
-.invoice-meta h2 { background: #eef4f8; margin: 0 -10px 8px; padding: 8px 10px; border-bottom: 1px solid #8ca1b8; font-size: 22px; }
-.invoice-meta div { line-height: 1.7; }
-.invoice-items { width: 100%; border-collapse: collapse; margin-top: 18px; border: 1px solid #1d77ba; table-layout: fixed; }
-.invoice-items th { background: #1b2a44; color: #fff; text-align: left; padding: 9px 8px; border-right: 1px solid #718096; }
-.invoice-items th:first-child { width: 48%; }
-.invoice-items th.qty, .invoice-items td.qty { width: 11%; text-align: center; }
-.invoice-items th.price, .invoice-items td.price { width: 20%; text-align: right; }
-.invoice-items th.total, .invoice-items td.total { width: 21%; text-align: right; }
-.invoice-items td { height: 34px; padding: 7px 8px; border: 1px solid #91a0b3; vertical-align: middle; }
-.invoice-items tbody tr:nth-child(even) td { background: #f7f9fb; }
-.invoice-items .blank-row td { height: 32px; }
-.invoice-bottom { display: flex; justify-content: space-between; margin-top: 16px; }
-.invoice-notes { width: 55%; }
-.invoice-notes h3 { margin: 8px 0 5px; font-size: 16px; }
-.invoice-notes p { margin: 0 0 8px; }
-.invoice-notes ul { margin: 5px 0 0; padding-left: 18px; line-height: 1.45; }
-.invoice-summary { width: 38%; }
-.summary-row { display: flex; justify-content: space-between; min-height: 27px; padding: 5px 8px; border-bottom: 1px dotted #a1adba; }
-.grand-total { background: #1b2a44; color: #fff; display: flex; justify-content: space-between; padding: 10px 12px; margin-top: 7px; border-right: 8px solid #28b8d3; font-size: 17px; }
-.signature { width: 85%; height: 45px; margin: 22px 0 0 auto; border-top: 1px solid #1b2a44; text-align: center; padding-top: 5px; }
-.invoice-footer { margin-top: 12px; text-align: center; border-top: 1px solid #d2dae3; padding-top: 9px; }
-.invoice-footer div:first-child { margin-bottom: 18px; }
-.invoice-barcode { position: absolute; right: 20px; bottom: 18px; }
-.invoice-barcode img { height: 34px; }
-@media print {
-	.rayyan-invoice { max-width: none; width: 100%; }
-	.print_hide { display: none !important; }
-}
+#receipt_wrapper { width:100%; max-width:800px; margin:0 auto; }
+#receipt_header { text-align:center; }
+#company_name { font-size:150%; font-weight:bold; }
+#company_name img { max-width:150px; max-height:150px; }
+#company_phone { margin-bottom:15px; }
+#sale_time { margin-bottom:5px; }
+#receipt_general_info { margin-top:8px; }
+#receipt_items { position:relative; border-collapse:collapse; margin-top:15px; margin-bottom:15px; width:100%; }
+#receipt_items th { border-bottom:2px solid #000; }
+#receipt_items td { position:relative; padding:3px; margin-bottom:5px; }
+#receipt_items tr { margin-bottom:5px; }
+#sale_return_policy { width:80%; margin:0 auto; text-align:center; }
+#receipt_wrapper #barcode { margin-top:10px; text-align:center; }
+.total-value { text-align:right; }
