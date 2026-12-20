@@ -70,6 +70,11 @@ if(isset($success))
 					</button>
 				</li>
 
+				<li class="pull-right">
+					<?php echo anchor($controller_name."/register_search", '<span class="glyphicon glyphicon-search">&nbsp</span>Sales Search',
+								array('class'=>'btn btn-default btn-sm', 'id'=>'sales_search_button', 'title'=>'Search sales by receipt, customer, phone or name')); ?>
+				</li>
+
 				<?php
 				if($this->Employee->has_grant('reports_sales', $this->session->userdata('person_id')))
 				{

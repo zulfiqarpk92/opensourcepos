@@ -188,6 +188,90 @@ class Sales extends Secure_Controller
         return $customer_info;
     }
 
+    public function register_search()
+    {
+        $start_date = $this->input->get('start_date');
+        $end_date = $this->input->get('end_date');
+        $search = trim((string) $this->input->get('search'));
+
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $start_date) || strtotime($start_date) === FALSE) {
+            $start_date = date('Y-m-01');
+        }
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $end_date) || strtotime($end_date) === FALSE) {
+            $end_date = date('Y-m-d');
+        }
+        if ($start_date > $end_date) {
+            $start_date = $end_date;
+        }
+
+        $sales_items = $this->db->dbprefix('sales_items');
+        $sales_payments = $this->db->dbprefix('sales_payments');
+        $sales_taxes = $this->db->dbprefix('sales_items_taxes');
+
+        $item_total = "(SELECT ROUND(SUM(CASE WHEN si.discount_type = " . PERCENT . "
+            THEN si.item_unit_price * si.quantity_purchased * (1 - si.discount / 100)
+            ELSE si.item_unit_price * si.quantity_purchased - si.discount END), 2)
+            FROM {$sales_items} si WHERE si.sale_id = s.sale_id)";
+        $tax_total = "(SELECT ROUND(IFNULL(SUM(sit.item_tax_amount), 0), 2)
+            FROM {$sales_taxes} sit WHERE sit.sale_id = s.sale_id)";
+        $payment_total = "(SELECT ROUND(IFNULL(SUM(sp.payment_amount), 0), 2)
+            FROM {$sales_payments} sp WHERE sp.sale_id = s.sale_id)";
+        $payment_type = "(SELECT GROUP_CONCAT(DISTINCT sp.payment_type SEPARATOR ', ')
+            FROM {$sales_payments} sp WHERE sp.sale_id = s.sale_id)";
+
+        $this->db->select(
+            's.sale_id, s.customer_id, s.sale_time,
+            COALESCE(c.company_name, CONCAT(p.first_name, " ", p.last_name), "Walk-in Customer") AS customer_name,
+            COALESCE(p.phone_number, "") AS phone_number,
+            ' . $item_total . ' + ' . $tax_total . ' AS sale_total,
+            ' . $payment_total . ' AS payment_total,
+            ' . $payment_type . ' AS payment_type',
+            FALSE
+        );
+        $this->db->from('sales s');
+        $this->db->join('people p', 'p.person_id = s.customer_id', 'left');
+        $this->db->join('customers c', 'c.person_id = s.customer_id', 'left');
+        $this->db->where('s.sale_status', COMPLETED);
+        $this->db->where('DATE(s.sale_time) >=', $start_date);
+        $this->db->where('DATE(s.sale_time) <=', $end_date);
+
+        if ($search !== '') {
+            $digits = preg_replace('/\D+/', '', $search);
+            $this->db->group_start();
+            $this->db->like('p.first_name', $search);
+            $this->db->or_like('p.last_name', $search);
+            $this->db->or_like('CONCAT(p.first_name, " ", p.last_name)', $search);
+            $this->db->or_like('c.company_name', $search);
+            $this->db->or_like('p.phone_number', $search);
+            $this->db->or_where('CAST(s.sale_id AS CHAR) LIKE', '%' . $search . '%');
+            $this->db->or_where('CAST(s.customer_id AS CHAR) LIKE', '%' . $search . '%');
+            if ($digits !== '') {
+                $this->db->or_where('REPLACE(REPLACE(REPLACE(p.phone_number, "-", ""), " ", ""), "+", "") LIKE', '%' . $digits . '%');
+            }
+            $this->db->group_end();
+        }
+
+        $this->db->order_by('s.sale_time', 'desc');
+        $this->db->limit(500);
+
+        $records = $this->db->get()->result();
+
+        foreach ($records as $record) {
+            $record->customer_name = $this->xss_clean($record->customer_name);
+            $record->phone_number = $this->xss_clean($record->phone_number);
+            $record->payment_type = $this->xss_clean($record->payment_type);
+        }
+
+        $data = array(
+            'start_date' => $start_date,
+            'end_date' => $end_date,
+            'search' => $search,
+            'records' => $records
+        );
+
+        $this->load->view('sales/register_search', $data);
+    }
+
     public function manage()
     {
         $person_id = $this->session->userdata('person_id');
