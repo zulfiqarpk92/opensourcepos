@@ -831,9 +831,31 @@ class Sales extends Secure_Controller
                 $sale_type = SALE_TYPE_RETURN;
             } else {
                 $sale_type = SALE_TYPE_POS;
+
+                if ($this->config->item('invoice_enable') == TRUE) {
+                    $invoice_format = $this->config->item('sales_invoice_format');
+                    if (!empty($invoice_format) && $invoice_number == NULL) {
+                        $invoice_number = $this->token_lib->render($invoice_format);
+                    }
+
+                    if ($sale_id == -1 && !empty($invoice_number) && $this->Sale->check_invoice_number_exists($invoice_number)) {
+                        $data['error'] = $this->lang->line('sales_invoice_number_duplicate', $invoice_number);
+                        $this->_reload($data);
+                        return;
+                    }
+
+                    $data['invoice_number'] = $invoice_number;
+                }
             }
 
             $data['sale_id_num'] = $this->Sale->save($sale_id, $data['sale_status'], $data['cart'], $customer_id, $employee_id, $data['comments'], $invoice_number, $work_order_number, $quote_number, $sale_type, $data['payments'], $data['dinner_table'], $tax_details, $sale_time_override);
+
+            if ($data['sale_id_num'] != -1 && $this->config->item('invoice_enable') == TRUE && empty($invoice_number)) {
+                $invoice_number = 'INV ' . $data['sale_id_num'];
+                $this->db->where('sale_id', $data['sale_id_num']);
+                $this->db->update('sales', array('invoice_number' => $invoice_number));
+                $data['invoice_number'] = $invoice_number;
+            }
 
             $data['sale_id'] = 'POS ' . $data['sale_id_num'];
 
