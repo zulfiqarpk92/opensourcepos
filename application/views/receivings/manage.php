@@ -3,6 +3,18 @@
 <script type="text/javascript">
 $(document).ready(function()
 {
+	function escape_filter_value(value) {
+		return $('<div>').text(value == null ? '' : value).html();
+	}
+
+	$(document).on('click', '.receiving-filter-link', function(event) {
+		event.preventDefault();
+		var $search = $("#table").closest(".bootstrap-table").find(".fixed-table-toolbar .search input");
+		var value = $(this).attr('data-value');
+		var type = $(this).attr('data-type');
+		$search.val(type == 'receiving_id' ? 'RECV ' + value : value).trigger('keyup');
+	});
+
 	// when any filter is clicked and the dropdown window is closed
 	$('#filters').on('hidden.bs.select', function(e) {
 		table_support.refresh();
@@ -27,6 +39,8 @@ $(document).ready(function()
 				$("#payment_summary").html(response.payment_summary);
 				$("#table tbody tr:last td:first").html("");
 			}
+			$("#table").closest(".bootstrap-table").find(".fixed-table-toolbar .search input")
+				.attr("placeholder", "Receiving ID, Supplier ID, Mobile, Reference or Supplier");
 		},
 		queryParams: function() {
 			return $.extend(arguments[0], {
@@ -36,6 +50,18 @@ $(document).ready(function()
 			});
 		},
 		columns: {
+			'receiving_id': {
+				formatter: function(value) {
+					return '<a href="#" class="receiving-filter-link" data-type="receiving_id" data-value="' +
+						escape_filter_value(value) + '">' + escape_filter_value(value) + '</a>';
+				}
+			},
+			'supplier': {
+				formatter: function(value) {
+					return '<a href="#" class="receiving-filter-link" data-type="supplier" data-value="' +
+						escape_filter_value(value) + '">' + escape_filter_value(value) + '</a>';
+				}
+			},
 			'invoice': {
 				align: 'center'
 			}

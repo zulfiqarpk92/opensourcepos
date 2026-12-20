@@ -163,6 +163,7 @@ function get_receivings_manage_table_headers($CI)
 		array('receiving_id'    => $CI->lang->line('receivings_id')),
 		array('receiving_time'  => $CI->lang->line('receivings_date')),
 		array('supplier'        => $CI->lang->line('receivings_supplier')),
+		array('supplier_id'     => 'Supplier ID'),
 		array('quantity'        => $CI->lang->line('receivings_quantity')),
 		array('total_amount'    => $CI->lang->line('receivings_total')),
 		array('balance'         => $CI->lang->line('receivings_balance')),
@@ -188,7 +189,8 @@ function get_receiving_data_row($CI, $receiving)
 	$row = array (
 		'receiving_id'    => $receiving->receiving_id,
 		'receiving_time'  => to_datetime(strtotime($receiving->receiving_time)),
-		'supplier'        => $receiving->company_name,
+		'supplier'        => $receiving->supplier_name,
+		'supplier_id'     => $receiving->supplier_id,
 		'quantity'        => to_quantity_decimals($receiving->items_purchased),
 		'total_amount'    => to_currency($receiving->amount_due),
 		'balance'         => to_currency($receiving->amount_due - $receiving->total_payment),

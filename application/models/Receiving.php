@@ -399,7 +399,9 @@ class Receiving extends CI_Model
         receivings.receiving_id,
         MAX(receivings.receiving_time) AS receiving_time,
         SUM(receivings_items.quantity_purchased) AS items_purchased,
-        supplier.company_name,
+        MAX(receivings.supplier_id) AS supplier_id,
+        COALESCE(MAX(supplier.company_name), CONCAT(MAX(supplier_p.first_name), ' ', MAX(supplier_p.last_name))) AS supplier_name,
+        MAX(supplier_p.phone_number) AS supplier_phone,
         $sale_total AS amount_due,
         (SELECT SUM(sp.amount_tendered) FROM $payment_tbl sp WHERE sp.receiving_id = receivings.receiving_id) AS total_payment,
         receivings.payment_type,
@@ -417,22 +419,39 @@ class Receiving extends CI_Model
 
 		if(!empty($search))
 		{
-			if($filters['is_valid_receipt'] != FALSE)
+			$search_digits = preg_replace('/\D+/', '', $search);
+			$receipt_match = array();
+
+			if(preg_match('/^(?:RECV\s*#?|#)\s*(\d+)$/i', trim($search), $receipt_match))
 			{
-				$pieces = explode(' ', $search);
-				$this->db->where('receivings.sale_id', $pieces[1]);
+				$this->db->where('receivings.receiving_id', (int) $receipt_match[1]);
+			}
+			else if($search_digits != '' && $search_digits[0] === '0')
+			{
+				$normalized_phone = 'REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(supplier_p.phone_number, "-", ""), " ", ""), "+", ""), "(", ""), ")", "")';
+				$this->db->group_start();
+					$this->db->or_like('supplier_p.phone_number', $search);
+					$this->db->or_like($normalized_phone, $search_digits);
+				$this->db->group_end();
+			}
+			else if($search_digits != '')
+			{
+				$this->db->group_start();
+					$this->db->or_like('CAST(receivings.receiving_id AS CHAR)', $search_digits);
+					$this->db->or_like('CAST(receivings.supplier_id AS CHAR)', $search_digits);
+					$this->db->or_like('receivings.reference', $search_digits);
+				$this->db->group_end();
 			}
 			else
 			{
 				$this->db->group_start();
-					// customer last name
-					$this->db->like('supplier_p.last_name', $search);
-					// customer first name
+					$this->db->or_like('supplier_p.last_name', $search);
 					$this->db->or_like('supplier_p.first_name', $search);
-					// customer first and last name
 					$this->db->or_like('CONCAT(supplier_p.first_name, " ", supplier_p.last_name)', $search);
-					// customer company name
 					$this->db->or_like('supplier.company_name', $search);
+					$this->db->or_like('receivings.reference', $search);
+					$this->db->or_like('receivings.comment', $search);
+					$this->db->or_like('receivings.payment_type', $search);
 				$this->db->group_end();
 			}
 		}
