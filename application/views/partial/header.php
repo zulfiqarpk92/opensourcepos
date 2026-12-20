@@ -133,6 +133,12 @@
 
 				<div class="navbar-collapse collapse">
 					<ul class="nav navbar-nav navbar-right">
+						<li class="<?php echo $this->uri->segment(1) == 'welcome' ? 'active' : ''; ?>">
+							<a href="<?php echo site_url('welcome'); ?>" title="Welcome" class="menu-icon">
+								<i class="glyphicon glyphicon-home"></i><br/>
+								Welcome
+							</a>
+						</li>
 						<?php foreach($allowed_modules as $module): ?>
               <li class="<?php echo $module->module_id == $this->uri->segment(1) ? 'active' : ''; ?>">
                 <?php if(empty($module->sub_menu) == FALSE){ ?>
