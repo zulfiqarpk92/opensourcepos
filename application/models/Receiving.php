@@ -123,15 +123,25 @@ class Receiving extends CI_Model
 				if ($cur_item_info->cost_price != $item['price'] && $this->config->item('receiving_calculate_average_price') != FALSE) {
 					$this->Item->change_cost_price($item['item_id'], $items_received, $item['price'], $cur_item_info->cost_price);
 				} elseif ($item['price'] > $cur_item_info->cost_price) {
+					$new_cost_price = (float)$item['price'];
+					$old_cost_price = (float)$cur_item_info->cost_price;
+					$wholesale_margin = $old_cost_price > 0 ? (((float)$cur_item_info->wsale_price - $old_cost_price) / $old_cost_price) : 0;
+					$retail_margin = $old_cost_price > 0 ? (((float)$cur_item_info->unit_price - $old_cost_price) / $old_cost_price) : 0;
 					$price_update = array(
-						'cost_price' => $item['price'],
-						'unit_price' => $cur_item_info->unit_price + ($item['price'] - $cur_item_info->cost_price)
+						'cost_price' => $new_cost_price,
+						'wsale_price' => round($new_cost_price * (1 + $wholesale_margin), totals_decimals()),
+						'unit_price' => round($new_cost_price * (1 + $retail_margin), totals_decimals())
 					);
 					$this->Item->save($price_update, $item['item_id']);
 				}elseif ($item['price'] < $cur_item_info->cost_price && $this->config->item('receiving_calculate_new_price') !== FALSE) {
+                    $new_cost_price = (float)$item['price'];
+					$old_cost_price = (float)$cur_item_info->cost_price;
+					$wholesale_margin = $old_cost_price > 0 ? (((float)$cur_item_info->wsale_price - $old_cost_price) / $old_cost_price) : 0;
+					$retail_margin = $old_cost_price > 0 ? (((float)$cur_item_info->unit_price - $old_cost_price) / $old_cost_price) : 0;
                     $price_update = array(
-                        'cost_price' => $item['price'],
-                        'unit_price' => $cur_item_info->unit_price + ($item['price'] - $cur_item_info->cost_price)
+                        'cost_price' => $new_cost_price,
+						'wsale_price' => round($new_cost_price * (1 + $wholesale_margin), totals_decimals()),
+                        'unit_price' => round($new_cost_price * (1 + $retail_margin), totals_decimals())
                     );
                     $this->Item->save($price_update, $item['item_id']);
                 }

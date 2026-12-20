@@ -966,6 +966,10 @@ class Item extends CI_Model
 			$item_info = $this->get_info($item_id);
 			$old_price = $item_info->cost_price;
 		}
+		else
+		{
+			$item_info = $this->get_info($item_id);
+		}
 
 		$this->db->from('item_quantities');
 		$this->db->select_sum('quantity');
@@ -978,6 +982,14 @@ class Item extends CI_Model
 		$average_price = bcdiv(bcadd(bcmul($items_received, $new_price), bcmul($old_total_quantity, $old_price)), $total_quantity);
 
 		$data = array('cost_price' => $average_price);
+
+		if(isset($item_info) && (float)$item_info->cost_price > 0)
+		{
+			$wholesale_margin = (((float)$item_info->wsale_price - (float)$item_info->cost_price) / (float)$item_info->cost_price);
+			$retail_margin = (((float)$item_info->unit_price - (float)$item_info->cost_price) / (float)$item_info->cost_price);
+			$data['wsale_price'] = round((float)$average_price * (1 + $wholesale_margin), totals_decimals());
+			$data['unit_price'] = round((float)$average_price * (1 + $retail_margin), totals_decimals());
+		}
 
 		return $this->save($data, $item_id);
 	}
