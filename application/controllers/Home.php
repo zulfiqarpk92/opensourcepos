@@ -14,6 +14,11 @@ class Home extends Secure_Controller
 		$this->load->view('home/home');
 	}
 
+	public function welcome()
+	{
+		$this->load->view('home/welcome');
+	}
+
 	public function logout()
 	{
 		$this->Employee->logout();
