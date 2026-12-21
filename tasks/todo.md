@@ -1,0 +1,891 @@
+# Task List: Port `rayyancctv` to `rayyancctv-ci4`
+
+Read [`tasks/plan.md`](plan.md) first (decisions, risks, CI3→CI4 translation, source-reading commands) and
+`AGENTS.md` on master. Work in the worktree `../opensourcepos-ci4` unless a task says otherwise.
+
+## Rules for every task
+
+- Start by checking master for an existing equivalent: `git grep -n -i "<keyword>" -- app/`. Port only what is missing.
+- Read the source with `git diff -w b4fadbf84 rayyancctv -- <files>` / `git show -w <sha>`.
+- State-changing actions are `post*()` and are called with `$.post()` or a `form_open()` form. Read-only actions are `get*()`.
+  Internal helpers are `private`.
+- New language keys: add to `app/Language/en/<File>.php`, then run `php tools/add-lang-keys.php <File> <key>...`.
+- Update `PORT_CHECKLIST.md` rows for the source files and commits the task covers.
+- Commit once per task: `git commit -m "<what the user can now do>"`.
+
+## Standard verification (SV), required for every code task in addition to its own checks
+
+- [ ] `git diff --name-only HEAD~1 -- '*.php' | xargs -n1 php -l` shows no syntax errors
+- [ ] `vendor/bin/php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.no-header.php <changed php files>` shows no violations on added lines
+- [ ] `vendor/bin/phpunit tests/LanguageFilesTest.php` passes (if language files changed)
+- [ ] `composer test` has no failures beyond `../baseline-tests.txt`
+
+---
+
+## Phase 0: Setup
+
+## Task 1: Commit the uncommitted Installation report on `rayyancctv`
+
+**Description:** The `rayyancctv` working tree (`/Users/zulfiqarali/devilbox/data/www/opensourcepos`) has an
+unfinished Installation & Maintenance report. Commit and push it so it becomes part of the source branch.
+
+**Status:** Done. Commit `f6e243b12` "Add an Installation & Maintenance report to the Reports page." is on `origin/rayyancctv`.
+
+**Acceptance criteria:**
+- [x] One new commit on `rayyancctv` containing exactly: `application/config/routes.php`, `application/controllers/Reports.php`,
+      `application/language/en-US/reports_lang.php`, `application/views/reports/listing.php`, `application/models/reports/Detailed_installation.php`
+- [x] Pushed to `origin/rayyancctv`
+
+**Verification:**
+- [x] `git status --short` shows only `tasks/` as untracked
+- [ ] `git show --stat f6e243b12` shows the 5 files
+
+**Dependencies:** None
+**Files likely touched:** the 5 files above (commit only, no edits)
+**Estimated scope:** XS
+
+## Task 2: Create worktree, matching PHP environment, baseline test run
+
+**Description:** Create branch `rayyancctv-ci4` from `origin/master` in a separate worktree, set up a PHP
+version master accepts (the host's 8.5.8 is too old; see plan decision 11), and record the baseline test results.
+
+**Acceptance criteria:**
+- [ ] `git worktree add ../opensourcepos-ci4 -b rayyancctv-ci4 origin/master` done; `tasks/` copied into it and committed
+- [ ] `composer install`, `npm install`, `npm run build` succeed under PHP 8.4.28+ or 8.5.13+ (Docker/devilbox container)
+- [ ] `.env` set up from `.env.example` (`CI_ENVIRONMENT=development`, `app.allowedHostnames='localhost'`, dev DB plus `ospos_tests` test DB as in `phpunit.xml.dist`)
+
+**Verification:**
+- [ ] `composer test 2>&1 | tee ../baseline-tests.txt` ran; pass/fail/skip counts recorded at the top of `PORT_CHECKLIST.md` (T3)
+- [ ] Manual: app loads, login `admin` / `pointofsale` works
+
+**Dependencies:** T1
+**Files likely touched:** `.env` (not committed), `tasks/*`
+**Estimated scope:** S
+
+## Task 3: Traceability checklist
+
+**Description:** Create `PORT_CHECKLIST.md` so nothing from the fork is silently lost.
+
+**Acceptance criteria:**
+- [ ] One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/dist' ':!composer.lock'`:
+      `| source file | target file(s) | task | status (todo/ported/dropped) | notes |`
+- [ ] One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv` (44), each tagged with a task number
+- [ ] Rows for everything in plan decision 8 pre-filled as `dropped` with a reason (including `cleanup_db`/`restore_db`)
+
+**Verification:**
+- [ ] Row counts match: `wc -l` of the file list and commit list equal the table rows
+
+**Dependencies:** T2
+**Files likely touched:** `PORT_CHECKLIST.md`
+**Estimated scope:** S
+
+## Task 4: Language-key helper script
+
+**Description:** Master has 46 locale folders and `LanguageFilesTest` requires identical, alphabetically sorted keys
+in all of them. Write a dev script so adding keys is one command instead of 45 file edits.
+
+**Acceptance criteria:**
+- [ ] `php tools/add-lang-keys.php <File> <key> [<key>...]` adds `'key' => ''` to `app/Language/<locale>/<File>.php`
+      for every locale except `en`, keeps keys sorted, keeps the `=>` alignment of each file, and creates the file
+      (`return [...]`) if it is missing
+- [ ] Running it twice changes nothing (idempotent)
+
+**Verification:**
+- [ ] Add a dummy key to `en/Common.php`, run the script, `vendor/bin/phpunit tests/LanguageFilesTest.php` passes; revert the dummy key
+- [ ] SV
+
+**Dependencies:** T2
+**Files likely touched:** `tools/add-lang-keys.php`
+**Estimated scope:** S
+
+## Checkpoint 0
+- [ ] Baseline test results recorded
+- [ ] Human confirms the environment works and approves starting Phase 1
+
+---
+
+## Phase 1: Upgrade path (highest risk, done first)
+
+## Task 5: Clamp custom CI3 migration versions
+
+**Description:** `MY_Migration::migrateTable()` marks every migration dated on or before the CI3 version as run.
+Production's version `20260831000000` would skip 22 upstream migrations. Treat the fork's custom versions as `20200819000000`.
+
+**Acceptance criteria:**
+- [ ] If the CI3 version is one of `20200920000000`, `20201128000000`, `20201206000000`, `20201212000000`, `20210130000000`, `20260831000000`,
+      it is treated as `20200819000000`; any other version behaves exactly as before
+- [ ] The clamp is logged (`log_message('info', ...)`)
+
+**Verification:**
+- [ ] New `tests/Libraries/MY_MigrationTest.php`: `testMigrateTable_ClampsCustomCi3VersionToLastUpstream`, `testMigrateTable_KeepsUpstreamCi3Version`
+- [ ] SV
+
+**Dependencies:** T2
+**Files likely touched:** `app/Libraries/MY_Migration.php`, `tests/Libraries/MY_MigrationTest.php`
+**Estimated scope:** S
+
+## Task 6: Supplier category text→int conversion
+
+**Description:** The fork turned `suppliers.category` into text (`'Store'`, lab name, x-ray name, or `'0'`/`'1'`) to split
+the daily summary into store/lab/x-ray. Master keeps it as `tinyint(1)`. Convert the data **before** master's
+`20210422000000_database_optimizations` runs `MODIFY category tinyint(1)` (plan decision 4).
+
+**Acceptance criteria:**
+- [ ] `app/Database/Migrations/20210421000000_RayyanSupplierCategoryToInt.php`: reads `lab_category`/`xray_category` from `ospos_app_config`
+      (if present); maps `'0'`, `''`, `'Store'` → 0; `'1'` → 1; lab name → 2; x-ray name → 3; anything else → 0, logged with person_id.
+      Does nothing on a fresh install (column already numeric, or no text values)
+- [ ] `LAB_SUPPLIER = 2`, `XRAY_SUPPLIER = 3` in `app/Config/Constants.php`
+- [ ] `Supplier::get_categories()` adds Lab/X-Ray entries (labelled with the configured names) only when `lab_category` is set;
+      `get_category_name()` handles 2 and 3 (today any non-zero returns "Cost", which is wrong)
+
+**Verification:**
+- [ ] New `tests/Database/Migrations/RayyanSupplierCategoryToIntTest.php`: seeds text categories into a `varchar` column, runs `up()`, checks the mapping;
+      `testUp_IsNoOpOnFreshInstall`
+- [ ] SV
+
+**Dependencies:** T5
+**Files likely touched:** `app/Database/Migrations/20210421000000_RayyanSupplierCategoryToInt.php`, `app/Config/Constants.php`, `app/Models/Supplier.php`, test file
+**Estimated scope:** M
+
+## Task 7: `suppliers_payments` table and `Supplier_payment` model
+
+**Description:** Supplier payments are used by suppliers, receivings and four reports, so the table and model land early.
+Source: `git show rayyancctv:application/migrations/sqlscripts/3.3.2_supplierpayment.sql` (**has a syntax error**:
+missing comma between the `KEY` lines) and the `suppliers_payments` queries in `rayyancctv:application/models/Supplier.php`.
+
+**Acceptance criteria:**
+- [ ] Migration `20261218000001_RayyanSupplierPayments.php`: `CREATE TABLE IF NOT EXISTS` (supplier_payment_id PK, supplier_id, receiving_id,
+      amount_tendered `DECIMAL(15,2)`, payment_date `DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP`, reference, comments; keys on supplier_id and receiving_id;
+      utf8mb4). **Corrective on production:** zero `payment_date` → `NULL`-safe value first, then `MODIFY` to drop `ON UPDATE`, convert amount to `DECIMAL(15,2)`. `down()` drops the table
+- [ ] `app/Models/Supplier_payment.php` with insert, delete, get by supplier, get by receiving, sum by supplier
+
+**Verification:**
+- [ ] Fresh test DB migrates (`php spark migrate -n App`); running it again on a DB that already has the table (in the fork's original shape) succeeds and leaves the corrected schema
+- [ ] New `tests/Models/Supplier_paymentTest.php` covering insert/delete/sum
+- [ ] SV
+
+**Dependencies:** T5
+**Files likely touched:** migration, `app/Models/Supplier_payment.php`, test file
+**Estimated scope:** S
+
+## Task 8: Shared columns and new config keys
+
+**Description:** Add the custom columns used across several features, plus the fork's settings keys.
+Source scripts: `3.3.2_wholesale.sql`, `3.3.2_init_balance.sql`, `3.3.2_montly_expense.sql`; config keys from `rayyancctv:application/controllers/Config.php`.
+
+**Acceptance criteria:**
+- [ ] Migration `20261218000002_RayyanSharedColumns.php`, idempotent (`fieldExists()` guards): `items.wsale_price DECIMAL(15,2) NOT NULL DEFAULT 0`,
+      `items.percentage`, `items.extra_percentage`, `items.bonus VARCHAR(10) NOT NULL DEFAULT '1-0'`, `customers.init_balance`, `suppliers.init_balance` (`DECIMAL(15,2)`, converted from `DOUBLE` on production),
+      `expenses.is_monthly TINYINT UNSIGNED NOT NULL DEFAULT 0`, `inventory.source VARCHAR(20)`, `inventory.source_id INT`
+- [ ] **No** `suppliers.category` change and **no** `modules.active` (plan decision 8)
+- [ ] `INSERT IGNORE` app_config keys: `medical_pricing` (0), `lab_category` (''), `xray_category` (''), `receiving_calculate_new_price` (0)
+- [ ] `down()` drops the added columns and keys
+
+**Verification:**
+- [ ] Fresh migrate + re-run on a DB already shaped like the fork both succeed
+- [ ] SV
+
+**Dependencies:** T7
+**Files likely touched:** `app/Database/Migrations/20261218000002_RayyanSharedColumns.php`
+**Estimated scope:** S
+
+## Task 9: Pre-flight data checks and upgrade runbook
+
+**Description:** Upstream migrations add foreign keys, a unique index and charset conversions that fail on bad data.
+Write SQL checks to run on a copy of production **before** upgrading, and a short runbook.
+
+**Acceptance criteria:**
+- [ ] `docs/upgrade-from-rayyancctv/preflight.sql` reports: orphan rows for every FK added in `app/Database/Migrations/sqlscripts/3.4.0_database_optimizations.sql`
+      (e.g. `sales.customer_id`/`employee_id`, `items.supplier_id`, `receivings.supplier_id`, `expenses.supplier_id`, `inventory.trans_user`, `sales_payments.employee_id`);
+      zero dates in every `DATE`/`DATETIME`/`TIMESTAMP` column; `SELECT category, COUNT(*) FROM ospos_suppliers GROUP BY category`; `SELECT version FROM ospos_migrations`
+- [ ] `docs/upgrade-from-rayyancctv/RUNBOOK.md`: back up, run preflight, fix findings, record row counts, put the old encryption key into `.env` as `encryption.key`, deploy, log in to trigger migrations, verify, re-enter SMTP/SMS secrets if unreadable
+
+**Verification:**
+- [ ] `preflight.sql` runs without SQL errors on a DB shaped like the fork (the `rayyancctv` dev DB)
+
+**Dependencies:** T6, T8
+**Files likely touched:** `docs/upgrade-from-rayyancctv/preflight.sql`, `docs/upgrade-from-rayyancctv/RUNBOOK.md`
+**Estimated scope:** S
+
+## Task 10: Migration-only rehearsal on a copy of production
+
+**Description:** Prove the upgrade path before any feature work. Needs a production dump from the owner. **Never connect to production.**
+
+**Acceptance criteria:**
+- [ ] Dump loaded into `ospos_rehearsal`; preflight run and findings fixed **on the copy** (fixes written into the runbook)
+- [ ] Logging into the new branch against `ospos_rehearsal` runs all migrations with no errors in `writable/logs/`
+- [ ] `ospos_migrations` lists every upstream migration from 2020-11 to 2026-12 plus the Rayyan ones
+- [ ] Row counts of every pre-existing table are unchanged (except `ospos_sessions`); supplier counts per category match the preflight mapping; custom columns keep their data
+
+**Verification:**
+- [ ] Results (before/after counts, category mapping, any manual fixes) written to `docs/upgrade-from-rayyancctv/rehearsal-1.md`
+
+**Dependencies:** T9
+**Files likely touched:** `docs/upgrade-from-rayyancctv/rehearsal-1.md`, `RUNBOOK.md`
+**Estimated scope:** M (no app code)
+
+## Checkpoint 1
+- [ ] All tests pass (baseline + T4–T8 tests)
+- [ ] Rehearsal-1 clean
+- [ ] **Human go/no-go** before Phase 2
+
+---
+
+## Phase 2: Settings and items
+
+## Task 11: Settings page additions
+
+**Description:** Port the fork's settings. Source: `Config.php` (`medical_pricing`, `lab_category`, `xray_category`, `receiving_calculate_new_price`),
+`views/configs/general_config.php`, `views/configs/locale_config.php`, `helpers/locale_helper.php` (`Asia/Karachi`, `payment_options_order = 'cash'`), `language/en-US/config_lang.php`.
+**Do not port `cleanup_db`/`restore_db`.**
+
+**Acceptance criteria:**
+- [ ] The four settings save and reload in Settings (General / Locale)
+- [ ] Payment order "Cash only" shows just Cash on the register; `Asia/Karachi` is selectable (check master first)
+- [ ] `lab_category` / `xray_category` are chosen from existing expense categories (the daily summary filters expenses by these names)
+
+**Verification:**
+- [ ] Extend `tests/Controllers/ConfigControllerTest.php`: `testPostSaveGeneral_AcceptsMedicalPricingAndLabCategories`, `testPostSaveLocale_AcceptsCashOnlyPaymentOrder`
+- [ ] SV
+
+**Dependencies:** Checkpoint 1
+**Files likely touched:** `app/Controllers/Config.php`, `app/Views/configs/general_config.php`, `app/Views/configs/locale_config.php`, `app/Helpers/locale_helper.php`, `app/Language/en/Config.php`
+**Estimated scope:** M
+
+## Task 12: Small sale and item fixes
+
+**Description:** Commits `a8ea0052f` (a return keeps the original invoice number) and `3ea10d5ed` (item CSV import skips duplicate rows).
+Check master first; mark as dropped if master already behaves correctly.
+
+**Acceptance criteria:**
+- [ ] Returning a sale keeps the original invoice number
+- [ ] Importing a CSV with a repeated item number doesn't create duplicate items
+
+**Verification:**
+- [ ] Tests in `tests/Controllers/SalesControllerTest.php` and `tests/Controllers/ItemsControllerTest.php`
+- [ ] SV
+
+**Dependencies:** Checkpoint 1
+**Files likely touched:** `app/Controllers/Sales.php`, `app/Models/Sale.php`, `app/Controllers/Items.php`, the two tests
+**Estimated scope:** S
+
+## Task 13: Item wholesale price
+
+**Description:** Commit `cc924bcd4` (items part). `wsale_price` on the item form, bulk edit, CSV import/export and items table.
+
+**Acceptance criteria:**
+- [ ] Create/edit/bulk-edit an item with a wholesale price; it persists and shows in the list
+- [ ] CSV export includes it; import reads it (an optional column; older CSVs still import)
+
+**Verification:**
+- [ ] `tests/Controllers/ItemsControllerTest.php`: `testPostSave_PersistsWholesalePrice`, `testPostBulkUpdate_SetsWholesalePrice`
+- [ ] SV
+
+**Dependencies:** T8
+**Files likely touched:** `app/Controllers/Items.php`, `app/Models/Item.php`, `app/Views/items/form.php`, `app/Views/items/form_bulk.php`, `app/Helpers/tabular_helper.php`
+**Estimated scope:** M
+
+## Task 14: Item medical pricing fields
+
+**Description:** Commits `5af7a7219` (items part) and `6ddb2cbc2`. `percentage`, `extra_percentage`, `bonus` fields and the form-side price
+calculation, shown only when `medical_pricing` is on.
+
+**Acceptance criteria:**
+- [ ] Fields are hidden when `medical_pricing = 0` and shown when it is 1
+- [ ] The JS price calculation gives the same result as the fork for 3 sample inputs (write them into the test or the commit message)
+- [ ] Values persist
+
+**Verification:**
+- [ ] `ItemsControllerTest`: `testPostSave_PersistsMedicalPricingFields`
+- [ ] Manual: browser console clean on the item form
+- [ ] SV
+
+**Dependencies:** T11, T13
+**Files likely touched:** `app/Controllers/Items.php`, `app/Models/Item.php`, `app/Views/items/form.php`, `app/Language/en/Items.php`
+**Estimated scope:** M
+
+## Task 15: Items list: product/service filter, hidden columns, restore deleted
+
+**Description:** Commits `7bc5a475c`, `6f3280129`, `b9a9bfc7c`. For restore, check master and branch `feat/restore-deleted-records` first and reuse them.
+
+**Acceptance criteria:**
+- [ ] The items list can be filtered to products or services
+- [ ] The columns the fork hid are hidden (or made toggleable)
+- [ ] A deleted item can be restored (`post*` action, permission checked)
+
+**Verification:**
+- [ ] `ItemsControllerTest`: `testGetSearch_FiltersByServiceType`, `testPostRestore_RestoresDeletedItem`
+- [ ] SV
+
+**Dependencies:** Checkpoint 1
+**Files likely touched:** `app/Controllers/Items.php`, `app/Models/Item.php`, `app/Helpers/tabular_helper.php`, `app/Views/items/manage.php`, `app/Language/en/Items.php`
+**Estimated scope:** M
+
+## Checkpoint 2
+- [ ] All tests pass; settings and items flows work in the browser
+- [ ] `PORT_CHECKLIST.md` updated
+
+---
+
+## Phase 3: Suppliers and customers
+
+## Task 16: Supplier payments (add/delete)
+
+**Description:** Commits `0f287faee`, `c293c4ad0`, `f763cae07`. Add-payment dialog on the supplier, payment list, delete payment.
+
+**Acceptance criteria:**
+- [ ] `Suppliers::getAddPayment($id)` shows the dialog; `postAddPayment` saves through `Supplier_payment`; `postDeletePayment` deletes (POST, permission checked)
+- [ ] Amounts are parsed with `parse_decimals()` once and stored as canonical decimals
+
+**Verification:**
+- [ ] New/extended `tests/Controllers/SuppliersControllerTest.php`: `testPostAddPayment_SavesPayment`, `testPostAddPayment_RejectsNegativeAmount`, `testPostDeletePayment_RequiresPost`
+- [ ] SV
+
+**Dependencies:** T7
+**Files likely touched:** `app/Controllers/Suppliers.php`, `app/Views/suppliers/add_payment.php`, `app/Language/en/Suppliers.php`, test
+**Estimated scope:** M
+
+## Task 17: Supplier form: balances, purchase history, lab/x-ray category
+
+**Description:** Commits `94b2d0971`, `5af7a7219` (suppliers), `0d87abb17`. Opening balance field, outstanding balance
+(opening + purchases − payments), purchase history, category dropdown with Lab/X-Ray (from T6).
+
+**Acceptance criteria:**
+- [ ] `init_balance` saves; the outstanding balance on the form equals opening + receivings total − payments
+- [ ] The purchase-history query lives in `Receiving` (not in `Supplier`)
+- [ ] The category dropdown shows Goods/Cost plus Lab/X-Ray when configured
+
+**Verification:**
+- [ ] `SuppliersControllerTest`: `testGetView_ShowsOutstandingBalance`; model test for the balance query
+- [ ] SV
+
+**Dependencies:** T6, T16
+**Files likely touched:** `app/Controllers/Suppliers.php`, `app/Models/Supplier.php`, `app/Models/Receiving.php`, `app/Views/suppliers/form.php`
+**Estimated scope:** M
+
+## Task 18: Customer payments
+
+**Description:** Commits `00b3c80fe`, `dc835517b`. Record a customer payment against a sale (stored in `ospos_sales_payments`, as in the fork).
+
+**Acceptance criteria:**
+- [ ] `Customers::getAddPayment($id)` lists the customer's unpaid sales; `postAddPayment` records a payment against the chosen sale
+- [ ] The payment shows on that sale's payments and in reports
+
+**Verification:**
+- [ ] `tests/Controllers/CustomersControllerTest.php` (create if missing): `testPostAddPayment_RecordsSalePayment`
+- [ ] SV
+
+**Dependencies:** Checkpoint 1
+**Files likely touched:** `app/Controllers/Customers.php`, `app/Models/Sale.php` (or master's sales payment model), `app/Views/customers/add_payment.php`, `app/Language/en/Customers.php`
+**Estimated scope:** M
+
+## Task 19: Customer opening and closing balance
+
+**Description:** Commits `5af7a7219` (customers), `ef672246a`, `135119cc7` (Customer model; diff with `-w`). Opening balance
+field and a closing-balance calculation used by the receipt (T26) and statements (T35).
+
+**Acceptance criteria:**
+- [ ] `init_balance` saves on the customer form
+- [ ] `Customer::get_closing_balance($id, ?$asOf)` = opening + completed sales totals − payments; it pre-aggregates `sales_items` and `sales_payments` separately
+
+**Verification:**
+- [ ] Model test with fixture data: `testGetClosingBalance_CombinesOpeningSalesAndPayments`
+- [ ] SV
+
+**Dependencies:** T8, T18
+**Files likely touched:** `app/Controllers/Customers.php`, `app/Models/Customer.php`, `app/Views/customers/form.php`, test
+**Estimated scope:** S
+
+## Checkpoint 3
+- [ ] All tests pass; supplier and customer balances match the fork on the rehearsal DB for 5 suppliers and 5 customers
+
+---
+
+## Phase 4: Receivings
+
+## Task 20: Receivings list
+
+**Description:** Commits `48d806798`, `3bd225e80` (view). A receivings manage page with search and a date filter.
+
+**Acceptance criteria:**
+- [ ] `Receivings::getManage()` + `getSearch()` show receivings with a bootstrap-table (sort column allowlisted)
+- [ ] Rows link to the receipt and to edit (edit works after T22)
+
+**Verification:**
+- [ ] `ReceivingsControllerTest`: `testGetSearch_ReturnsReceivingRows`, `testGetSearch_RejectsUnknownSortColumn`
+- [ ] SV
+
+**Dependencies:** Checkpoint 1
+**Files likely touched:** `app/Controllers/Receivings.php`, `app/Models/Receiving.php`, `app/Helpers/tabular_helper.php`, `app/Views/receivings/manage.php`, `app/Language/en/Receivings.php`
+**Estimated scope:** M
+
+## Task 21: Receiving save behavior
+
+**Description:** Commits `f023cd56a`, `e418d3089`, `cc924bcd4` (currency), `00c27a90f`, `d8099dacb` (cost price). On save: update the item
+cost price (and the new price if `receiving_calculate_new_price`), convert currency, write `inventory.source = 'receiving'` and `source_id`,
+don't reduce quantities twice on returns, keep temporary items until save.
+
+**Acceptance criteria:**
+- [ ] After saving a receiving, the item cost price, stock and inventory rows (with source) are correct
+- [ ] A return reduces stock exactly once
+- [ ] Saving uses manual transactions (`transBegin`/`transCommit`/`transRollback`) as described in `AGENTS.md`
+
+**Verification:**
+- [ ] `ReceivingsControllerTest` / `tests/Libraries/Receiving_libTest.php`: `testPostComplete_UpdatesCostPrice`, `testPostComplete_ReturnReducesStockOnce`, `testPostComplete_ConvertsCurrency`
+- [ ] SV
+
+**Dependencies:** T8, T20
+**Files likely touched:** `app/Libraries/Receiving_lib.php`, `app/Models/Receiving.php`, `app/Models/Inventory.php`, `app/Controllers/Receivings.php`, test
+**Estimated scope:** M
+
+## Task 22: Edit a completed receiving and set its date
+
+**Description:** Commits `350ca2dc1`, `f763cae07`, `a7b0dbe2d`. Load a completed receiving into the cart, edit it and re-save; choose the
+receiving date. Merge the fork's `receiving_new.php` into master's `receiving.php` instead of adding a second register view.
+
+**Acceptance criteria:**
+- [ ] Editing a receiving re-applies stock differences correctly (old quantities reversed, new ones applied) in one transaction
+- [ ] The receiving date can be set on create and edit, and is used by reports
+- [ ] Requires the receivings permission; editing goes through POST
+
+**Verification:**
+- [ ] `ReceivingsControllerTest`: `testPostEdit_ReappliesStockDifference`, `testPostComplete_UsesChosenDate`
+- [ ] SV
+
+**Dependencies:** T21
+**Files likely touched:** `app/Controllers/Receivings.php`, `app/Libraries/Receiving_lib.php`, `app/Models/Receiving.php`, `app/Views/receivings/receiving.php`
+**Estimated scope:** M
+
+## Task 23: Receiving delete consistency, payments, cash refund
+
+**Description:** Commits `3bd225e80`, `2b8a71890`, `5af7a7219` (receivings/add_payment). Deleting a receiving reverses stock and removes
+its supplier payments; receiving-level payment dialog; cash refund.
+
+**Acceptance criteria:**
+- [ ] After deleting a receiving, stock and supplier balance are as they were before it
+- [ ] A payment can be added from the receiving (stored in `suppliers_payments` with `receiving_id`)
+- [ ] A cash refund is recorded and shows in cash reports
+
+**Verification:**
+- [ ] `ReceivingsControllerTest`: `testPostDelete_RestoresStockAndRemovesPayments`, `testPostAddPayment_LinksReceiving`
+- [ ] SV
+
+**Dependencies:** T16, T22
+**Files likely touched:** `app/Controllers/Receivings.php`, `app/Models/Receiving.php`, `app/Views/receivings/add_payment.php`, `app/Language/en/Receivings.php`
+**Estimated scope:** M
+
+## Checkpoint 4
+- [ ] All tests pass. Manual: create, edit, add payment, delete a receiving; stock, cost price and supplier balance are correct at each step
+
+---
+
+## Phase 5: Sales and expenses
+
+## Task 24: Edit a completed sale without losing payments; set sale date
+
+**Description:** Commits `350ca2dc1`, `027318aa3`, `a7b0dbe2d`. `Sales.php` diffs must be read with `-w`.
+
+**Acceptance criteria:**
+- [ ] Editing a completed sale keeps its existing payments unless they are explicitly removed
+- [ ] The sale date can be set on create and edit
+- [ ] No giftcard or reward side effects for suspended sales; `sales_delete`/edit grants checked
+
+**Verification:**
+- [ ] `SalesControllerTest`: `testPostComplete_EditKeepsExistingPayments`, `testPostComplete_UsesChosenSaleDate`
+- [ ] SV
+
+**Dependencies:** Checkpoint 3
+**Files likely touched:** `app/Controllers/Sales.php`, `app/Libraries/Sale_lib.php`, `app/Models/Sale.php`, `app/Views/sales/register.php`
+**Estimated scope:** M
+
+## Task 25: Order-level discount
+
+**Description:** Commit `135119cc7`. A discount on the whole sale, in addition to line discounts.
+
+**Acceptance criteria:**
+- [ ] Fixed and percent order discounts are applied after line discounts; the tax calculation stays correct
+- [ ] Stored with the sale and reloaded when editing
+
+**Verification:**
+- [ ] `tests/Libraries/Sale_libTest.php` (create; don't add to `Sale_libPaymentTest.php`): `testGetTotal_AppliesOrderDiscountAfterLineDiscounts`, `testGetTotal_RejectsDiscountAboveTotal`
+- [ ] SV
+
+**Dependencies:** T24
+**Files likely touched:** `app/Libraries/Sale_lib.php`, `app/Models/Sale.php`, `app/Views/sales/register.php`, `app/Language/en/Sales.php`, test
+**Estimated scope:** M
+
+## Task 26: Receipt: discounts, closing balance, no-customer invoices
+
+**Description:** Commits `d8099dacb`, `ef672246a`, `febc1a6d4`, `135119cc7` (receipt). Read `receipt_default.php` diffs with `-w`.
+
+**Acceptance criteria:**
+- [ ] The receipt shows line discounts and the order discount
+- [ ] The receipt shows the customer closing balance (T19) when there is a customer and the setting is on
+- [ ] A sale with no customer renders its receipt/invoice without errors
+
+**Verification:**
+- [ ] `SalesControllerTest`: `testGetReceipt_ShowsOrderDiscount`, `testGetReceipt_RendersWithoutCustomer`
+- [ ] SV
+
+**Dependencies:** T19, T25
+**Files likely touched:** `app/Views/sales/receipt_default.php`, `app/Views/sales/receipt.php`, `app/Controllers/Sales.php`, `app/Views/partial/print_receipt.php`
+**Estimated scope:** M
+
+## Task 27: Sale payment edit, wholesale price in register, monthly expense
+
+**Description:** Commits `c293c4ad0`/`5af7a7219` (sales/add_payment), `cc924bcd4` (register), `fdb7290cc` (expenses). Three small items; each can be
+committed separately.
+
+**Acceptance criteria:**
+- [ ] Payments of a completed sale can be added/removed from a dialog (POST)
+- [ ] The register can price a line at the wholesale price
+- [ ] An expense can be flagged monthly; the flag persists
+
+**Verification:**
+- [ ] One test each in `SalesControllerTest` and `tests/Controllers/ExpensesControllerTest.php`
+- [ ] SV
+
+**Dependencies:** T13, T24
+**Files likely touched:** `app/Views/sales/add_payment.php`, `app/Controllers/Sales.php`, `app/Controllers/Expenses.php`, `app/Models/Expense.php`, `app/Views/expenses/form.php`
+**Estimated scope:** M
+
+## Checkpoint 5
+- [ ] All tests pass. Manual: sale with line and order discount, partial payment, edit after completion, receipt correct, return keeps the invoice number
+
+---
+
+## Phase 6: New modules (may run in parallel with Phases 2–5 after Checkpoint 1)
+
+## Task 28: Labors: schema, models, language, module registration
+
+**Description:** Commit `0916796d4`. Source SQL `3.3.2_labors.sql` (no grants, amount `DOUBLE(22,0)`, zero-date default).
+
+**Acceptance criteria:**
+- [ ] Migration `20261218000003_RayyanLabors.php`: `ospos_labors`, `ospos_labors_payments` (amount `DECIMAL(15,2)`, `payment_date DATETIME`), module `labors`,
+      permission `labors`, grant to person 1, all idempotent, corrective on production; `down()` reverses
+- [ ] `app/Models/Labor.php` (people join, search, get_info, save, delete) and `app/Models/Labor_payment.php` (insert, delete, sum)
+- [ ] `app/Language/en/Labors.php` + `Module.labors`, `Module.labors_desc`; stubs added with the T4 tool
+
+**Verification:**
+- [ ] Model tests `tests/Models/LaborTest.php`, `tests/Models/Labor_paymentTest.php`
+- [ ] SV
+
+**Dependencies:** Checkpoint 1
+**Files likely touched:** migration, `app/Models/Labor.php`, `app/Models/Labor_payment.php`, `app/Language/en/Labors.php`, `app/Language/en/Module.php`
+**Estimated scope:** M
+
+## Task 29: Labors: controller, views, payments, icon
+
+**Description:** `rayyancctv:application/controllers/Labors.php` (extends `Persons`), `views/labors/{form,add_payment}.php`, `tabular_helper.php` labor functions.
+
+**Acceptance criteria:**
+- [ ] `app/Controllers/Labors.php` extends `Persons`: getIndex, getSearch, getView, postSave, postDelete, getAddPayment, postAddPayment, postRemovePayment
+- [ ] `public/images/menubar/labors.svg` exists, so the module shows on the home page for admin
+- [ ] A labor balance (payments sum) shows in the list
+
+**Verification:**
+- [ ] New `tests/Controllers/LaborsControllerTest.php`, including `testPostRemovePayment_RequiresPost` and the no-grant case
+- [ ] SV
+
+**Dependencies:** T28
+**Files likely touched:** `app/Controllers/Labors.php`, `app/Views/labors/form.php`, `app/Views/labors/add_payment.php`, `app/Helpers/tabular_helper.php`, `public/images/menubar/labors.svg`
+**Estimated scope:** M
+
+## Task 30: Warranties: schema, model, language, module registration
+
+**Description:** Commit `fe2c619b3`. Source SQL `3.3.2_warranties.sql`.
+
+**Acceptance criteria:**
+- [ ] Migration `20261218000004_RayyanWarranties.php`: `ospos_warranties` (utf8mb4), module, permission, grants for active employees, idempotent; `down()` reverses
+- [ ] `app/Models/Warranty.php` (search with status filter and allowlisted sort, get_info, save, mark received, delete)
+- [ ] `app/Language/en/Warranties.php` + module keys; stubs added
+
+**Verification:**
+- [ ] `tests/Models/WarrantyTest.php`
+- [ ] SV
+
+**Dependencies:** Checkpoint 1 (after T28 if done in the same session, to keep migration order)
+**Files likely touched:** migration, `app/Models/Warranty.php`, `app/Language/en/Warranties.php`, `app/Language/en/Module.php`
+**Estimated scope:** M
+
+## Task 31: Warranties: controller, views, icon
+
+**Description:** `rayyancctv:application/controllers/Warranties.php`, `views/warranties/{manage,form}.php`, `tabular_helper.php` warranty functions.
+
+**Acceptance criteria:**
+- [ ] Full lifecycle in the UI: create (sent) → mark received with notes and cost → filter by status → delete
+- [ ] `public/images/menubar/warranties.svg` exists; the module shows for granted employees only
+
+**Verification:**
+- [ ] New `tests/Controllers/WarrantiesControllerTest.php`
+- [ ] SV
+
+**Dependencies:** T30
+**Files likely touched:** `app/Controllers/Warranties.php`, `app/Views/warranties/manage.php`, `app/Views/warranties/form.php`, `app/Helpers/tabular_helper.php`, `public/images/menubar/warranties.svg`
+**Estimated scope:** M
+
+## Checkpoint 6
+- [ ] All tests pass; both modules work for admin and are hidden from an employee without grants
+
+---
+
+## Phase 7: Reports
+
+Rules for all report tasks: pre-aggregate `sales_items`, `sales_payments` and `receivings_items` in subqueries (`AGENTS.md`, fan-out);
+escape `lang()` strings embedded in SQL; register specific routes **before** the `reports/summary_(:any)`, `specific_(:any)` and similar catch-alls in
+`app/Config/Routes.php`; gate menu links by the same permissions as the fork; extend `tests/Controllers/ReportsControllerTest.php`.
+The source method names are in `rayyancctv:application/controllers/Reports.php`.
+
+## Task 32: Report groundwork and current-month default
+
+**Description:** Commit `0a2da8852`. Report date pickers default to the current month; prepare the listing section for the new reports.
+
+**Acceptance criteria:**
+- [ ] Every date-input page opens with the first day of the current month to today
+- [ ] The listing has a section for the fork's reports (links are added by T33–T39)
+
+**Verification:**
+- [ ] `ReportsControllerTest`: `testGetDateInput_DefaultsToCurrentMonth`
+- [ ] SV
+
+**Dependencies:** Checkpoint 5
+**Files likely touched:** `app/Controllers/Reports.php`, `app/Views/reports/date_input.php`, `app/Views/partial/daterangepicker.php`, `app/Views/reports/listing.php`
+**Estimated scope:** S
+
+## Task 33: Daily summary (store / lab / x-ray)
+
+**Description:** Commits `fdb7290cc`, `5af7a7219`, `0d87abb17`, `84762fbfa`. Source `Summary_daily.php`, `Reports::summary_daily_{store,lab,xray}`.
+
+**Acceptance criteria:**
+- [ ] Three reports: store (suppliers with category not in LAB/XRAY, expenses not in the lab/x-ray categories), lab, x-ray; columns date, sales, expenses, supplier payments, profit
+- [ ] Uses the supplier category ints from T6 instead of text names
+- [ ] Deleted expenses excluded; monthly expenses handled as in the fork
+
+**Verification:**
+- [ ] Tests with fixture data for each of the 3 variants
+- [ ] Totals equal the fork's for 2 date ranges on the rehearsal DB (record them in `rehearsal-2.md`)
+- [ ] SV
+
+**Dependencies:** T6, T16, T27, T32
+**Files likely touched:** `app/Models/Reports/Summary_daily.php`, `app/Controllers/Reports.php`, `app/Config/Routes.php`, `app/Language/en/Reports.php`
+**Estimated scope:** M
+
+## Task 34: Balance sheet / cash in hand
+
+**Description:** Commits `0f287faee`, `2b8a71890`, `49918ef09`, `41654931b`, `84762fbfa`. Source `Cash_in_hand.php`, `views/reports/balance_sheet.php`, `Reports::balance_sheet()`.
+
+**Acceptance criteria:**
+- [ ] The balance sheet shows cash in hand and net profit for a date range; deleted expenses excluded; cash refunds included
+- [ ] Totals equal the fork's on the rehearsal DB
+
+**Verification:**
+- [ ] Fixture test for net profit; comparison recorded in `rehearsal-2.md`
+- [ ] SV
+
+**Dependencies:** T23, T27, T32
+**Files likely touched:** `app/Models/Reports/Cash_in_hand.php`, `app/Views/reports/balance_sheet.php`, `app/Controllers/Reports.php`, `app/Config/Routes.php`
+**Estimated scope:** M
+
+## Task 35: Customer statement
+
+**Description:** Commit `6f60f6b2e`. `Reports::specific_customer_statement`, the extended `Specific_customer`, `views/reports/customer_details.php`, `public/css/reports.css`.
+Master already has `Specific_customer`; keep the existing report working (use a separate method or model if the queries differ a lot).
+
+**Acceptance criteria:**
+- [ ] Statement lists sales and payments with a running balance starting from the opening balance (T19)
+- [ ] The existing "specific customer" report output is unchanged
+
+**Verification:**
+- [ ] Tests for both reports; totals compared on the rehearsal DB
+- [ ] SV
+
+**Dependencies:** T19, T32
+**Files likely touched:** `app/Models/Reports/Specific_customer.php` (or a new `Customer_statement.php`), `app/Views/reports/customer_details.php`, `app/Controllers/Reports.php`, `app/Config/Routes.php`
+**Estimated scope:** M
+
+## Task 36: Supplier statement
+
+**Description:** Same as T35 for suppliers: `Reports::specific_supplier_statement`, `Specific_supplier.php`, `views/reports/supplier_details.php`.
+
+**Acceptance criteria:**
+- [ ] Statement lists receivings and payments with a running balance from the supplier opening balance
+- [ ] The existing "specific supplier" report output is unchanged
+
+**Verification:**
+- [ ] Tests; totals compared on the rehearsal DB
+- [ ] SV
+
+**Dependencies:** T17, T23, T32
+**Files likely touched:** `app/Models/Reports/Specific_supplier.php` (or a new `Supplier_statement.php`), `app/Views/reports/supplier_details.php`, `app/Controllers/Reports.php`, `app/Config/Routes.php`
+**Estimated scope:** M
+
+## Task 37: Customer ledger
+
+**Description:** Commit `027318aa3`. `Reports::customer_ledger`, `Ledger_customer.php`, `views/reports/ledger.php` (shared with T38).
+
+**Acceptance criteria:**
+- [ ] Debit/credit ledger with opening and closing balance for a customer and date range
+- [ ] Closing balance equals `Customer::get_closing_balance()` for the same end date
+
+**Verification:**
+- [ ] Test asserting ledger closing balance = model closing balance
+- [ ] SV
+
+**Dependencies:** T19, T32
+**Files likely touched:** `app/Models/Reports/Ledger_customer.php`, `app/Views/reports/ledger.php`, `app/Controllers/Reports.php`, `app/Config/Routes.php`
+**Estimated scope:** M
+
+## Task 38: Supplier ledger
+
+**Description:** Commit `027318aa3`. `Reports::supplier_ledger`, `Ledger_supplier.php`, reusing `ledger.php`.
+
+**Acceptance criteria:**
+- [ ] Debit/credit ledger with opening and closing balance for a supplier and date range; closing balance equals the supplier form balance (T17)
+
+**Verification:**
+- [ ] Test like T37
+- [ ] SV
+
+**Dependencies:** T17, T37
+**Files likely touched:** `app/Models/Reports/Ledger_supplier.php`, `app/Controllers/Reports.php`, `app/Config/Routes.php`
+**Estimated scope:** S
+
+## Task 39: Installation & maintenance report
+
+**Description:** The commit from T1. `Detailed_installation.php`, `Reports::summary_installation`. Route `reports/summary_installation` → `date_input_only`
+**before** `reports/summary_(:any)`.
+
+**Acceptance criteria:**
+- [ ] Lists completed sales containing items whose name or description includes "Installation & Maintenance", with date, receipt ID, customer, phone, amount, and a total
+- [ ] The `'Walk-in'` / `'Customer'` fallback text comes from `lang()` and is escaped in SQL; the GROUP BY is `ONLY_FULL_GROUP_BY`-safe
+
+**Verification:**
+- [ ] `ReportsControllerTest`: `testSummaryInstallation_SumsDiscountedAmounts`
+- [ ] SV
+
+**Dependencies:** T32
+**Files likely touched:** `app/Models/Reports/Detailed_installation.php`, `app/Controllers/Reports.php`, `app/Config/Routes.php`, `app/Language/en/Reports.php`
+**Estimated scope:** S
+
+## Task 40: Detailed receivings grouping fix
+
+**Description:** Commits `3ea10d5ed`, `0d87abb17` (receiving quantity multiplier in totals). Check master's `Detailed_receivings` first.
+
+**Acceptance criteria:**
+- [ ] Receiving totals include `receiving_quantity` (pack size), as in the fork; details are grouped per receiving
+
+**Verification:**
+- [ ] Fixture test with `receiving_quantity > 1`
+- [ ] SV
+
+**Dependencies:** T32
+**Files likely touched:** `app/Models/Reports/Detailed_receivings.php`, `app/Models/Receiving.php`
+**Estimated scope:** XS
+
+## Checkpoint 7
+- [ ] All tests pass; `rehearsal-2.md` shows every new report matching the fork for the same ranges (differences explained)
+
+---
+
+## Phase 8: UI
+
+## Task 41: Mobile layout, CSS, "List / New" sub-menu
+
+**Description:** Commits `5041f7c38`, `2b8a71890` (header), and the fork's `Secure_Controller` sub-menu. Port the hand-written CSS (`public/css/{ospos,register,login,reports}.css` changes) into master's CSS sources; **not** `public/dist`.
+
+**Acceptance criteria:**
+- [ ] Register, receiving, login and reports pages work at 375px and 1280px
+- [ ] Sales and Receivings menu items show "List" and "New" sub-items (data set in `Secure_Controller`, rendered by the header)
+
+**Verification:**
+- [ ] `npm run build` succeeds
+- [ ] Manual: browser at both widths, no console errors (screenshots in the PR)
+- [ ] SV
+
+**Dependencies:** Checkpoint 7
+**Files likely touched:** `app/Controllers/Secure_Controller.php`, `app/Views/partial/header.php`, `app/Views/partial/footer.php`, `app/Views/login.php`, CSS sources
+**Estimated scope:** M
+
+## Task 42: Date picker simplification
+
+**Description:** Commit `1e36b0dbe`. The fork simplified `datepicker_locale.php` for the sale/receiving date fields (T22, T24). Port only if
+master's picker doesn't already behave the same.
+
+**Acceptance criteria:**
+- [ ] Sale and receiving date fields use one consistent date-time picker that respects the locale date format
+
+**Verification:**
+- [ ] Manual: pick a date on sale and receiving; the saved value is correct in two locales (en, de-DE)
+- [ ] SV
+
+**Dependencies:** T22, T24
+**Files likely touched:** `app/Views/partial/datepicker_locale.php`, `app/Views/partial/header.php`
+**Estimated scope:** S
+
+## Checkpoint 8
+- [ ] All tests pass; UI reviewed by a human on desktop and phone
+
+---
+
+## Phase 9: Verification
+
+## Task 43: Automated checks and parity audit
+
+**Description:** Prove nothing was left out and nothing is broken.
+
+**Acceptance criteria:**
+- [ ] `composer test` has no failures beyond the baseline; `LanguageFilesTest` passes
+- [ ] `php -l` and php-cs-fixer dry-run are clean on every PHP file changed since `origin/master`
+- [ ] `php spark routes` lists every new endpoint with the right verb (Labors, Warranties, balance sheet, ledgers, statements, installation, daily summary, payments)
+- [ ] `PORT_CHECKLIST.md` has no `todo` rows; all 44 commits are mapped
+- [ ] Every `+$lang` key from `git diff b4fadbf84 rayyancctv -- 'application/language/en-US/*'` and every new `public function` from
+      `git diff -w b4fadbf84 rayyancctv -- application/controllers` has a matching CI4 key/action or a documented drop
+- [ ] `git grep -n -i "cleanup_db\|restore_db\|71345338a1d6"` returns nothing
+
+**Verification:**
+- [ ] Output of each command pasted into `docs/upgrade-from-rayyancctv/verification.md`
+
+**Dependencies:** Checkpoint 8
+**Files likely touched:** `docs/upgrade-from-rayyancctv/verification.md`, `PORT_CHECKLIST.md`
+**Estimated scope:** S
+
+## Task 44: Full upgrade rehearsal with side-by-side comparison
+
+**Description:** Run the old app (the `rayyancctv` checkout, PHP 7.x container) on `ospos_old` and the new branch on `ospos_new`, both loaded from the
+same production dump. Compare the results.
+
+**Acceptance criteria:**
+- [ ] Upgrade of `ospos_new` follows `RUNBOOK.md` exactly and succeeds
+- [ ] Same date ranges give the same numbers in both apps for: daily summary ×3, balance sheet, customer/supplier statements, customer/supplier ledgers,
+      installation, summary sales, detailed receivings
+- [ ] Same values for 5 customer, 5 supplier and 5 labor balances, stock of 10 items, and receipts of 3 historical sales (one with an order discount, one return)
+- [ ] Encrypted settings (SMTP/SMS) readable or re-entered
+
+**Verification:**
+- [ ] Comparison table in `docs/upgrade-from-rayyancctv/rehearsal-final.md`; every difference is explained (intentional fix / DECIMAL rounding) or fixed
+
+**Dependencies:** T43
+**Files likely touched:** `docs/upgrade-from-rayyancctv/rehearsal-final.md`
+**Estimated scope:** M (no app code)
+
+## Task 45: Manual smoke test and PR hand-over
+
+**Description:** Final manual check as admin and as a limited employee, then open the PR.
+
+**Acceptance criteria:**
+- [ ] Smoke checklist passes on `ospos_new`: sale (discounts, partial payment, edit, date, return, receipt), receiving (currency, cost price, payment, edit, delete, refund),
+      items (wholesale, medical, filter, restore, CSV duplicate, EAN-8 barcode print), customer/supplier payments and balances, labors, warranties, monthly expense, settings, mobile menus
+- [ ] An employee without `labors`/`warranties`/`receivings_delete` grants gets "no access" on direct URLs
+- [ ] `rayyancctv-ci4` pushed; PR opened against the fork's target branch (not upstream), describing per-task changes, intentional behavior changes, dropped items, test results against the baseline, and links to the runbook and rehearsal reports
+- [ ] `rayyancctv` and `backup/rayyancctv-before-linear-rewrite` are **not** deleted
+
+**Verification:**
+- [ ] Smoke checklist with ticks in the PR description
+
+**Dependencies:** T44
+**Files likely touched:** none (PR only)
+**Estimated scope:** S
+
+## Checkpoint 9: Complete
+- [ ] All acceptance criteria met
+- [ ] Owner reviewed the PR and the rehearsal report
