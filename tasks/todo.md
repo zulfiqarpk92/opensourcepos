@@ -85,14 +85,14 @@ version master accepts (the host's 8.5.8 is too old; see plan decision 11), and 
 in all of them. Write a dev script so adding keys is one command instead of 45 file edits.
 
 **Acceptance criteria:**
-- [ ] `php tools/add-lang-keys.php <File> <key> [<key>...]` adds `'key' => ''` to `app/Language/<locale>/<File>.php`
+- [x] `php tools/add-lang-keys.php <File> <key> [<key>...]` adds `'key' => ''` to `app/Language/<locale>/<File>.php`
       for every locale except `en`, keeps keys sorted, keeps the `=>` alignment of each file, and creates the file
       (`return [...]`) if it is missing
-- [ ] Running it twice changes nothing (idempotent)
+- [x] Running it twice changes nothing (idempotent)
 
 **Verification:**
-- [ ] Add a dummy key to `en/Common.php`, run the script, `vendor/bin/phpunit tests/LanguageFilesTest.php` passes; revert the dummy key
-- [ ] SV
+- [x] Add a dummy key to `en/Common.php`, run the script, `vendor/bin/phpunit tests/LanguageFilesTest.php` passes; revert the dummy key
+- [x] SV
 
 **Dependencies:** T2
 **Files likely touched:** `tools/add-lang-keys.php`
