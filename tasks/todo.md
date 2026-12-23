@@ -154,15 +154,15 @@ Source: `git show rayyancctv:application/migrations/sqlscripts/3.3.2_supplierpay
 missing comma between the `KEY` lines) and the `suppliers_payments` queries in `rayyancctv:application/models/Supplier.php`.
 
 **Acceptance criteria:**
-- [ ] Migration `20261218000001_RayyanSupplierPayments.php`: `CREATE TABLE IF NOT EXISTS` (supplier_payment_id PK, supplier_id, receiving_id,
+- [x] Migration `20261218000001_RayyanSupplierPayments.php`: `CREATE TABLE IF NOT EXISTS` (supplier_payment_id PK, supplier_id, receiving_id,
       amount_tendered `DECIMAL(15,2)`, payment_date `DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP`, reference, comments; keys on supplier_id and receiving_id;
       utf8mb4). **Corrective on production:** zero `payment_date` → `NULL`-safe value first, then `MODIFY` to drop `ON UPDATE`, convert amount to `DECIMAL(15,2)`. `down()` drops the table
-- [ ] `app/Models/Supplier_payment.php` with insert, delete, get by supplier, get by receiving, sum by supplier
+- [x] `app/Models/Supplier_payment.php` with insert, delete, get by supplier, get by receiving, sum by supplier
 
 **Verification:**
-- [ ] Fresh test DB migrates (`php spark migrate -n App`); running it again on a DB that already has the table (in the fork's original shape) succeeds and leaves the corrected schema
-- [ ] New `tests/Models/Supplier_paymentTest.php` covering insert/delete/sum
-- [ ] SV
+- [x] Fresh test DB migrates (`php spark migrate -n App`); running it again on a DB that already has the table (in the fork's original shape) succeeds and leaves the corrected schema
+- [x] New `tests/Models/Supplier_paymentTest.php` covering insert/delete/sum
+- [x] SV
 
 **Dependencies:** T5
 **Files likely touched:** migration, `app/Models/Supplier_payment.php`, test file

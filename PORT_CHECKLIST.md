@@ -54,7 +54,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/language/en-US/warranties_lang.php` | app/Language/en/Warranties.php | T30 | todo | Warranties catalog |
 | `application/libraries/Receiving_lib.php` | app/Libraries/Receiving_lib.php | T21, T22 | todo | Receiving save and edit |
 | `application/libraries/Sale_lib.php` | app/Libraries/Sale_lib.php | T24, T25 | todo | Sale edit and order discount |
-| `application/migrations/20200920000000_supplier_payment.php` | app/Database/Migrations/20261218000001_RayyanSupplierPayments.php | T7 | todo | CI3 version clamped by T5 |
+| `application/migrations/20200920000000_supplier_payment.php` | app/Database/Migrations/20261218000001_RayyanSupplierPayments.php | T7 | ported | CI3 version clamped by T5 |
 | `application/migrations/20201128000000_wholesale.php` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | todo | Wholesale/shared columns |
 | `application/migrations/20201206000000_montly_expense.php` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | todo | Monthly expense column |
 | `application/migrations/20201212000000_init_balance.php` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | todo | Opening balance columns |
@@ -63,7 +63,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/migrations/sqlscripts/3.3.2_init_balance.sql` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | todo | Opening balances |
 | `application/migrations/sqlscripts/3.3.2_labors.sql` | app/Database/Migrations/20261218000003_RayyanLabors.php | T28 | todo | Labors tables |
 | `application/migrations/sqlscripts/3.3.2_montly_expense.sql` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | todo | is_monthly column |
-| `application/migrations/sqlscripts/3.3.2_supplierpayment.sql` | app/Database/Migrations/20261218000001_RayyanSupplierPayments.php | T7 | todo | Source SQL missing comma between KEY lines |
+| `application/migrations/sqlscripts/3.3.2_supplierpayment.sql` | app/Database/Migrations/20261218000001_RayyanSupplierPayments.php | T7 | ported | Source SQL missing comma between KEY lines; CI4 migration adds both keys |
 | `application/migrations/sqlscripts/3.3.2_warranties.sql` | app/Database/Migrations/20261218000004_RayyanWarranties.php | T30 | todo | Warranties table |
 | `application/migrations/sqlscripts/3.3.2_wholesale.sql` | app/Database/Migrations/20210421000000_RayyanSupplierCategoryToInt.php; app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T6, T8 | todo | T6 converted text categories; remaining columns in T8 |
 | `application/models/Customer.php` | app/Models/Customer.php | T18, T19 | todo | Payments and closing balance |
@@ -74,7 +74,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/Person.php` | app/Models/Person.php | T28 | todo | Docblock-only change; port only if master still differs |
 | `application/models/Receiving.php` | app/Models/Receiving.php | T17, T20, T21, T22, T23, T40 | todo | Purchase history lives here, not in Supplier |
 | `application/models/Sale.php` | app/Models/Sale.php | T12, T18, T24, T25, T26 | todo | Returns, payments, discounts |
-| `application/models/Supplier.php` | app/Models/Supplier.php; app/Models/Supplier_payment.php | T6, T7, T16, T17 | todo | T6 lab/x-ray category helpers; payment queries move to Supplier_payment |
+| `application/models/Supplier.php` | app/Models/Supplier.php; app/Models/Supplier_payment.php | T6, T7, T16, T17 | todo | T6 lab/x-ray category helpers; T7 payment table/model; screens in T16/T17 |
 | `application/models/Warranty.php` | app/Models/Warranty.php | T30 | todo | Warranties model |
 | `application/models/reports/Cash_in_hand.php` | app/Models/Reports/Cash_in_hand.php | T34 | todo | Balance sheet / cash in hand |
 | `application/models/reports/Detailed_installation.php` | app/Models/Reports/Detailed_installation.php | T39 | todo | Installation report |
@@ -148,13 +148,13 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `48d806798` | Add a receivings manage list and fix saving edits from that screen. | T20 | todo | Receivings manage list |
 | `0f287faee` | Add a cash-in-hand report and supplier installment payments so outstanding balances can be tracked. | T16, T34 | todo | Supplier payments and cash-in-hand; also touched dropped config/index files |
 | `e418d3089` | Fix returning items so receiving quantities are not reduced twice. | T21 | todo | Receiving returns must not reduce quantity twice |
-| `6c77bb92a` | Add a database migration for the supplier payment table. | T7 | todo | Supplier payment table migration |
+| `6c77bb92a` | Add a database migration for the supplier payment table. | T7 | ported | Supplier payment table migration |
 | `1e36b0dbe` | Simplify the datetime picker used on sale and receiving forms. | T42 | todo | Datetime picker; also touched dropped docker/index files |
 | `0a2da8852` | Default report date ranges to the current month. | T32 | todo | Current-month default report dates |
 | `40181463a` | Commit the compiled public/dist assets used by the shop UI. | T3 | dropped | Compiled public/dist; master builds assets |
 | `f023cd56a` | Update item cost price when a receiving is saved. | T21 | todo | Update item cost price on receiving save |
 | `350ca2dc1` | Allow editing completed sales and purchases. | T22, T24 | todo | Edit completed sales and purchases |
-| `c293c4ad0` | Add supplier payment screens, migrations, and sale payment edits. | T7, T16, T27 | todo | Supplier payment screens and sale payment edits |
+| `c293c4ad0` | Add supplier payment screens, migrations, and sale payment edits. | T7, T16, T27 | todo | T7 payment table; remaining screens and sale payment edits |
 | `3bd225e80` | Fix deleting receivings so related inventory and payments stay consistent. | T20, T23 | todo | Receiving delete consistency |
 | `94b2d0971` | Show supplier purchase history from the supplier record. | T17 | todo | Supplier purchase history |
 | `2b8a71890` | Record cash refunds and update the related sales and receiving reports. | T23, T34, T41 | todo | Cash refunds and related reports/header |
@@ -164,7 +164,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `cc924bcd4` | Add wholesale pricing and receiving currency conversion. | T8, T13, T21, T27 | todo | Wholesale price and receiving currency conversion |
 | `b9a9bfc7c` | Allow restoring deleted items. | T15 | todo | Restore deleted items; check master first |
 | `7bc5a475c` | Filter the items list by product or service. | T11, T15 | todo | Items product/service filter; locale helper also touched |
-| `af8958884` | Merge pending database migrations into one upgrade path. | T7 | todo | Merged supplier payment migrations |
+| `af8958884` | Merge pending database migrations into one upgrade path. | T7 | ported | Merged supplier payment migrations |
 | `fdb7290cc` | Add a daily summary report. | T8, T27, T33 | todo | Daily summary and monthly expense flag |
 | `5af7a7219` | Add opening balances and related lab, receiving, and report changes. | T6, T8, T11, T14, T17, T19, T23, T27, T33 | todo | T6 lab categories; remaining opening balances, medical pricing, payments |
 | `5041f7c38` | Make the shop screens usable on mobile. | T41 | todo | Mobile layout and CSS |
