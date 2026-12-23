@@ -173,13 +173,34 @@ class Reports extends Secure_Controller
 		$tabular_data = array();
 		foreach($report_data as $row)
 		{
-			$tabular_data[] = $this->xss_clean(array(
+			$sale_id = (int)$row['sale_id'];
+			$khata = (float)$row['khata_amount'];
+			$actions = '<div class="print_hide installation-actions">'
+				. '<button type="button" class="btn btn-default btn-xs install-edit" data-sale-id="' . $sale_id . '" data-amount="' . htmlspecialchars((string)$row['install_amount'], ENT_QUOTES, 'UTF-8') . '">' . $this->lang->line('reports_installation_edit') . '</button> ';
+
+			if($khata > 0)
+			{
+				$actions .= '<button type="button" class="btn btn-success btn-xs install-paid" data-sale-id="' . $sale_id . '">' . $this->lang->line('reports_installation_paid') . '</button> ';
+				$actions .= '<button type="button" class="btn btn-info btn-xs install-custom-paid" data-sale-id="' . $sale_id . '" data-khata="' . htmlspecialchars((string)$khata, ENT_QUOTES, 'UTF-8') . '">' . $this->lang->line('reports_installation_custom_paid') . '</button>';
+			}
+			else
+			{
+				$actions .= '<span class="label label-success">' . $this->lang->line('reports_installation_paid') . '</span>';
+			}
+
+			$actions .= '</div>';
+
+			$tabular_row = $this->xss_clean(array(
 				'sale_date' => to_date(strtotime($row['sale_date'])),
-				'sale_id' => 'POS ' . $row['sale_id'],
+				'sale_id' => 'POS ' . $sale_id,
 				'customer_name' => trim($row['customer_name']),
 				'phone_number' => $row['phone_number'],
-				'install_amount' => to_currency($row['install_amount'])
+				'install_amount' => to_currency($row['install_amount']),
+				'paid_amount' => to_currency($row['paid_amount']),
+				'khata_amount' => to_currency($row['khata_amount'])
 			));
+			$tabular_row['actions'] = $actions;
+			$tabular_data[] = $tabular_row;
 		}
 
 		$data = array(
@@ -190,7 +211,98 @@ class Reports extends Secure_Controller
 			'summary_data' => $summary
 		);
 
-		$this->load->view('reports/tabular', $data);
+		$this->load->view('reports/installation', $data);
+	}
+
+	// Report-only installation ledger updates. Does not change sales, receipts, or invoices.
+	public function installation_update()
+	{
+		$this->load->model('reports/Detailed_installation');
+		$this->load->model('Installation_ledger');
+
+		$sale_id = (int)$this->input->post('sale_id');
+		$action = $this->input->post('action');
+		$row = $this->Detailed_installation->getSaleRow($sale_id);
+
+		if(empty($row))
+		{
+			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('reports_installation_invalid_sale')));
+			return;
+		}
+
+		$ledger = $this->Installation_ledger->get_info($sale_id);
+		$override_amount = ($ledger['override_amount'] === NULL || $ledger['override_amount'] === '') ? NULL : (float)$ledger['override_amount'];
+		$paid_amount = (float)$row['paid_amount'];
+		$current_amount = (float)$row['install_amount'];
+
+		if($action == 'edit')
+		{
+			$amount = $this->_installation_parse_amount($this->input->post('amount'));
+			if($amount === FALSE)
+			{
+				echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('reports_installation_invalid_amount')));
+				return;
+			}
+
+			$override_amount = $amount;
+			if($paid_amount > $amount)
+			{
+				$paid_amount = $amount;
+			}
+		}
+		elseif($action == 'paid')
+		{
+			$paid_amount = $current_amount;
+		}
+		elseif($action == 'custom_paid')
+		{
+			$amount = $this->_installation_parse_amount($this->input->post('amount'));
+			if($amount === FALSE || $amount <= 0)
+			{
+				echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('reports_installation_invalid_amount')));
+				return;
+			}
+
+			$remaining = (float)$row['khata_amount'];
+			if($amount - $remaining > 0.009)
+			{
+				echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('reports_installation_paid_exceeds')));
+				return;
+			}
+
+			$paid_amount = round($paid_amount + $amount, 2);
+		}
+		else
+		{
+			echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('reports_installation_invalid_amount')));
+			return;
+		}
+
+		$this->Installation_ledger->save_entry($sale_id, $override_amount, $paid_amount);
+
+		echo json_encode(array('success' => TRUE, 'message' => $this->lang->line('reports_installation_saved')));
+	}
+
+	private function _installation_parse_amount($value)
+	{
+		if($value === NULL || $value === '')
+		{
+			return FALSE;
+		}
+
+		$value = str_replace(',', '', trim($value));
+		if(!is_numeric($value))
+		{
+			return FALSE;
+		}
+
+		$amount = round((float)$value, 2);
+		if($amount < 0)
+		{
+			return FALSE;
+		}
+
+		return $amount;
 	}
 
 	//Summary Categories report
