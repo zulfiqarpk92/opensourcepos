@@ -67,13 +67,13 @@ version master accepts (the host's 8.5.8 is too old; see plan decision 11), and 
 **Description:** Create `PORT_CHECKLIST.md` so nothing from the fork is silently lost.
 
 **Acceptance criteria:**
-- [ ] One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/dist' ':!composer.lock'`:
+- [x] One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/dist' ':!composer.lock'`:
       `| source file | target file(s) | task | status (todo/ported/dropped) | notes |`
-- [ ] One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv` (44), each tagged with a task number
-- [ ] Rows for everything in plan decision 8 pre-filled as `dropped` with a reason (including `cleanup_db`/`restore_db`)
+- [x] One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv` (44), each tagged with a task number
+- [x] Rows for everything in plan decision 8 pre-filled as `dropped` with a reason (including `cleanup_db`/`restore_db`)
 
 **Verification:**
-- [ ] Row counts match: `wc -l` of the file list and commit list equal the table rows
+- [x] Row counts match: `wc -l` of the file list and commit list equal the table rows
 
 **Dependencies:** T2
 **Files likely touched:** `PORT_CHECKLIST.md`
@@ -99,7 +99,7 @@ in all of them. Write a dev script so adding keys is one command instead of 45 f
 **Estimated scope:** S
 
 ## Checkpoint 0
-- [ ] Baseline test results recorded
+- [x] Baseline test results recorded
 - [ ] Human confirms the environment works and approves starting Phase 1
 
 ---
