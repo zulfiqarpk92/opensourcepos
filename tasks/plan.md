@@ -135,7 +135,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 - [x] T5 Clamp custom CI3 migration versions in `MY_Migration`
 - [x] T6 Supplier category text→int conversion migration + constants
 - [x] T7 `suppliers_payments` table migration + `Supplier_payment` model
-- [ ] T8 Shared columns (items, customers, suppliers, expenses, inventory) + new config keys migration
+- [x] T8 Shared columns (items, customers, suppliers, expenses, inventory) + new config keys migration
 - [ ] T9 Pre-flight data checks + upgrade runbook
 - [ ] T10 Migration-only rehearsal on a copy of the production DB
 ### Checkpoint 1: production copy upgrades cleanly; **human go/no-go before any feature work**

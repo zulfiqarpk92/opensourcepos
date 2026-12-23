@@ -55,17 +55,17 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/libraries/Receiving_lib.php` | app/Libraries/Receiving_lib.php | T21, T22 | todo | Receiving save and edit |
 | `application/libraries/Sale_lib.php` | app/Libraries/Sale_lib.php | T24, T25 | todo | Sale edit and order discount |
 | `application/migrations/20200920000000_supplier_payment.php` | app/Database/Migrations/20261218000001_RayyanSupplierPayments.php | T7 | ported | CI3 version clamped by T5 |
-| `application/migrations/20201128000000_wholesale.php` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | todo | Wholesale/shared columns |
-| `application/migrations/20201206000000_montly_expense.php` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | todo | Monthly expense column |
-| `application/migrations/20201212000000_init_balance.php` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | todo | Opening balance columns |
+| `application/migrations/20201128000000_wholesale.php` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | ported | Wholesale/shared columns |
+| `application/migrations/20201206000000_montly_expense.php` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | ported | Monthly expense column |
+| `application/migrations/20201212000000_init_balance.php` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | ported | Opening balance columns |
 | `application/migrations/20210130000000_labors.php` | app/Database/Migrations/20261218000003_RayyanLabors.php | T28 | todo | Labors schema |
 | `application/migrations/20260831000000_warranties.php` | app/Database/Migrations/20261218000004_RayyanWarranties.php | T30 | todo | Production CI3 version clamped by T5 |
-| `application/migrations/sqlscripts/3.3.2_init_balance.sql` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | todo | Opening balances |
+| `application/migrations/sqlscripts/3.3.2_init_balance.sql` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | ported | Opening balances |
 | `application/migrations/sqlscripts/3.3.2_labors.sql` | app/Database/Migrations/20261218000003_RayyanLabors.php | T28 | todo | Labors tables |
-| `application/migrations/sqlscripts/3.3.2_montly_expense.sql` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | todo | is_monthly column |
+| `application/migrations/sqlscripts/3.3.2_montly_expense.sql` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | ported | is_monthly column |
 | `application/migrations/sqlscripts/3.3.2_supplierpayment.sql` | app/Database/Migrations/20261218000001_RayyanSupplierPayments.php | T7 | ported | Source SQL missing comma between KEY lines; CI4 migration adds both keys |
 | `application/migrations/sqlscripts/3.3.2_warranties.sql` | app/Database/Migrations/20261218000004_RayyanWarranties.php | T30 | todo | Warranties table |
-| `application/migrations/sqlscripts/3.3.2_wholesale.sql` | app/Database/Migrations/20210421000000_RayyanSupplierCategoryToInt.php; app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T6, T8 | todo | T6 converted text categories; remaining columns in T8 |
+| `application/migrations/sqlscripts/3.3.2_wholesale.sql` | app/Database/Migrations/20210421000000_RayyanSupplierCategoryToInt.php; app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T6, T8 | ported | T6 converted text categories; T8 added remaining columns; category VARCHAR and modules.active dropped |
 | `application/models/Customer.php` | app/Models/Customer.php | T18, T19 | todo | Payments and closing balance |
 | `application/models/Expense.php` | app/Models/Expense.php | T27 | todo | Monthly flag |
 | `application/models/Inventory.php` | app/Models/Inventory.php | T21 | todo | source/source_id |
@@ -161,12 +161,12 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `49918ef09` | Correct cash-in-hand report totals and display. | T34 | todo | Cash-in-hand totals |
 | `41654931b` | Add a balance sheet report with net profit. | T34 | todo | Balance sheet with net profit |
 | `f763cae07` | Allow editing receivings and deleting supplier payments. | T16, T22 | todo | Edit receivings and delete supplier payments |
-| `cc924bcd4` | Add wholesale pricing and receiving currency conversion. | T8, T13, T21, T27 | todo | Wholesale price and receiving currency conversion |
+| `cc924bcd4` | Add wholesale pricing and receiving currency conversion. | T8, T13, T21, T27 | todo | T8 wholesale column; remaining item UI and receiving conversion |
 | `b9a9bfc7c` | Allow restoring deleted items. | T15 | todo | Restore deleted items; check master first |
 | `7bc5a475c` | Filter the items list by product or service. | T11, T15 | todo | Items product/service filter; locale helper also touched |
 | `af8958884` | Merge pending database migrations into one upgrade path. | T7 | ported | Merged supplier payment migrations |
-| `fdb7290cc` | Add a daily summary report. | T8, T27, T33 | todo | Daily summary and monthly expense flag |
-| `5af7a7219` | Add opening balances and related lab, receiving, and report changes. | T6, T8, T11, T14, T17, T19, T23, T27, T33 | todo | T6 lab categories; remaining opening balances, medical pricing, payments |
+| `fdb7290cc` | Add a daily summary report. | T8, T27, T33 | todo | T8 monthly expense column; remaining expense UI and daily summary |
+| `5af7a7219` | Add opening balances and related lab, receiving, and report changes. | T6, T8, T11, T14, T17, T19, T23, T27, T33 | todo | T6 lab categories; T8 opening-balance columns and config keys; remaining UI and reports |
 | `5041f7c38` | Make the shop screens usable on mobile. | T41 | todo | Mobile layout and CSS |
 | `00c27a90f` | Keep temporary receiving items until the receiving is saved. | T21 | todo | Keep temporary receiving items until save |
 | `84762fbfa` | Exclude deleted expenses from the balance sheet. | T33, T34 | todo | Exclude deleted expenses from balance sheet |

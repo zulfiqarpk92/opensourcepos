@@ -174,16 +174,16 @@ missing comma between the `KEY` lines) and the `suppliers_payments` queries in `
 Source scripts: `3.3.2_wholesale.sql`, `3.3.2_init_balance.sql`, `3.3.2_montly_expense.sql`; config keys from `rayyancctv:application/controllers/Config.php`.
 
 **Acceptance criteria:**
-- [ ] Migration `20261218000002_RayyanSharedColumns.php`, idempotent (`fieldExists()` guards): `items.wsale_price DECIMAL(15,2) NOT NULL DEFAULT 0`,
+- [x] Migration `20261218000002_RayyanSharedColumns.php`, idempotent (`fieldExists()` guards): `items.wsale_price DECIMAL(15,2) NOT NULL DEFAULT 0`,
       `items.percentage`, `items.extra_percentage`, `items.bonus VARCHAR(10) NOT NULL DEFAULT '1-0'`, `customers.init_balance`, `suppliers.init_balance` (`DECIMAL(15,2)`, converted from `DOUBLE` on production),
       `expenses.is_monthly TINYINT UNSIGNED NOT NULL DEFAULT 0`, `inventory.source VARCHAR(20)`, `inventory.source_id INT`
-- [ ] **No** `suppliers.category` change and **no** `modules.active` (plan decision 8)
-- [ ] `INSERT IGNORE` app_config keys: `medical_pricing` (0), `lab_category` (''), `xray_category` (''), `receiving_calculate_new_price` (0)
-- [ ] `down()` drops the added columns and keys
+- [x] **No** `suppliers.category` change and **no** `modules.active` (plan decision 8)
+- [x] `INSERT IGNORE` app_config keys: `medical_pricing` (0), `lab_category` (''), `xray_category` (''), `receiving_calculate_new_price` (0)
+- [x] `down()` drops the added columns and keys
 
 **Verification:**
-- [ ] Fresh migrate + re-run on a DB already shaped like the fork both succeed
-- [ ] SV
+- [x] Fresh migrate + re-run on a DB already shaped like the fork both succeed
+- [x] SV
 
 **Dependencies:** T7
 **Files likely touched:** `app/Database/Migrations/20261218000002_RayyanSharedColumns.php`
