@@ -23,7 +23,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/config/config.php` | (none) | T3 | dropped | Plan decision 8: hard-coded encryption key; never commit |
 | `application/config/database.php` | (none) | T3 | dropped | Plan decision 8 |
 | `application/config/hooks.php` | (none) | T3 | dropped | Plan decision 8 |
-| `application/config/migration.php` | app/Libraries/MY_Migration.php | T5 | todo | CI3 migration_version 20260831000000 is clamped in T5 |
+| `application/config/migration.php` | app/Libraries/MY_Migration.php | T5 | ported | CI3 migration_version 20260831000000 is clamped in T5 |
 | `application/config/routes.php` | app/Config/Routes.php | T32, T39 | todo | Specific report routes before catch-alls |
 | `application/controllers/Config.php` | app/Controllers/Config.php | T11 | todo | Settings; cleanup_db/restore_db dropped |
 | `application/controllers/Customers.php` | app/Controllers/Customers.php | T18, T19 | todo | Customer payments and opening balance |

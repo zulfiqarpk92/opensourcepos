@@ -112,13 +112,13 @@ in all of them. Write a dev script so adding keys is one command instead of 45 f
 Production's version `20260831000000` would skip 22 upstream migrations. Treat the fork's custom versions as `20200819000000`.
 
 **Acceptance criteria:**
-- [ ] If the CI3 version is one of `20200920000000`, `20201128000000`, `20201206000000`, `20201212000000`, `20210130000000`, `20260831000000`,
+- [x] If the CI3 version is one of `20200920000000`, `20201128000000`, `20201206000000`, `20201212000000`, `20210130000000`, `20260831000000`,
       it is treated as `20200819000000`; any other version behaves exactly as before
-- [ ] The clamp is logged (`log_message('info', ...)`)
+- [x] The clamp is logged (`log_message('info', ...)`)
 
 **Verification:**
-- [ ] New `tests/Libraries/MY_MigrationTest.php`: `testMigrateTable_ClampsCustomCi3VersionToLastUpstream`, `testMigrateTable_KeepsUpstreamCi3Version`
-- [ ] SV
+- [x] New `tests/Libraries/MY_MigrationTest.php`: `testMigrateTable_ClampsCustomCi3VersionToLastUpstream`, `testMigrateTable_KeepsUpstreamCi3Version`
+- [x] SV
 
 **Dependencies:** T2
 **Files likely touched:** `app/Libraries/MY_Migration.php`, `tests/Libraries/MY_MigrationTest.php`

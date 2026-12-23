@@ -132,7 +132,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 ### Checkpoint 0: baseline recorded; human confirms the environment works
 
 ### Phase 1: Upgrade path (fail fast)
-- [ ] T5 Clamp custom CI3 migration versions in `MY_Migration`
+- [x] T5 Clamp custom CI3 migration versions in `MY_Migration`
 - [ ] T6 Supplier category text→int conversion migration + constants
 - [ ] T7 `suppliers_payments` table migration + `Supplier_payment` model
 - [ ] T8 Shared columns (items, customers, suppliers, expenses, inventory) + new config keys migration

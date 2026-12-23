@@ -108,6 +108,20 @@ class MY_Migration extends MigrationRunner
 
     private function migrateTable(string $ci3_migrations_version): void
     {
+        $customCi3Versions = [
+            '20200920000000',
+            '20201128000000',
+            '20201206000000',
+            '20201212000000',
+            '20210130000000',
+            '20260831000000',
+        ];
+
+        if (in_array($ci3_migrations_version, $customCi3Versions, true)) {
+            log_message('info', "Clamping custom CI3 migration version {$ci3_migrations_version} to 20200819000000.");
+            $ci3_migrations_version = '20200819000000';
+        }
+
         $this->convertTable();
 
         $available_migrations = $this->getAvailableMigrations();
