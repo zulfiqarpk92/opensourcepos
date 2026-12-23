@@ -126,7 +126,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 
 ### Phase 0: Setup
 - [x] T1 Commit the uncommitted Installation report on `rayyancctv` (done: `f6e243b12`)
-- [ ] T2 Create worktree, matching PHP environment, baseline test run
+- [x] T2 Create worktree, matching PHP environment, baseline test run
 - [ ] T3 Traceability checklist (`PORT_CHECKLIST.md`)
 - [ ] T4 Language-key helper script
 ### Checkpoint 0: baseline recorded; human confirms the environment works

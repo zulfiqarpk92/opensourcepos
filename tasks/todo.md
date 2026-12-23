@@ -50,13 +50,13 @@ unfinished Installation & Maintenance report. Commit and push it so it becomes p
 version master accepts (the host's 8.5.8 is too old; see plan decision 11), and record the baseline test results.
 
 **Acceptance criteria:**
-- [ ] `git worktree add ../opensourcepos-ci4 -b rayyancctv-ci4 origin/master` done; `tasks/` copied into it and committed
-- [ ] `composer install`, `npm install`, `npm run build` succeed under PHP 8.4.28+ or 8.5.13+ (Docker/devilbox container)
-- [ ] `.env` set up from `.env.example` (`CI_ENVIRONMENT=development`, `app.allowedHostnames='localhost'`, dev DB plus `ospos_tests` test DB as in `phpunit.xml.dist`)
+- [x] `git worktree add ../opensourcepos-ci4 -b rayyancctv-ci4 origin/master` done; `tasks/` copied into it and committed
+- [x] `composer install`, `npm install`, `npm run build` succeed under PHP 8.4.28+ or 8.5.13+ (Docker/devilbox container)
+- [x] `.env` set up from `.env.example` (`CI_ENVIRONMENT=development`, `app.allowedHostnames='localhost'`, dev DB plus `ospos_tests` test DB as in `phpunit.xml.dist`)
 
 **Verification:**
-- [ ] `composer test 2>&1 | tee ../baseline-tests.txt` ran; pass/fail/skip counts recorded at the top of `PORT_CHECKLIST.md` (T3)
-- [ ] Manual: app loads, login `admin` / `pointofsale` works
+- [x] `composer test 2>&1 | tee ../baseline-tests.txt` ran; pass/fail/skip counts recorded at the top of `PORT_CHECKLIST.md` (T3)
+- [x] Manual: app loads, login `admin` / `pointofsale` works
 
 **Dependencies:** T1
 **Files likely touched:** `.env` (not committed), `tasks/*`
