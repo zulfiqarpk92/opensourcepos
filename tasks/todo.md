@@ -195,13 +195,13 @@ Source scripts: `3.3.2_wholesale.sql`, `3.3.2_init_balance.sql`, `3.3.2_montly_e
 Write SQL checks to run on a copy of production **before** upgrading, and a short runbook.
 
 **Acceptance criteria:**
-- [ ] `docs/upgrade-from-rayyancctv/preflight.sql` reports: orphan rows for every FK added in `app/Database/Migrations/sqlscripts/3.4.0_database_optimizations.sql`
+- [x] `docs/upgrade-from-rayyancctv/preflight.sql` reports: orphan rows for every FK added in `app/Database/Migrations/sqlscripts/3.4.0_database_optimizations.sql`
       (e.g. `sales.customer_id`/`employee_id`, `items.supplier_id`, `receivings.supplier_id`, `expenses.supplier_id`, `inventory.trans_user`, `sales_payments.employee_id`);
       zero dates in every `DATE`/`DATETIME`/`TIMESTAMP` column; `SELECT category, COUNT(*) FROM ospos_suppliers GROUP BY category`; `SELECT version FROM ospos_migrations`
-- [ ] `docs/upgrade-from-rayyancctv/RUNBOOK.md`: back up, run preflight, fix findings, record row counts, put the old encryption key into `.env` as `encryption.key`, deploy, log in to trigger migrations, verify, re-enter SMTP/SMS secrets if unreadable
+- [x] `docs/upgrade-from-rayyancctv/RUNBOOK.md`: back up, run preflight, fix findings, record row counts, put the old encryption key into `.env` as `encryption.key`, deploy, log in to trigger migrations, verify, re-enter SMTP/SMS secrets if unreadable
 
 **Verification:**
-- [ ] `preflight.sql` runs without SQL errors on a DB shaped like the fork (the `rayyancctv` dev DB)
+- [x] `preflight.sql` runs without SQL errors on a DB shaped like the fork (the `rayyancctv` dev DB)
 
 **Dependencies:** T6, T8
 **Files likely touched:** `docs/upgrade-from-rayyancctv/preflight.sql`, `docs/upgrade-from-rayyancctv/RUNBOOK.md`

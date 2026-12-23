@@ -194,7 +194,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 |---|---|---|---|---|
 | `application/controllers/Config.php::cleanup_db()` | (none) | T11 | dropped | Dangerous: empties all business tables; never port |
 | `application/controllers/Config.php::restore_db()` | (none) | T11 | dropped | Dangerous: runs any SQL from uploads/ospos.sql with no guard; never port |
-| hard-coded encryption key in `application/config/config.php` | `.env` `encryption.key` only | T9 | dropped | Secret; never commit. Runbook puts the old key in `.env` |
+| hard-coded encryption key in `application/config/config.php` | `.env` `encryption.key` only | T9 | dropped | Secret; never commit. T9 runbook puts the old key in `.env` |
 | `public/dist/**` | `npm run build` → `public/resources/` | T41 | dropped | Compiled CSS/JS; master builds assets |
 | `composer.lock` (fork) | (none) | T2 | dropped | Plan decision 8; master lockfile stays |
 | global `dump()` helper in `public/index.php` | (none) | T3 | dropped | Debug helper; never port |
