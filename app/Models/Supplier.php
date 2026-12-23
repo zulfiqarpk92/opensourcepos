@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use CodeIgniter\Database\ResultInterface;
+use Config\OSPOS;
 
 /**
  * Supplier class
@@ -290,10 +291,19 @@ class Supplier extends Person
      */
     public function get_categories(): array
     {
-        return [
+        $categories = [
             GOODS_SUPPLIER => lang('Suppliers.goods'),
-            COST_SUPPLIER => lang('Suppliers.cost'),
+            COST_SUPPLIER  => lang('Suppliers.cost'),
         ];
+
+        $settings    = config(OSPOS::class)->settings;
+        $labCategory = trim((string) ($settings['lab_category'] ?? ''));
+        if ($labCategory !== '') {
+            $categories[LAB_SUPPLIER]  = $labCategory;
+            $categories[XRAY_SUPPLIER] = trim((string) ($settings['xray_category'] ?? ''));
+        }
+
+        return $categories;
     }
 
     /**
@@ -303,10 +313,16 @@ class Supplier extends Person
      */
     public function get_category_name(int $supplier_type): string
     {
-        if ($supplier_type == 0) {
+        if ($supplier_type === GOODS_SUPPLIER) {
             return lang('Suppliers.goods');
-        } else {
-            return  lang('Suppliers.cost');
         }
+
+        if ($supplier_type === LAB_SUPPLIER || $supplier_type === XRAY_SUPPLIER) {
+            $categories = $this->get_categories();
+
+            return $categories[$supplier_type] ?? lang('Suppliers.cost');
+        }
+
+        return lang('Suppliers.cost');
     }
 }

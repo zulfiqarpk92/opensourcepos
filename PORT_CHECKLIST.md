@@ -65,7 +65,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/migrations/sqlscripts/3.3.2_montly_expense.sql` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | todo | is_monthly column |
 | `application/migrations/sqlscripts/3.3.2_supplierpayment.sql` | app/Database/Migrations/20261218000001_RayyanSupplierPayments.php | T7 | todo | Source SQL missing comma between KEY lines |
 | `application/migrations/sqlscripts/3.3.2_warranties.sql` | app/Database/Migrations/20261218000004_RayyanWarranties.php | T30 | todo | Warranties table |
-| `application/migrations/sqlscripts/3.3.2_wholesale.sql` | app/Database/Migrations/20210421000000_RayyanSupplierCategoryToInt.php; app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T6, T8 | todo | Category VARCHAR change dropped; remaining columns in T8 |
+| `application/migrations/sqlscripts/3.3.2_wholesale.sql` | app/Database/Migrations/20210421000000_RayyanSupplierCategoryToInt.php; app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T6, T8 | todo | T6 converted text categories; remaining columns in T8 |
 | `application/models/Customer.php` | app/Models/Customer.php | T18, T19 | todo | Payments and closing balance |
 | `application/models/Expense.php` | app/Models/Expense.php | T27 | todo | Monthly flag |
 | `application/models/Inventory.php` | app/Models/Inventory.php | T21 | todo | source/source_id |
@@ -74,7 +74,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/Person.php` | app/Models/Person.php | T28 | todo | Docblock-only change; port only if master still differs |
 | `application/models/Receiving.php` | app/Models/Receiving.php | T17, T20, T21, T22, T23, T40 | todo | Purchase history lives here, not in Supplier |
 | `application/models/Sale.php` | app/Models/Sale.php | T12, T18, T24, T25, T26 | todo | Returns, payments, discounts |
-| `application/models/Supplier.php` | app/Models/Supplier.php; app/Models/Supplier_payment.php | T6, T7, T16, T17 | todo | Payment queries move to Supplier_payment |
+| `application/models/Supplier.php` | app/Models/Supplier.php; app/Models/Supplier_payment.php | T6, T7, T16, T17 | todo | T6 lab/x-ray category helpers; payment queries move to Supplier_payment |
 | `application/models/Warranty.php` | app/Models/Warranty.php | T30 | todo | Warranties model |
 | `application/models/reports/Cash_in_hand.php` | app/Models/Reports/Cash_in_hand.php | T34 | todo | Balance sheet / cash in hand |
 | `application/models/reports/Detailed_installation.php` | app/Models/Reports/Detailed_installation.php | T39 | todo | Installation report |
@@ -166,11 +166,11 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `7bc5a475c` | Filter the items list by product or service. | T11, T15 | todo | Items product/service filter; locale helper also touched |
 | `af8958884` | Merge pending database migrations into one upgrade path. | T7 | todo | Merged supplier payment migrations |
 | `fdb7290cc` | Add a daily summary report. | T8, T27, T33 | todo | Daily summary and monthly expense flag |
-| `5af7a7219` | Add opening balances and related lab, receiving, and report changes. | T6, T8, T11, T14, T17, T19, T23, T27, T33 | todo | Opening balances, lab categories, medical pricing, payments |
+| `5af7a7219` | Add opening balances and related lab, receiving, and report changes. | T6, T8, T11, T14, T17, T19, T23, T27, T33 | todo | T6 lab categories; remaining opening balances, medical pricing, payments |
 | `5041f7c38` | Make the shop screens usable on mobile. | T41 | todo | Mobile layout and CSS |
 | `00c27a90f` | Keep temporary receiving items until the receiving is saved. | T21 | todo | Keep temporary receiving items until save |
 | `84762fbfa` | Exclude deleted expenses from the balance sheet. | T33, T34 | todo | Exclude deleted expenses from balance sheet |
-| `0d87abb17` | Assign suppliers by item category. | T6, T11, T33, T40 | todo | Supplier lab/x-ray categories and receiving quantity totals |
+| `0d87abb17` | Assign suppliers by item category. | T6, T11, T33, T40 | todo | T6 supplier lab/x-ray categories; remaining settings, daily summary, receiving totals |
 | `6ddb2cbc2` | Fix medical item pricing. | T14 | todo | Medical item pricing calculation |
 | `6f60f6b2e` | Add customer and supplier statement reports and fix their totals. | T35, T36 | todo | Customer and supplier statements |
 | `0916796d4` | Add a labors module so the shop can record labor work and payments. | T28, T29 | todo | Labors module |

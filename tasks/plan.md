@@ -133,7 +133,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 
 ### Phase 1: Upgrade path (fail fast)
 - [x] T5 Clamp custom CI3 migration versions in `MY_Migration`
-- [ ] T6 Supplier category text→int conversion migration + constants
+- [x] T6 Supplier category text→int conversion migration + constants
 - [ ] T7 `suppliers_payments` table migration + `Supplier_payment` model
 - [ ] T8 Shared columns (items, customers, suppliers, expenses, inventory) + new config keys migration
 - [ ] T9 Pre-flight data checks + upgrade runbook

@@ -164,6 +164,8 @@ const CASH_MODE_FALSE = 0;
  */
 const GOODS_SUPPLIER = 0;
 const COST_SUPPLIER = 1;
+const LAB_SUPPLIER = 2;
+const XRAY_SUPPLIER = 3;
 
 /**
  * Locale Related Constants

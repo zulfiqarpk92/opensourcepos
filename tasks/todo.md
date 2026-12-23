@@ -131,17 +131,17 @@ the daily summary into store/lab/x-ray. Master keeps it as `tinyint(1)`. Convert
 `20210422000000_database_optimizations` runs `MODIFY category tinyint(1)` (plan decision 4).
 
 **Acceptance criteria:**
-- [ ] `app/Database/Migrations/20210421000000_RayyanSupplierCategoryToInt.php`: reads `lab_category`/`xray_category` from `ospos_app_config`
+- [x] `app/Database/Migrations/20210421000000_RayyanSupplierCategoryToInt.php`: reads `lab_category`/`xray_category` from `ospos_app_config`
       (if present); maps `'0'`, `''`, `'Store'` → 0; `'1'` → 1; lab name → 2; x-ray name → 3; anything else → 0, logged with person_id.
       Does nothing on a fresh install (column already numeric, or no text values)
-- [ ] `LAB_SUPPLIER = 2`, `XRAY_SUPPLIER = 3` in `app/Config/Constants.php`
-- [ ] `Supplier::get_categories()` adds Lab/X-Ray entries (labelled with the configured names) only when `lab_category` is set;
+- [x] `LAB_SUPPLIER = 2`, `XRAY_SUPPLIER = 3` in `app/Config/Constants.php`
+- [x] `Supplier::get_categories()` adds Lab/X-Ray entries (labelled with the configured names) only when `lab_category` is set;
       `get_category_name()` handles 2 and 3 (today any non-zero returns "Cost", which is wrong)
 
 **Verification:**
-- [ ] New `tests/Database/Migrations/RayyanSupplierCategoryToIntTest.php`: seeds text categories into a `varchar` column, runs `up()`, checks the mapping;
+- [x] New `tests/Database/Migrations/RayyanSupplierCategoryToIntTest.php`: seeds text categories into a `varchar` column, runs `up()`, checks the mapping;
       `testUp_IsNoOpOnFreshInstall`
-- [ ] SV
+- [x] SV
 
 **Dependencies:** T5
 **Files likely touched:** `app/Database/Migrations/20210421000000_RayyanSupplierCategoryToInt.php`, `app/Config/Constants.php`, `app/Models/Supplier.php`, test file
