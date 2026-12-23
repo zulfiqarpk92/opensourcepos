@@ -21,6 +21,7 @@ class Detailed_installation extends Report
 			array('phone_number' => $this->lang->line('reports_mobile_number'), 'sortable' => TRUE),
 			array('install_amount' => $this->lang->line('reports_installation_amount'), 'sorter' => 'number_sorter'),
 			array('paid_amount' => $this->lang->line('reports_installation_paid'), 'sorter' => 'number_sorter'),
+			array('paid_date' => $this->lang->line('reports_installation_paid_date'), 'sortable' => TRUE),
 			array('khata_amount' => $this->lang->line('reports_installation_khata'), 'sorter' => 'number_sorter'),
 			array('actions' => $this->lang->line('reports_installation_actions'), 'sortable' => FALSE)
 		);
@@ -85,6 +86,7 @@ class Detailed_installation extends Report
 			$original_amount = (float)$row['install_amount'];
 			$override_amount = NULL;
 			$paid_amount = 0;
+			$paid_date = NULL;
 
 			if(isset($ledger[$sale_id]))
 			{
@@ -93,6 +95,10 @@ class Detailed_installation extends Report
 					$override_amount = (float)$ledger[$sale_id]['override_amount'];
 				}
 				$paid_amount = (float)$ledger[$sale_id]['paid_amount'];
+				if(!empty($ledger[$sale_id]['paid_date']) && $ledger[$sale_id]['paid_date'] != '0000-00-00')
+				{
+					$paid_date = $ledger[$sale_id]['paid_date'];
+				}
 			}
 
 			$amount = $override_amount === NULL ? $original_amount : $override_amount;
@@ -100,10 +106,15 @@ class Detailed_installation extends Report
 			{
 				$paid_amount = $amount;
 			}
+			if($paid_amount <= 0)
+			{
+				$paid_date = NULL;
+			}
 
 			$row['original_amount'] = $original_amount;
 			$row['install_amount'] = $amount;
 			$row['paid_amount'] = $paid_amount;
+			$row['paid_date'] = $paid_date;
 			$row['khata_amount'] = max(0, $amount - $paid_amount);
 		}
 		unset($row);
