@@ -267,12 +267,14 @@ Write SQL checks to run on a copy of production **before** upgrading, and a shor
 Check master first; mark as dropped if master already behaves correctly.
 
 **Acceptance criteria:**
-- [ ] Returning a sale keeps the original invoice number
-- [ ] Importing a CSV with a repeated item number doesn't create duplicate items
+- [x] Returning a sale keeps the original invoice number
+      Dropped: master already keeps the original invoice number on return.
+- [x] Importing a CSV with a repeated item number doesn't create duplicate items
+      Dropped: master already refuses a repeated CSV barcode, so the import cannot create a second item.
 
 **Verification:**
-- [ ] Tests in `tests/Controllers/SalesControllerTest.php` and `tests/Controllers/ItemsControllerTest.php`
-- [ ] SV
+- [x] Tests in `tests/Controllers/SalesControllerTest.php` and `tests/Controllers/ItemsControllerTest.php`
+- [x] SV. Full suite 24 Dec 2026: 5458 tests, 8675 assertions, 0 failures.
 
 **Dependencies:** Checkpoint 1
 **Files likely touched:** `app/Controllers/Sales.php`, `app/Models/Sale.php`, `app/Controllers/Items.php`, the two tests

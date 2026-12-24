@@ -1490,4 +1490,43 @@ class SalesControllerTest extends CIUnitTestCase
             $this->assertTrue(true);
         }
     }
+
+    public function testPostComplete_KeepsOriginalInvoiceNumberWhenReturningSale(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $invoiceNumber = '88001';
+        $this->loginAs($cashierId);
+        $this->seedCartLine(1, '5.00', $itemId);
+        $this->withSession(array_merge($this->session, [
+            'sale_id' => NEW_ENTRY,
+            'sales_mode' => 'sale_invoice',
+            'sales_invoice_number' => $invoiceNumber,
+        ]));
+
+        $this->post('/sales/complete')->assertStatus(200);
+        $this->withSession();
+
+        $original = Database::connect()->table('sales')->where('invoice_number', $invoiceNumber)->get()->getRowArray();
+        $this->assertNotNull($original);
+        $originalSaleId = (int) $original['sale_id'];
+
+        $this->post('/sales/changeMode', ['mode' => 'return'])->assertStatus(200);
+        $this->withSession();
+        $this->post('/sales/add', ['item' => 'POS ' . $originalSaleId])->assertStatus(200);
+        $this->withSession();
+        $this->post('/sales/addPayment', [
+            'payment_type' => lang('Sales.cash', [], 'en'),
+            'amount_tendered' => '-5',
+        ])->assertStatus(200);
+        $this->withSession();
+        $db = Database::connect();
+        $salesCountBeforeReturn = $db->table('sales')->countAll();
+        $this->post('/sales/complete')->assertStatus(200);
+
+        $this->assertSame($salesCountBeforeReturn + 1, $db->table('sales')->countAll());
+        $originalAfter = $db->table('sales')->where('sale_id', $originalSaleId)->get()->getRowArray();
+        $this->assertSame($invoiceNumber, (string) $originalAfter['invoice_number']);
+        $this->assertSame(1, $db->table('sales')->where('invoice_number', $invoiceNumber)->countAllResults());
+    }
 }

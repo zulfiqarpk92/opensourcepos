@@ -35,12 +35,12 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/controllers/Config.php` | app/Controllers/Config.php | T11 | ported | Settings; cleanup_db/restore_db dropped |
 | `application/controllers/Customers.php` | app/Controllers/Customers.php | T18, T19 | todo | Customer payments and opening balance |
 | `application/controllers/Expenses.php` | app/Controllers/Expenses.php | T27 | todo | Monthly expense flag |
-| `application/controllers/Items.php` | app/Controllers/Items.php | T12, T13, T14, T15 | todo | CSV duplicates, wholesale, medical pricing, filter/restore |
+| `application/controllers/Items.php` | app/Controllers/Items.php | T12, T13, T14, T15 | todo | T12 dropped: master already rejects a repeated CSV barcode. Remaining: wholesale, medical pricing, filter/restore |
 | `application/controllers/Labors.php` | app/Controllers/Labors.php | T29 | todo | Labors controller |
 | `application/controllers/Login.php` | app/Controllers/Login.php | T9 | todo | Show migration errors on login; check master first |
 | `application/controllers/Receivings.php` | app/Controllers/Receivings.php | T20, T21, T22, T23 | todo | Receivings list, save, edit, delete/payments |
 | `application/controllers/Reports.php` | app/Controllers/Reports.php | T32, T33, T34, T35, T36, T37, T38, T39 | todo | Report endpoints |
-| `application/controllers/Sales.php` | app/Controllers/Sales.php | T12, T24, T25, T26, T27 | todo | Return invoice, edit sale, discounts, receipt, payments |
+| `application/controllers/Sales.php` | app/Controllers/Sales.php | T12, T24, T25, T26, T27 | todo | T12 dropped: returning a sale already keeps the original invoice number. Remaining: edit sale, discounts, receipt, payments |
 | `application/controllers/Secure_Controller.php` | app/Controllers/Secure_Controller.php | T41 | todo | List/New sub-menu |
 | `application/controllers/Suppliers.php` | app/Controllers/Suppliers.php | T16, T17 | todo | Supplier payments and form |
 | `application/controllers/Warranties.php` | app/Controllers/Warranties.php | T31 | todo | Warranties controller |
@@ -80,7 +80,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/Labor.php` | app/Models/Labor.php | T28 | todo | Labors model |
 | `application/models/Person.php` | app/Models/Person.php | T28 | todo | Docblock-only change; port only if master still differs |
 | `application/models/Receiving.php` | app/Models/Receiving.php | T17, T20, T21, T22, T23, T40 | todo | Purchase history lives here, not in Supplier |
-| `application/models/Sale.php` | app/Models/Sale.php | T12, T18, T24, T25, T26 | todo | Returns, payments, discounts |
+| `application/models/Sale.php` | app/Models/Sale.php | T12, T18, T24, T25, T26 | todo | T12 dropped: master already keeps the original invoice on return. Remaining: payments, discounts |
 | `application/models/Supplier.php` | app/Models/Supplier.php; app/Models/Supplier_payment.php | T6, T7, T16, T17 | todo | T6 lab/x-ray category helpers; T7 payment table/model; screens in T16/T17 |
 | `application/models/Warranty.php` | app/Models/Warranty.php | T30 | todo | Warranties model |
 | `application/models/reports/Cash_in_hand.php` | app/Models/Reports/Cash_in_hand.php | T34 | todo | Balance sheet / cash in hand |
@@ -151,7 +151,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | commit | subject | task | status (todo/ported/dropped) | notes |
 |---|---|---|---|---|
 | `bebc4eba6` | Load the dotenv file from the correct path in CodeIgniter hooks. | T3 | dropped | dotenv hook path; CI4 uses .env |
-| `3ea10d5ed` | Prevent duplicate rows on item import and group receiving report details correctly. | T12, T40 | todo | CSV duplicate skip and detailed receivings grouping |
+| `3ea10d5ed` | Prevent duplicate rows on item import and group receiving report details correctly. | T12, T40 | todo | T12 dropped: master already refuses a repeated CSV barcode. T40 grouping still open |
 | `48d806798` | Add a receivings manage list and fix saving edits from that screen. | T20 | todo | Receivings manage list |
 | `0f287faee` | Add a cash-in-hand report and supplier installment payments so outstanding balances can be tracked. | T16, T34 | todo | Supplier payments and cash-in-hand; also touched dropped config/index files |
 | `e418d3089` | Fix returning items so receiving quantities are not reduced twice. | T21 | todo | Receiving returns must not reduce quantity twice |
@@ -187,7 +187,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `6f3280129` | Hide unused columns on the items table. | T15 | todo | Hide unused items table columns |
 | `ef672246a` | Show the customer closing balance on the sale invoice. | T19, T26 | todo | Customer closing balance on invoice |
 | `febc1a6d4` | Fix sale invoices that have no customer. | T26 | todo | Receipt without customer; check master first |
-| `a8ea0052f` | Fix return sales so the original invoice number is preserved. | T12 | todo | Return keeps original invoice number |
+| `a8ea0052f` | Fix return sales so the original invoice number is preserved. | T12 | dropped | Master already keeps the original invoice number when a sale is returned |
 | `d8099dacb` | Show sale discounts on receipts and allow receiving cost price updates. | T11, T21, T26 | todo | Receipt discounts and receiving cost/new price |
 | `135119cc7` | Add order-level discounts and fix the discount field on receipts. | T19, T25, T26 | todo | Order-level discounts |
 | `027318aa3` | Add customer and supplier ledger reports and keep sale edits from dropping payments. | T24, T37, T38 | todo | Ledgers and sale edits keep payments |

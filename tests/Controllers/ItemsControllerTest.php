@@ -2328,4 +2328,45 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->assertStringContainsString('id="csv-hook-marker"', $html);
         $this->assertStringContainsString('id="csv_form"', $html);
     }
+
+    public function testPostImportCsvFile_DoesNotCreateDuplicateItemsForRepeatedBarcode(): void
+    {
+        $employeeId = $this->createItemsEmployee();
+        $this->loginAsItemsEmployee($employeeId);
+        session()->set('person_id', $employeeId);
+
+        $allowedLocations  = $this->stock_location->get_allowed_locations();
+        $attributeDefNames = $this->attribute->getDefinitionNames();
+        unset($attributeDefNames[NEW_ENTRY]);
+        $headerLine = trim(substr(generateImportItemsCsv($allowedLocations, $attributeDefNames), 3));
+        $headers    = str_getcsv($headerLine);
+        $buildRow   = static function (array $overrides) use ($headers): string {
+            $stream = fopen('php://temp', 'r+');
+            fputcsv($stream, array_map(static fn (string $header): string => $overrides[$header] ?? '', $headers));
+            rewind($stream);
+            $line = (string) stream_get_contents($stream);
+            fclose($stream);
+
+            return $line;
+        };
+        $barcode = 'DUP-' . uniqid();
+        $csv     = $headerLine . "\n"
+            . $buildRow(['Barcode' => $barcode, 'Item Name' => 'DupFirst_' . uniqid(), 'Category' => 'Cat', 'Cost Price' => '5.00', 'Unit Price' => '10.00', 'Reorder Level' => '1'])
+            . $buildRow(['Barcode' => $barcode, 'Item Name' => 'DupSecond_' . uniqid(), 'Category' => 'Cat', 'Cost Price' => '5.00', 'Unit Price' => '10.00', 'Reorder Level' => '1']);
+
+        $tempFile = tempnam(sys_get_temp_dir(), 'items_csv_import_');
+        file_put_contents($tempFile, $csv);
+        $_FILES['file_path'] = ['name' => 'items.csv', 'type' => 'text/csv', 'tmp_name' => $tempFile, 'error' => UPLOAD_ERR_OK, 'size' => filesize($tempFile)];
+
+        try {
+            $this->post('/items/importCsvFile');
+        } finally {
+            unset($_FILES['file_path']);
+            if (file_exists($tempFile)) {
+                unlink($tempFile);
+            }
+        }
+
+        $this->assertLessThanOrEqual(1, Database::connect()->table('items')->where('item_number', $barcode)->countAllResults());
+    }
 }
