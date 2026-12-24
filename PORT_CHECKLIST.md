@@ -32,7 +32,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/config/hooks.php` | (none) | T3 | dropped | Plan decision 8 |
 | `application/config/migration.php` | app/Libraries/MY_Migration.php | T5 | ported | CI3 migration_version 20260831000000 is clamped in T5 |
 | `application/config/routes.php` | app/Config/Routes.php | T32, T39 | todo | Specific report routes before catch-alls |
-| `application/controllers/Config.php` | app/Controllers/Config.php | T11 | todo | Settings; cleanup_db/restore_db dropped |
+| `application/controllers/Config.php` | app/Controllers/Config.php | T11 | ported | Settings; cleanup_db/restore_db dropped |
 | `application/controllers/Customers.php` | app/Controllers/Customers.php | T18, T19 | todo | Customer payments and opening balance |
 | `application/controllers/Expenses.php` | app/Controllers/Expenses.php | T27 | todo | Monthly expense flag |
 | `application/controllers/Items.php` | app/Controllers/Items.php | T12, T13, T14, T15 | todo | CSV duplicates, wholesale, medical pricing, filter/restore |
@@ -44,13 +44,13 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/controllers/Secure_Controller.php` | app/Controllers/Secure_Controller.php | T41 | todo | List/New sub-menu |
 | `application/controllers/Suppliers.php` | app/Controllers/Suppliers.php | T16, T17 | todo | Supplier payments and form |
 | `application/controllers/Warranties.php` | app/Controllers/Warranties.php | T31 | todo | Warranties controller |
-| `application/helpers/locale_helper.php` | app/Helpers/locale_helper.php | T11 | todo | Asia/Karachi and cash-only payments |
+| `application/helpers/locale_helper.php` | app/Helpers/locale_helper.php | T11 | ported | Asia/Karachi already on master; cash-only payments added |
 | `application/helpers/tabular_helper.php` | app/Helpers/tabular_helper.php | T13, T15, T20, T29, T31 | todo | Table columns for items, receivings, labors, warranties |
 | `application/language/en-GB/common_lang.php` | app/Language/en-GB/Common.php | T4, T16 | todo | Stubs via T4; strings from supplier payments |
 | `application/language/en-GB/items_lang.php` | app/Language/en-GB/Items.php | T4, T13, T15 | todo | Wholesale and product/service filter strings |
 | `application/language/en-GB/reports_lang.php` | app/Language/en-GB/Reports.php | T4, T32 | todo | Report date-range strings |
 | `application/language/en-US/common_lang.php` | app/Language/en/Common.php | T16, T19 | todo | Balance and payment labels |
-| `application/language/en-US/config_lang.php` | app/Language/en/Config.php | T11 | todo | Settings labels |
+| `application/language/en-US/config_lang.php` | app/Language/en/Config.php | T11 | ported | Settings labels |
 | `application/language/en-US/items_lang.php` | app/Language/en/Items.php | T13, T15 | todo | Wholesale and filter labels |
 | `application/language/en-US/labors_lang.php` | app/Language/en/Labors.php | T28 | todo | Labors catalog |
 | `application/language/en-US/module_lang.php` | app/Language/en/Module.php | T28, T30 | todo | Labors and Warranties module names |
@@ -93,8 +93,8 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/reports/Summary_daily.php` | app/Models/Reports/Summary_daily.php | T33 | todo | Daily summary store/lab/x-ray |
 | `application/models/reports/Summary_report.php` | app/Models/Reports/Summary_report.php | T15, T32 | todo | stock_type filter; check master first |
 | `application/views/barcodes/Ean8.php` | (none) | T45 | dropped | Plan decision 8: master uses picqer; EAN-8 checked in T45 |
-| `application/views/configs/general_config.php` | app/Views/configs/general_config.php | T11 | todo | Medical pricing and lab/x-ray settings |
-| `application/views/configs/locale_config.php` | app/Views/configs/locale_config.php | T11 | todo | Cash-only payments and timezone |
+| `application/views/configs/general_config.php` | app/Views/configs/general_config.php | T11 | ported | Medical pricing and lab/x-ray settings |
+| `application/views/configs/locale_config.php` | app/Views/configs/locale_config.php | T11 | ported | Cash-only payments; Asia/Karachi already on master |
 | `application/views/customers/add_payment.php` | app/Views/customers/add_payment.php | T18 | todo | Customer payment dialog |
 | `application/views/customers/form.php` | app/Views/customers/form.php | T19 | todo | Opening balance field |
 | `application/views/expenses/form.php` | app/Views/expenses/form.php | T27 | todo | Monthly flag |

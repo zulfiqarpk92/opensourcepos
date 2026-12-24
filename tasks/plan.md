@@ -141,7 +141,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 ### Checkpoint 1: production copy upgrades cleanly; **human go/no-go before any feature work**.
 
 ### Phase 2: Settings and items
-- [ ] T11 Settings page: medical pricing, lab/x-ray categories, receiving new-price, cash-only payments, Karachi timezone
+- [x] T11 Settings page: medical pricing, lab/x-ray categories, receiving new-price, cash-only payments, Karachi timezone
 - [ ] T12 Small sale/item fixes (return invoice number, CSV import duplicates)
 - [ ] T13 Item wholesale price
 - [ ] T14 Item medical pricing fields

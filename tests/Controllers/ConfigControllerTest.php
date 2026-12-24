@@ -360,7 +360,73 @@ class ConfigControllerTest extends CIUnitTestCase
             'include_hsn'                    => '',
             'category_dropdown'              => '',
             'show_office_group'              => '',
+            'medical_pricing'                   => '',
+            'lab_category'                      => '',
+            'xray_category'                     => '',
+            'receiving_calculate_new_price'     => '',
         ], $overrides);
+    }
+
+    public function testPostSaveGeneral_AcceptsMedicalPricingAndLabCategories(): void
+    {
+        $this->resetSession();
+
+        $this->db->table('expense_categories')->insert([
+            'category_name'        => 'Lab Work',
+            'category_description' => 'Lab expenses',
+            'deleted'              => 0,
+        ]);
+        $this->db->table('expense_categories')->insert([
+            'category_name'        => 'X-Ray Work',
+            'category_description' => 'X-Ray expenses',
+            'deleted'              => 0,
+        ]);
+
+        $response = $this->post('/config/saveGeneral', $this->baseGeneralPayload([
+            'medical_pricing'               => 'medical_pricing',
+            'lab_category'                  => 'Lab Work',
+            'xray_category'                 => 'X-Ray Work',
+            'receiving_calculate_new_price' => 'receiving_calculate_new_price',
+        ]));
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+
+        $this->assertSame('1', $this->configValue('medical_pricing'));
+        $this->assertSame('Lab Work', $this->configValue('lab_category'));
+        $this->assertSame('X-Ray Work', $this->configValue('xray_category'));
+        $this->assertSame('1', $this->configValue('receiving_calculate_new_price'));
+    }
+
+    public function testPostSaveLocale_AcceptsCashOnlyPaymentOrder(): void
+    {
+        $this->resetSession();
+
+        $response = $this->post('/config/saveLocale', $this->baseLocalePayload([
+            'payment_options_order' => 'cash',
+            'timezone'              => 'Asia/Karachi',
+        ]));
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+        $this->assertSame('cash', $this->configValue('payment_options_order'));
+        $this->assertSame('Asia/Karachi', $this->configValue('timezone'));
+
+        helper('locale');
+        config(OSPOS::class)->update_settings();
+        $payments = get_payment_options();
+        $this->assertArrayHasKey(lang('Sales.cash'), $payments);
+        $this->assertArrayNotHasKey(lang('Sales.debit'), $payments);
+        $this->assertArrayNotHasKey(lang('Sales.credit'), $payments);
+    }
+
+    private function configValue(string $key): string
+    {
+        $row = $this->db->table('app_config')->where('key', $key)->get()->getRowArray();
+
+        return (string) ($row['value'] ?? '');
     }
 
     public function testSaveGeneral_AcceptsValidTheme(): void

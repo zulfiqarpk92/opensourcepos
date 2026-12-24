@@ -235,7 +235,7 @@ Write SQL checks to run on a copy of production **before** upgrading, and a shor
 - [x] All tests pass (baseline + T4–T8 tests). 24 Dec 2026: 5454 tests, 8665 assertions, 0 failures.
 - [x] Rehearsal-1 clean
 - [x] Rehearsal-1 repeated on the real production dump
-- [ ] **Human go/no-go** before Phase 2
+- [x] **Human go/no-go** before Phase 2
 
 ---
 
@@ -248,13 +248,14 @@ Write SQL checks to run on a copy of production **before** upgrading, and a shor
 **Do not port `cleanup_db`/`restore_db`.**
 
 **Acceptance criteria:**
-- [ ] The four settings save and reload in Settings (General / Locale)
-- [ ] Payment order "Cash only" shows just Cash on the register; `Asia/Karachi` is selectable (check master first)
-- [ ] `lab_category` / `xray_category` are chosen from existing expense categories (the daily summary filters expenses by these names)
+- [x] The four settings save and reload in Settings (General / Locale)
+- [x] Payment order "Cash only" shows just Cash on the register; `Asia/Karachi` is selectable (check master first)
+      Note: master already lists `Asia/Karachi`. Cash-only hides Debit/Credit; Due/Check and the other master payment types stay, matching the fork.
+- [x] `lab_category` / `xray_category` are chosen from existing expense categories (the daily summary filters expenses by these names)
 
 **Verification:**
-- [ ] Extend `tests/Controllers/ConfigControllerTest.php`: `testPostSaveGeneral_AcceptsMedicalPricingAndLabCategories`, `testPostSaveLocale_AcceptsCashOnlyPaymentOrder`
-- [ ] SV
+- [x] Extend `tests/Controllers/ConfigControllerTest.php`: `testPostSaveGeneral_AcceptsMedicalPricingAndLabCategories`, `testPostSaveLocale_AcceptsCashOnlyPaymentOrder`
+- [x] SV. Full suite 24 Dec 2026: 5456 tests, 8649 assertions, 0 failures.
 
 **Dependencies:** Checkpoint 1
 **Files likely touched:** `app/Controllers/Config.php`, `app/Views/configs/general_config.php`, `app/Views/configs/locale_config.php`, `app/Helpers/locale_helper.php`, `app/Language/en/Config.php`

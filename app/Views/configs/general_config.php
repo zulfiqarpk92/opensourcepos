@@ -6,7 +6,19 @@
  * @var bool $show_office_group
  * @var string $controller_name
  * @var array $config
+ * @var array $expense_categories
  */
+$expenseCategoryOptions = ['' => lang('Config.none')];
+foreach ($expense_categories as $expenseCategory) {
+    $categoryName = (string) $expenseCategory['category_name'];
+    $expenseCategoryOptions[$categoryName] = $categoryName;
+}
+foreach (['lab_category', 'xray_category'] as $categoryKey) {
+    $selectedCategory = (string) ($config[$categoryKey] ?? '');
+    if ($selectedCategory !== '' && !array_key_exists($selectedCategory, $expenseCategoryOptions)) {
+        $expenseCategoryOptions[$selectedCategory] = $selectedCategory;
+    }
+}
 ?>
 
 <?= form_open('config/saveGeneral/', ['id' => 'general_config_form', 'enctype' => 'multipart/form-data', 'class' => 'form-horizontal']) ?>
@@ -15,6 +27,46 @@
 
             <div id="required_fields_message"><?= lang('Common.fields_required_message') ?></div>
             <ul id="general_error_message_box" class="error_message_box"></ul>
+
+            <div class="form-group form-group-sm">
+                <?= form_label(lang('Config.lab_category'), 'lab_category', ['class' => 'control-label col-xs-3 col-sm-2']) ?>
+                <div class="col-xs-9 col-sm-4 col-md-3 col-lg-2">
+                    <?= form_dropdown(
+                        'lab_category',
+                        $expenseCategoryOptions,
+                        $config['lab_category'] ?? '',
+                        'class="form-control input-sm"'
+                    ) ?>
+                </div>
+            </div>
+
+            <div class="form-group form-group-sm">
+                <?= form_label(lang('Config.xray_category'), 'xray_category', ['class' => 'control-label col-xs-3 col-sm-2']) ?>
+                <div class="col-xs-9 col-sm-4 col-md-3 col-lg-2">
+                    <?= form_dropdown(
+                        'xray_category',
+                        $expenseCategoryOptions,
+                        $config['xray_category'] ?? '',
+                        'class="form-control input-sm"'
+                    ) ?>
+                </div>
+            </div>
+
+            <div class="form-group form-group-sm">
+                <?= form_label(lang('Config.medical_pricing'), 'medical_pricing', ['class' => 'control-label col-xs-3 col-sm-2']) ?>
+                <div class="col-xs-9">
+                    <?= form_checkbox([
+                        'name'    => 'medical_pricing',
+                        'id'      => 'medical_pricing',
+                        'value'   => 'medical_pricing',
+                        'checked' => (int) ($config['medical_pricing'] ?? 0) === 1
+                    ]) ?>
+                    &nbsp;
+                    <label class="control-label">
+                        <span class="glyphicon glyphicon-info-sign" data-toggle="tooltip" data-placement="right" title="<?= esc(lang('Config.medical_pricing_tooltip'), 'attr') ?>"></span>
+                    </label>
+                </div>
+            </div>
 
             <div class="form-group form-group-sm">
                 <?= form_label(lang('Config.theme'), 'theme', ['class' => 'control-label col-xs-3 col-sm-2']) ?>
@@ -135,6 +187,18 @@
                         'id'      => 'receiving_calculate_average_price',
                         'value'   => 'receiving_calculate_average_price',
                         'checked' => $config['receiving_calculate_average_price'] == 1
+                    ]) ?>
+                </div>
+            </div>
+
+            <div class="form-group form-group-sm">
+                <?= form_label(lang('Config.receiving_calculate_new_price'), 'receiving_calculate_new_price', ['class' => 'control-label col-xs-3 col-sm-2']) ?>
+                <div class="col-xs-9">
+                    <?= form_checkbox([
+                        'name'    => 'receiving_calculate_new_price',
+                        'id'      => 'receiving_calculate_new_price',
+                        'value'   => 'receiving_calculate_new_price',
+                        'checked' => (int) ($config['receiving_calculate_new_price'] ?? 0) === 1
                     ]) ?>
                 </div>
             </div>

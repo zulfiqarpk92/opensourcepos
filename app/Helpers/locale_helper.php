@@ -238,7 +238,9 @@ function get_payment_options(): array
     $payments = [];
     $config = config(OSPOS::class)->settings;
 
-    if ($config['payment_options_order'] == 'debitcreditcash') {
+    if ($config['payment_options_order'] === 'cash') {
+        $payments[lang('Sales.cash')] = lang('Sales.cash');
+    } elseif ($config['payment_options_order'] == 'debitcreditcash') {
         $payments[lang('Sales.debit')] = lang('Sales.debit');
         $payments[lang('Sales.credit')] = lang('Sales.credit');
         $payments[lang('Sales.cash')] = lang('Sales.cash');

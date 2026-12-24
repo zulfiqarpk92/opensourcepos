@@ -11,6 +11,7 @@ use App\Models\Attribute;
 use App\Models\Customer_rewards;
 use App\Models\Dinner_table;
 use App\Models\Enums\Rounding_mode;
+use App\Models\Expense_category;
 use App\Models\Item;
 use App\Models\Module;
 use App\Models\Stock_location;
@@ -38,6 +39,7 @@ class Config extends Secure_Controller
     private Attribute $attribute;
     private Customer_rewards $customer_rewards;
     private Dinner_table $dinner_table;
+    private Expense_category $expense_category;
     protected Module $module;
     private Stock_location $stock_location;
     private Tax $tax;
@@ -56,6 +58,7 @@ class Config extends Secure_Controller
         $this->attribute = model(Attribute::class);
         $this->customer_rewards = model(Customer_rewards::class);
         $this->dinner_table = model(Dinner_table::class);
+        $this->expense_category = model(Expense_category::class);
         $this->module = model(Module::class);
         $this->stock_location = model(Stock_location::class);
         $this->tax = model(Tax::class);
@@ -246,6 +249,7 @@ class Config extends Secure_Controller
         $data['tax_category_options'] = $this->tax_lib->get_tax_category_options();
         $data['tax_jurisdiction_options'] = $this->tax_lib->get_tax_jurisdiction_options();
         $data['show_office_group'] = $this->module->get_show_office_group();
+        $data['expense_categories'] = $this->expense_category->get_all(0, 0, true)->getResultArray();
         $data['currency_code'] = $this->config['currency_code'] ?? '';
         $data['dbVersion'] = mysqli_get_server_info($this->db->getConnection());
 
@@ -368,6 +372,12 @@ class Config extends Secure_Controller
             return $this->response->setJSON(['success' => false, 'message' => reset($errors)]);
         }
 
+        $labCategory  = $this->validatedExpenseCategoryName($this->request->getPost('lab_category'));
+        $xrayCategory = $this->validatedExpenseCategoryName($this->request->getPost('xray_category'));
+        if ($labCategory === null || $xrayCategory === null) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Config.saved_unsuccessfully')]);
+        }
+
         $batchSaveData = [
             'theme'                             => $this->request->getPost('theme'),
             'login_form'                        => $this->request->getPost('login_form'),
@@ -377,6 +387,10 @@ class Config extends Secure_Controller
             'default_receivings_discount'       => parse_decimals($this->request->getPost('default_receivings_discount')),
             'enforce_privacy'                   => $this->request->getPost('enforce_privacy') != null,
             'receiving_calculate_average_price' => $this->request->getPost('receiving_calculate_average_price') != null,
+            'receiving_calculate_new_price'     => $this->request->getPost('receiving_calculate_new_price') !== null,
+            'medical_pricing'                   => $this->request->getPost('medical_pricing') !== null,
+            'lab_category'                      => $labCategory,
+            'xray_category'                     => $xrayCategory,
             'lines_per_page'                    => $this->request->getPost('lines_per_page', FILTER_SANITIZE_NUMBER_INT),
             'notify_horizontal_position'        => $this->request->getPost('notify_horizontal_position'),
             'notify_vertical_position'          => $this->request->getPost('notify_vertical_position'),
@@ -484,6 +498,12 @@ class Config extends Secure_Controller
             return $this->response->setJSON(['success' => false, 'message' => 'Invalid language']);
         }
 
+        $paymentOptionsOrder  = (string) $this->request->getPost('payment_options_order');
+        $allowedPaymentOrders = ['cash', 'cashdebitcredit', 'debitcreditcash', 'debitcashcredit', 'creditdebitcash', 'creditcashdebit'];
+        if ($paymentOptionsOrder !== '' && !in_array($paymentOptionsOrder, $allowedPaymentOrders, true)) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Config.saved_unsuccessfully')]);
+        }
+
         $exploded = explode(":", $language);
         $currency_symbol = $this->request->getPost('currency_symbol');
         $batchSaveData = [
@@ -500,7 +520,7 @@ class Config extends Secure_Controller
             'tax_decimals'               => $this->request->getPost('tax_decimals', FILTER_SANITIZE_NUMBER_INT),
             'quantity_decimals'          => $this->request->getPost('quantity_decimals', FILTER_SANITIZE_NUMBER_INT),
             'country_codes'              => htmlspecialchars($this->request->getPost('country_codes')),
-            'payment_options_order'      => $this->request->getPost('payment_options_order'),
+            'payment_options_order'      => $paymentOptionsOrder,
             'payment_reference_code_min' => $this->request->getPost('payment_reference_code_min', FILTER_SANITIZE_NUMBER_INT),
             'payment_reference_code_max' => $this->request->getPost('payment_reference_code_max', FILTER_SANITIZE_NUMBER_INT),
             'date_or_time_format'        => $this->request->getPost('date_or_time_format') != null,
@@ -1069,6 +1089,22 @@ class Config extends Secure_Controller
         $success = $this->appconfig->save(['company_logo' => '']);
 
         return $this->response->setJSON(['success' => $success]);
+    }
+
+    private function validatedExpenseCategoryName(mixed $posted): ?string
+    {
+        $name = trim((string) $posted);
+        if ($name === '') {
+            return '';
+        }
+
+        foreach ($this->expense_category->get_all(0, 0, true)->getResultArray() as $category) {
+            if ((string) $category['category_name'] === $name) {
+                return $name;
+            }
+        }
+
+        return null;
     }
 
     /**
