@@ -211,22 +211,30 @@ Write SQL checks to run on a copy of production **before** upgrading, and a shor
 
 **Description:** Prove the upgrade path before any feature work. Needs a production dump from the owner. **Never connect to production.**
 
+**Dump:** 24 Dec 2026 rehearsal used the production dump
+`ospos-2026-12-24-17-05-45.sql`. The December 23 file was a stand-in only.
+
 **Acceptance criteria:**
-- [ ] Dump loaded into `ospos_rehearsal`; preflight run and findings fixed **on the copy** (fixes written into the runbook)
-- [ ] Logging into the new branch against `ospos_rehearsal` runs all migrations with no errors in `writable/logs/`
-- [ ] `ospos_migrations` lists every upstream migration from 2020-11 to 2026-12 plus the Rayyan ones
-- [ ] Row counts of every pre-existing table are unchanged (except `ospos_sessions`); supplier counts per category match the preflight mapping; custom columns keep their data
+- [x] Dump loaded into `ospos_rehearsal`; preflight run and findings fixed **on the copy** (fixes written into the runbook)
+- [x] Logging into the new branch against `ospos_rehearsal` runs all migrations with no errors in `writable/logs/`
+      Note: `GET /login` converted and clamped the CI3 history. The dump admin password was not provided, so `POST /migrate` returned 401. Remaining App migrations then ran with `php spark migrate -n App` on the already-converted copy. See `rehearsal-1.md`.
+- [x] `ospos_migrations` lists every upstream migration from 2020-11 to 2026-12 plus the Rayyan ones
+- [x] Row counts of every pre-existing table are unchanged (except `ospos_sessions`); supplier counts per category match the preflight mapping; custom columns keep their data
+      Note: business tables were unchanged. `ospos_app_config`, `ospos_modules`, `ospos_permissions`, `ospos_grants`, and `ospos_migrations` grew because migrations insert keys and history. See `rehearsal-1.md`.
+- [x] Repeat with the real production dump
 
 **Verification:**
-- [ ] Results (before/after counts, category mapping, any manual fixes) written to `docs/upgrade-from-rayyancctv/rehearsal-1.md`
+- [x] Results (before/after counts, category mapping, any manual fixes) written to `docs/upgrade-from-rayyancctv/rehearsal-1.md`
+- [x] Replace `rehearsal-1.md` after the real production dump is rehearsed
 
 **Dependencies:** T9
 **Files likely touched:** `docs/upgrade-from-rayyancctv/rehearsal-1.md`, `RUNBOOK.md`
 **Estimated scope:** M (no app code)
 
 ## Checkpoint 1
-- [ ] All tests pass (baseline + T4–T8 tests)
-- [ ] Rehearsal-1 clean
+- [x] All tests pass (baseline + T4–T8 tests). 24 Dec 2026: 5454 tests, 8665 assertions, 0 failures.
+- [x] Rehearsal-1 clean
+- [x] Rehearsal-1 repeated on the real production dump
 - [ ] **Human go/no-go** before Phase 2
 
 ---
@@ -853,6 +861,8 @@ master's picker doesn't already behave the same.
 
 **Description:** Run the old app (the `rayyancctv` checkout, PHP 7.x container) on `ospos_old` and the new branch on `ospos_new`, both loaded from the
 same production dump. Compare the results.
+
+**Dump:** Use `ospos-2026-12-24-17-05-45.sql`. Do not use the December 23 stand-in.
 
 **Acceptance criteria:**
 - [ ] Upgrade of `ospos_new` follows `RUNBOOK.md` exactly and succeeds

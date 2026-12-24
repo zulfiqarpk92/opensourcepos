@@ -10,6 +10,9 @@ This runbook upgrades a shop that is still running the CodeIgniter 3 `rayyancctv
 
 Keep the dump off the production server if you can. The rehearsal in Task 10 uses a restored copy named `ospos_rehearsal`.
 
+The 24 Dec 2026 rehearsal used the production dump
+`ospos-2026-12-24-17-05-45.sql`. Results are in `rehearsal-1.md`.
+
 ## 2. Run the pre-flight checks
 
 Load the dump into a scratch database, then:
@@ -33,6 +36,7 @@ Fix the **copy**, not production, until the rehearsal succeeds. Typical fixes:
 
 - Orphan foreign keys: restore the missing parent row, or set a nullable child column (`sales.customer_id`, `items.supplier_id`, `receivings.supplier_id`, `expenses.supplier_id`, `cash_up.close_employee_id`) to `NULL` when the parent is gone and the business record can stand without it. The fork often stores `0` instead of `NULL` for a missing supplier or employee; `0` is an orphan once the foreign key is added.
 - Required employee/person orphans (`sales.employee_id`, `inventory.trans_user`, `grants.person_id`, and the other `NOT NULL` keys): reattach the row to a real employee/person. Do not invent IDs.
+- Production-dump rehearsal (24 Dec 2026, `ospos-2026-12-24-17-05-45.sql`): set `receivings.supplier_id` 0 to `NULL` on receiving_id 213 and 214; set `inventory.trans_user` 0 to employee 1 on 73 sale-deletion rows. Re-check these on any later dump; do not assume the same rows exist there.
 - Zero dates: replace `0000-00-00` / `0000-00-00 00:00:00` with a real timestamp. `ospos_suppliers_payments.payment_date` is also corrected by `20261218000001_RayyanSupplierPayments`, but other tables are not.
 
 Re-run `preflight.sql` until it is clean. Write every manual fix into the rehearsal notes.

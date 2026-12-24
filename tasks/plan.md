@@ -137,8 +137,8 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 - [x] T7 `suppliers_payments` table migration + `Supplier_payment` model
 - [x] T8 Shared columns (items, customers, suppliers, expenses, inventory) + new config keys migration
 - [x] T9 Pre-flight data checks + upgrade runbook
-- [ ] T10 Migration-only rehearsal on a copy of the production DB
-### Checkpoint 1: production copy upgrades cleanly; **human go/no-go before any feature work**
+- [x] T10 Migration-only rehearsal on a copy of the production DB (`ospos-2026-12-24-17-05-45.sql`)
+### Checkpoint 1: production copy upgrades cleanly; **human go/no-go before any feature work**.
 
 ### Phase 2: Settings and items
 - [ ] T11 Settings page: medical pricing, lab/x-ray categories, receiving new-price, cash-only payments, Karachi timezone
@@ -230,4 +230,5 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
   values are kept as they are.
 - **Supplier category values that are neither `'0'`, `'1'`, `'Store'` nor the configured lab/x-ray names:** the default
   maps them to Goods (0) and lists them in the T10 report for review.
-- **Production DB dump for T10/T44:** the owner must provide one (agents must never connect to production).
+- **Production DB dump for T10/T44:** the owner provided `ospos-2026-12-24-17-05-45.sql`.
+  Task 10 used that dump. Task 44 should use the same file. Agents must never connect to production.

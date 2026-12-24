@@ -10,6 +10,13 @@
 - Full output: `../baseline-tests.txt`
 - Note: container default `memory_limit=128M` exhausted during PDF tests; baseline used 512M. `--no-coverage` matches CI.
 
+## Production dump (Task 10)
+
+- 24 Dec 2026 rehearsal used `ospos-2026-12-24-17-05-45.sql`.
+- The earlier `ospos-2026-12-23-09-51-52.sql` file was a stand-in and is not the source of the recorded counts.
+- Task 44 should use the same production dump.
+- Details: `docs/upgrade-from-rayyancctv/rehearsal-1.md`
+
 ## Source files
 
 One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/dist' ':!composer.lock'`.
