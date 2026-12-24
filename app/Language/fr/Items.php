@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Les informations de taxes seront remplacées pour tous les articles.',
     'confirm_delete'                     => 'Êtes-vous certain de vouloir supprimer la sélection ?',
     'confirm_restore'                    => 'Êtes-vous certain de vouloir restaurer le(s) élément(s) sélectionné(s) ?',
-    'cost_price'                         => 'Prix de gros',
-    'cost_price_number'                  => 'Le prix d\'achat doit être un nombre.',
-    'cost_price_required'                => 'Le prix de gros est requis.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Mise à jour de l\'inventaire',
     'csv_import_failed'                  => 'Échec d\'import CSV',
     'csv_import_invalid_location'        => 'Emplacement(s) de stock invalide(s) trouvé(s) : {0}. Seuls les emplacements de stock valides sont autorisés.',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Base de données des codes à barres',
     'update'                             => 'Éditer l\'article',
     'use_inventory_menu'                 => 'Utiliser le menu inventaire',
+    'wholesale_price'                    => '',
 ];

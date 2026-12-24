@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'تمام اطلاعات مربوط به مالیات مورد جایگزین خواهد شد.',
     'confirm_delete'                     => 'آیا مطمئن هستید که می خواهید موارد (های) انتخاب شده را حذف کنید؟',
     'confirm_restore'                    => 'آیا مطمئن هستید که می خواهید موارد (های) انتخاب شده را بازیابی کنید؟',
-    'cost_price'                         => 'قیمت عمده فروشی',
-    'cost_price_number'                  => 'قیمت عمده فروشی باید یک عدد باشد.',
-    'cost_price_required'                => 'قیمت عمده فروشی یک زمینه ضروری است.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'به روزرسانی موجودی',
     'csv_import_failed'                  => 'واردات سی‌اس‌وی انجام نشد',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'بانک اطلاعات بارکد',
     'update'                             => 'به روز کردن مورد',
     'use_inventory_menu'                 => 'استفاده از فهرست موجودی',
+    'wholesale_price'                    => '',
 ];

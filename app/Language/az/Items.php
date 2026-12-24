@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Bütün Məhsul Vergisi məlumatları əvəz olunacaq.',
     'confirm_delete'                     => 'Seçilmiş element(ləri) silmək istədiyinizə əminsiniz?',
     'confirm_restore'                    => 'Seçilmiş element(ləri) bərpa etmək istədiyinizə əminsiniz?',
-    'cost_price'                         => 'Topdansatış Qiyməti',
-    'cost_price_number'                  => 'Topdansatış qiyməti rəqəm olmalıdır.',
-    'cost_price_required'                => 'Topdansatış qiyməti tələb olunan sahədir.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'İnventarı Yenilə',
     'csv_import_failed'                  => 'CSV idxalı uğursuz oldu',
     'csv_import_invalid_location'        => 'Yanlış anbar yeri(ləri) tapıldı: {0}. Yalnız düzgün anbar yerlərinə icazə verilir.',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Barkod Məlumat Bazası',
     'update'                             => 'Malı Yenilə',
     'use_inventory_menu'                 => 'İnventar Menyusundan İstifadə Et',
+    'wholesale_price'                    => '',
 ];

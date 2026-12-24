@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Semua item informasi pajak akan diganti.',
     'confirm_delete'                     => 'Anda yakin ingin menghapus item terpilih?',
     'confirm_restore'                    => 'Anda yakin ingin mengembalikan item terpilih?',
-    'cost_price'                         => 'Harga Beli',
-    'cost_price_number'                  => 'Harga beli harus berupa angka.',
-    'cost_price_required'                => 'Harga beli harus diisi.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Mutasi Inventori',
     'csv_import_failed'                  => 'Gagal impor CSV',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Basis data Barcode',
     'update'                             => 'Ubah',
     'use_inventory_menu'                 => 'Gunakan Inv. Menu',
+    'wholesale_price'                    => '',
 ];

@@ -123,4 +123,5 @@ return [
     'upc_database'                       => '',
     'update'                             => '',
     'use_inventory_menu'                 => '',
+    'wholesale_price'                    => '',
 ];

@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'All Item Tax information will be replaced.',
     'confirm_delete'                     => 'Are you sure you want to delete selected item(s)?',
     'confirm_restore'                    => 'Are you sure you want to restore selected item(s)?',
-    'cost_price'                         => 'Wholesale Price',
-    'cost_price_number'                  => 'Wholesale Price must be a number.',
-    'cost_price_required'                => 'Wholesale Price is a required field.',
+    'cost_price'                         => 'Cost Price',
+    'cost_price_number'                  => 'Cost Price must be a number.',
+    'cost_price_required'                => 'Cost Price is a required field.',
     'count'                              => 'Update Inventory',
     'csv_import_failed'                  => 'CSV import failed',
     'csv_import_invalid_location'        => 'Invalid stock location(s) found: {0}. Only valid stock locations are allowed.',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Barcode Database',
     'update'                             => 'Update Item',
     'use_inventory_menu'                 => 'Use Inventory Menu',
+    'wholesale_price'                    => 'Wholesale Price',
 ];

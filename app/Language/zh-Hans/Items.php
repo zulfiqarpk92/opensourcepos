@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => '',
     'confirm_delete'                     => '你確定你要刪除選定的產品嗎？',
     'confirm_restore'                    => '',
-    'cost_price'                         => '成本價',
-    'cost_price_number'                  => '成本價必需是數值',
-    'cost_price_required'                => '成本價為必填攔位',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => '更新庫存',
     'csv_import_failed'                  => 'CSV匯入失敗',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => '',
     'update'                             => '更新產品',
     'use_inventory_menu'                 => '使用庫存清單',
+    'wholesale_price'                    => '',
 ];

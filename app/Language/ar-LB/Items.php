@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'سوف يتم مسح معلومات الضرائب لجميع الأصناف.',
     'confirm_delete'                     => 'هل أنت متأكد انك تريد حذف كل الأصناف المختارة؟',
     'confirm_restore'                    => 'هل انت متاكد من إستعادة الاصناف المخطارة؟',
-    'cost_price'                         => 'سعر التكلفة',
-    'cost_price_number'                  => 'سعر التكلفة يجب أن يكون رقم.',
-    'cost_price_required'                => 'سعر التكلفة مطلوب.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'تحديث المخزون',
     'csv_import_failed'                  => 'فشل الإستيراد من اكسل',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'UPC قاعدة بيانات',
     'update'                             => 'تحديث بيانات صنف',
     'use_inventory_menu'                 => 'استخدام تحديث المخزن',
+    'wholesale_price'                    => '',
 ];

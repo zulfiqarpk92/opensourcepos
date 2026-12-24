@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Alle artikelbelasting informatie zal worden vervangen.',
     'confirm_delete'                     => 'Weet u zeker dat u de geselecteerde artikel(en) wilt verwijderen?',
     'confirm_restore'                    => 'Weet u zeker dat u de geselecteerde artikel(en) wilt herstellen?',
-    'cost_price'                         => 'Inkoopprijs',
-    'cost_price_number'                  => 'Inkoopprijs moet een getal zijn.',
-    'cost_price_required'                => 'Inkoopprijs is een vereist veld.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Voorraad bijwerken',
     'csv_import_failed'                  => 'CSV importeren mislukt',
     'csv_import_invalid_location'        => 'Ongeldige voorraadlocatie(s) gevonden: {0}. Alleen geldige voorraadlocaties zijn toegestaan.',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Streepjescode database',
     'update'                             => 'Artikel bijwerken',
     'use_inventory_menu'                 => 'Voorraadmenu gebruiken',
+    'wholesale_price'                    => '',
 ];

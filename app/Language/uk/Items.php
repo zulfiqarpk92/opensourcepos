@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Вся податкова інформація про товари буде змінена.',
     'confirm_delete'                     => 'Ви впевнені, що хочете видалити вибрані товари?',
     'confirm_restore'                    => 'Ви впевнені, що хочете відновити вибрані товари?',
-    'cost_price'                         => 'Оптова ціна',
-    'cost_price_number'                  => 'Оптова ціна повинна бути числом.',
-    'cost_price_required'                => 'Оптова ціна - обов\'язкове поле.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Оновити інвентар',
     'csv_import_failed'                  => 'Помилка імпорту CSV',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'UPC база данх',
     'update'                             => 'Оновити Товар',
     'use_inventory_menu'                 => 'Використайте меню інвентаря',
+    'wholesale_price'                    => '',
 ];

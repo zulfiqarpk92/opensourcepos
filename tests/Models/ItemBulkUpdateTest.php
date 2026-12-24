@@ -272,6 +272,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             'category'              => 'Regrouped',
             'supplier_id'           => '7',
             'cost_price'            => '1.50',
+            'wsale_price'           => '1.75',
             'unit_price'            => '2.50',
             'reorder_level'         => '3',
             'description'           => 'described',

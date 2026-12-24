@@ -393,6 +393,7 @@ function item_headers(): array
         ['category'      => lang('Items.category')],
         ['company_name'  => lang('Suppliers.company_name')],
         ['cost_price'    => lang('Items.cost_price')],
+        ['wsale_price'   => lang('Items.wholesale_price')],
         ['unit_price'    => lang('Items.unit_price')],
         ['quantity'      => lang('Items.quantity')],
     ];
@@ -489,6 +490,7 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
         'category'      => $item->category,
         'company_name'  => $item->company_name,
         'cost_price'    => to_currency($item->cost_price),
+        'wsale_price'   => to_currency($item->wsale_price),
         'unit_price'    => to_currency($item->unit_price),
         'quantity'      => to_quantity_decimals($item->quantity),
         'tax_percents'  => !$taxPercents ? '-' : $taxPercents,

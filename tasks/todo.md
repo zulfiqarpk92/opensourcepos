@@ -285,12 +285,12 @@ Check master first; mark as dropped if master already behaves correctly.
 **Description:** Commit `cc924bcd4` (items part). `wsale_price` on the item form, bulk edit, CSV import/export and items table.
 
 **Acceptance criteria:**
-- [ ] Create/edit/bulk-edit an item with a wholesale price; it persists and shows in the list
-- [ ] CSV export includes it; import reads it (an optional column; older CSVs still import)
+- [x] Create/edit/bulk-edit an item with a wholesale price; it persists and shows in the list
+- [x] CSV export includes it; import reads it (an optional column; older CSVs still import)
 
 **Verification:**
-- [ ] `tests/Controllers/ItemsControllerTest.php`: `testPostSave_PersistsWholesalePrice`, `testPostBulkUpdate_SetsWholesalePrice`
-- [ ] SV
+- [x] `tests/Controllers/ItemsControllerTest.php`: `testPostSave_PersistsWholesalePrice`, `testPostBulkUpdate_SetsWholesalePrice`
+- [x] SV. Full suite 24 Dec 2026: 5461 tests, 8711 assertions, 0 failures.
 
 **Dependencies:** T8
 **Files likely touched:** `app/Controllers/Items.php`, `app/Models/Item.php`, `app/Views/items/form.php`, `app/Views/items/form_bulk.php`, `app/Helpers/tabular_helper.php`

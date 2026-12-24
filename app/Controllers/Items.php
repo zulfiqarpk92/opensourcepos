@@ -852,6 +852,7 @@ class Items extends Secure_Controller
         $defaultPackName = lang('Items.default_pack_name');
 
         $costPrice = parse_decimals($this->request->getPost('cost_price'));
+        $wsalePrice = parse_decimals($this->request->getPost('wsale_price') ?? '0');
         $unitPrice = parse_decimals($this->request->getPost('unit_price'));
         $reorderLevel = parse_quantity($this->request->getPost('reorder_level'));
         $quantityPerPack = parse_quantity($this->request->getPost('qty_per_pack') ?? '');
@@ -866,6 +867,7 @@ class Items extends Secure_Controller
             'supplier_id'           => empty($this->request->getPost('supplier_id')) ? null : intval($this->request->getPost('supplier_id')),
             'item_number'           => empty($this->request->getPost('item_number')) ? null : $this->request->getPost('item_number'),
             'cost_price'            => $costPrice,
+            'wsale_price'           => $wsalePrice,
             'unit_price'            => $unitPrice,
             'reorder_level'         => $reorderLevel,
             'receiving_quantity'    => $receivingQuantity,
@@ -1288,6 +1290,12 @@ class Items extends Secure_Controller
                             'pic_filename'  => $row['Image'],
                         ];
 
+                        if (array_key_exists('Wholesale Price', $row)) {
+                            $itemData['wsale_price'] = $row['Wholesale Price'] === '' ? 0 : $row['Wholesale Price'];
+                        } elseif (!$isUpdate) {
+                            $itemData['wsale_price'] = 0;
+                        }
+
                         if (!empty($row['Supplier ID'])) {
                             $itemData['supplier_id'] = $this->supplier->exists($row['Supplier ID']) ? $row['Supplier ID'] : null;
                         }
@@ -1456,6 +1464,7 @@ class Items extends Secure_Controller
         // Build array of fields to check for numerics
         $valuesToCheckForNumeric = [
             'cost_price'    => $itemData['cost_price'],
+            'wsale_price'   => $itemData['wsale_price'] ?? '',
             'unit_price'    => $itemData['unit_price'],
             'reorder_level' => $itemData['reorder_level'],
             'supplier_id'   => $row['Supplier ID'],

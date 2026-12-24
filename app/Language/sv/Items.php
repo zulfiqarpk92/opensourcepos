@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'All Artikel Skatteinformation kommer att ersättas.',
     'confirm_delete'                     => 'Är du säker på att du vill radera valda artiklar?',
     'confirm_restore'                    => 'Är du säker på att du vill återställa valda artiklar?',
-    'cost_price'                         => 'Grossistpris',
-    'cost_price_number'                  => 'Grosistpriset måste vara ett nummer.',
-    'cost_price_required'                => 'Grossistpris är ett obligatoriskt fält.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Uppdatera Inventory',
     'csv_import_failed'                  => 'CSV-import misslyckades',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Streckkod databas',
     'update'                             => 'Uppdatera artikeln',
     'use_inventory_menu'                 => 'Använd Inventory Menu',
+    'wholesale_price'                    => '',
 ];

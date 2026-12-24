@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'هەموو زانیارییەکانی باجی ئایتم شوێنیان دەگیرێتەوە.',
     'confirm_delete'                     => 'ئایا دڵنیای کە دەتەوێت ئایتم(ەکان)ی هەڵبژێردراو بسڕیتەوە؟',
     'confirm_restore'                    => 'ئایا دڵنیای کە دەتەوێت ئایتم(ەکان)ی هەڵبژێردراو بگەڕێنیتەوە؟',
-    'cost_price'                         => 'نرخی جوملە',
-    'cost_price_number'                  => 'نرخی جوملە دەبێت ژمارە بێت.',
-    'cost_price_required'                => 'نرخی جوملە خانەیەکی پێویستە.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'جەرد نوێ بکەوە',
     'csv_import_failed'                  => 'هاوردەکردنی CSV سەرکەوتوو نەبوو',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'داتابەیسی باڕکۆد',
     'update'                             => 'نوێکردنەوەی ئایتم',
     'use_inventory_menu'                 => 'لیستەی جەرد بەکاربهێنە',
+    'wholesale_price'                    => '',
 ];

@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'រាល់ពន្ធលើទំនិញទាំងអស់ នឹងធ្វើការផ្លាស់ប្ដូរ។',
     'confirm_delete'                     => 'តើអ្នកពិតជាចង់លុបទំនិញដែលបានជ្រើសរើសមែនទេ?',
     'confirm_restore'                    => 'តើអ្នកពិតជាចង់ដាក់មកវិញនៅទំនិញដែលបានជ្រើសរើសមែនទេ?',
-    'cost_price'                         => 'តម្លៃលក់ដុំ',
-    'cost_price_number'                  => 'តម្លៃលក់ដុំត្រូវតែជាលេខ។',
-    'cost_price_required'                => 'ត្រូវការតម្លៃលក់ដុំជាចាំបាច់។',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'កែប្រែ ទំនិញក្នុងស្តុក',
     'csv_import_failed'                  => 'CSV បញ្ចូលមិនបានសំរេច',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'ទិន្នន័យ លេខកូត',
     'update'                             => 'កែប្រែទំនិញ',
     'use_inventory_menu'                 => 'ប្រើប្រាស់បញ្ជីទំនិញ',
+    'wholesale_price'                    => '',
 ];

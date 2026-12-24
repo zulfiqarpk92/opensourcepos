@@ -314,7 +314,7 @@ class ItemsControllerTest extends CIUnitTestCase
 
         $this->assertStringContainsString('Id,Barcode,"Item Name"', $csv);
         $this->assertStringContainsString('Category,"Supplier ID"', $csv);
-        $this->assertStringContainsString('"Cost Price","Unit Price"', $csv);
+        $this->assertStringContainsString('"Cost Price","Wholesale Price","Unit Price"', $csv);
         $this->assertStringContainsString('"Tax 1 Name","Tax 1 Percent"', $csv);
         $this->assertStringContainsString('"Tax 2 Name","Tax 2 Percent"', $csv);
         $this->assertStringContainsString('"Reorder Level"', $csv);
@@ -2368,5 +2368,117 @@ class ItemsControllerTest extends CIUnitTestCase
         }
 
         $this->assertLessThanOrEqual(1, Database::connect()->table('items')->where('item_number', $barcode)->countAllResults());
+    }
+
+    public function testPostSave_PersistsWholesalePrice(): void
+    {
+        $employeeId = $this->createItemsEmployee();
+        $this->loginAsItemsEmployee($employeeId);
+
+        $postData = $this->baseItemPostData();
+        $postData['wsale_price'] = '7.50';
+        $result = json_decode($this->post('/items/save', $postData)->getJSON(), true);
+
+        $this->assertTrue($result['success']);
+        $itemId = (int) $result['id'];
+        $saved = Database::connect()->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertEqualsWithDelta(7.50, (float) $saved['wsale_price'], 0.001);
+
+        $formHtml = $this->get('/items/view/' . $itemId)->getBody();
+        $this->assertStringContainsString('name="wsale_price"', $formHtml);
+        $this->assertStringContainsString('7.50', $formHtml);
+
+        $search = json_decode($this->get('/items/search?search=' . urlencode($postData['name']) . '&limit=10&offset=0&sort=items.name&order=asc')->getJSON(), true);
+        $this->assertNotEmpty($search['rows']);
+        $this->assertArrayHasKey('wsale_price', $search['rows'][0]);
+    }
+
+    public function testPostBulkUpdate_SetsWholesalePrice(): void
+    {
+        $employeeId = $this->createItemsEmployee();
+        $this->loginAsItemsEmployee($employeeId);
+        $itemId = $this->createTestItem();
+
+        $response = $this->post('/items/bulkupdate', [
+            'item_ids'     => (string) $itemId,
+            'wsale_price'  => '12.25',
+            'tax_names'    => [],
+            'tax_percents' => [],
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+        $saved = Database::connect()->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertEqualsWithDelta(12.25, (float) $saved['wsale_price'], 0.001);
+    }
+
+    public function testPostImportCsvFile_AcceptsOptionalWholesalePriceColumn(): void
+    {
+        $employeeId = $this->createItemsEmployee();
+        $this->loginAsItemsEmployee($employeeId);
+        session()->set('person_id', $employeeId);
+
+        $allowedLocations  = $this->stock_location->get_allowed_locations();
+        $attributeDefNames = $this->attribute->getDefinitionNames();
+        unset($attributeDefNames[NEW_ENTRY]);
+        $headerLine = trim(substr(generateImportItemsCsv($allowedLocations, $attributeDefNames), 3));
+        $this->assertStringContainsString('Wholesale Price', $headerLine);
+        $headers  = str_getcsv($headerLine);
+        $buildRow = static function (array $overrides) use ($headers): string {
+            $stream = fopen('php://temp', 'r+');
+            fputcsv($stream, array_map(static fn (string $header): string => $overrides[$header] ?? '', $headers));
+            rewind($stream);
+            $line = (string) stream_get_contents($stream);
+            fclose($stream);
+
+            return $line;
+        };
+
+        $withWholesaleBarcode = 'WS-' . uniqid();
+        $legacyBarcode        = 'LEG-' . uniqid();
+        $csvWithWholesale     = $headerLine . "\n"
+            . $buildRow(['Barcode' => $withWholesaleBarcode, 'Item Name' => 'Wsale_' . uniqid(), 'Category' => 'Cat', 'Cost Price' => '5.00', 'Wholesale Price' => '8.00', 'Unit Price' => '10.00', 'Reorder Level' => '1']);
+        $legacyHeader = 'Id,Barcode,"Item Name",Category,"Supplier ID","Cost Price","Unit Price","Tax 1 Name","Tax 1 Percent","Tax 2 Name","Tax 2 Percent","Reorder Level",Description,"Allow Alt Description","Item has Serial Number",Image,HSN';
+        foreach ($allowedLocations as $locationName) {
+            $legacyHeader .= ',"location_' . $locationName . '"';
+        }
+        foreach ($attributeDefNames as $definitionName) {
+            $legacyHeader .= ',"attribute_' . $definitionName . '"';
+        }
+        $legacyHeaders = str_getcsv($legacyHeader);
+        $legacyRow     = static function (array $overrides) use ($legacyHeaders): string {
+            $stream = fopen('php://temp', 'r+');
+            fputcsv($stream, array_map(static fn (string $header): string => $overrides[$header] ?? '', $legacyHeaders));
+            rewind($stream);
+            $line = (string) stream_get_contents($stream);
+            fclose($stream);
+
+            return $line;
+        };
+        $csvLegacy = $legacyHeader . "\n"
+            . $legacyRow(['Barcode' => $legacyBarcode, 'Item Name' => 'Legacy_' . uniqid(), 'Category' => 'Cat', 'Cost Price' => '5.00', 'Unit Price' => '10.00', 'Reorder Level' => '1']);
+
+        foreach ([$csvWithWholesale, $csvLegacy] as $csv) {
+            $tempFile = tempnam(sys_get_temp_dir(), 'items_csv_import_');
+            file_put_contents($tempFile, $csv);
+            $_FILES['file_path'] = ['name' => 'items.csv', 'type' => 'text/csv', 'tmp_name' => $tempFile, 'error' => UPLOAD_ERR_OK, 'size' => filesize($tempFile)];
+
+            try {
+                $body = json_decode($this->post('/items/importCsvFile')->getJSON(), true);
+            } finally {
+                unset($_FILES['file_path']);
+                if (file_exists($tempFile)) {
+                    unlink($tempFile);
+                }
+            }
+
+            $this->assertTrue($body['success'], $body['message'] ?? '');
+        }
+
+        $withWholesale = Database::connect()->table('items')->where('item_number', $withWholesaleBarcode)->get()->getRowArray();
+        $legacy        = Database::connect()->table('items')->where('item_number', $legacyBarcode)->get()->getRowArray();
+        $this->assertEqualsWithDelta(8.00, (float) $withWholesale['wsale_price'], 0.001);
+        $this->assertEqualsWithDelta(0.00, (float) $legacy['wsale_price'], 0.001);
     }
 }

@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'ຂໍ້ມູນພາສີຂອງທຸກສິນຄ້າຈະຖືກປ່ຽນແທນ.',
     'confirm_delete'                     => 'ທ່ານຕ້ອງການລຶບສິນຄ້າທີ່ເລືອກໄວ້ຫລືບໍ່?',
     'confirm_restore'                    => '',
-    'cost_price'                         => 'ລາຄາຕົ້ນທຶນ',
-    'cost_price_number'                  => 'ລາຄາຕົ້ນທຶນຕ້ອງເປັນຕົວເລກເທົ່ານັ້ນ.',
-    'cost_price_required'                => 'ກະລຸນາກຳນົດລາຄາຕົ້ນທຶນ.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'ອັບເດດປະລິມານສິນຄ້າໃນສາງ',
     'csv_import_failed'                  => '',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => '',
     'update'                             => '',
     'use_inventory_menu'                 => '',
+    'wholesale_price'                    => '',
 ];

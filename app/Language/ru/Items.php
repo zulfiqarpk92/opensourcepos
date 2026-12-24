@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Вся информация о налогах на товар будет заменена.',
     'confirm_delete'                     => 'Вы уверены, что хотите удалить выбранные товары?',
     'confirm_restore'                    => 'Вы уверены, что хотите восстановить выбранные товары?',
-    'cost_price'                         => 'Оптовая цена',
-    'cost_price_number'                  => 'Оптовая цена должна быть числом.',
-    'cost_price_required'                => 'Оптовая цена - обязательное поле.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Обновление запасов',
     'csv_import_failed'                  => 'Ошибка импорта CSV',
     'csv_import_invalid_location'        => 'Найдены недопустимые места хранения: {0}. Разрешены только допустимые места хранения.',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'База данных штрих-кодов',
     'update'                             => 'Обновление товара',
     'use_inventory_menu'                 => 'Использовать меню запасов',
+    'wholesale_price'                    => '',
 ];

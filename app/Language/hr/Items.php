@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Sve stavke poreznih informacija bit će zamijenjene',
     'confirm_delete'                     => 'Jeste li sigrni da želite obrisati odabrane stavke?',
     'confirm_restore'                    => '',
-    'cost_price'                         => 'Nabavna cijena',
-    'cost_price_number'                  => 'Nabavna cijena mora biti broj',
-    'cost_price_required'                => 'Nabavna cijena je potrebna',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Ažuriraj inveturu',
     'csv_import_failed'                  => 'Greška kod uvoza iz CSV-a',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'UPC baza',
     'update'                             => 'Ažuriraj artikl',
     'use_inventory_menu'                 => 'Koristi inv. meni',
+    'wholesale_price'                    => '',
 ];

@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Se cambiará toda la información de impuestos del artículo.',
     'confirm_delete'                     => '¿Estás seguro(a) de querer borrar los artículos seleccionados?',
     'confirm_restore'                    => '¿Estás seguro de querer restaurar el o los artículos seleccionados?',
-    'cost_price'                         => 'Precio al Por Mayor',
-    'cost_price_number'                  => 'Precio al Por Mayor debe ser un número.',
-    'cost_price_required'                => 'Precio al Por Mayor es un campo requerido.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Actualizar Inventario',
     'csv_import_failed'                  => 'Falló la importación de Hoja de Cálculo',
     'csv_import_invalid_location'        => 'Se encontraron ubicaciones de stock no válidas: {0}. Solo se permiten ubicaciones de stock válidas.',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Base de datos UPC',
     'update'                             => 'Actualizar Artículo',
     'use_inventory_menu'                 => 'Usar Menú de Inventario',
+    'wholesale_price'                    => '',
 ];

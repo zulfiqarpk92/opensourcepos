@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'ข้อมูลภาษีทั้งหมดจะถูกแทนที่',
     'confirm_delete'                     => 'โปรดยืนยันการลบสินค้าที่ถูกเลือก?',
     'confirm_restore'                    => 'คุณแน่ใจหรือไม่ว่าต้องการกู้คืนรายการที่เลือก?',
-    'cost_price'                         => 'ราคาขายส่ง',
-    'cost_price_number'                  => 'ราคาขายส่งต้องเป็นตัวเลข',
-    'cost_price_required'                => 'ต้องกรอกราคาขายส่ง',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'แก้ไขจำนวนสินค้าคงคลัง',
     'csv_import_failed'                  => 'นำเข้าข้อมูล CSV ล้มเหลว',
     'csv_import_invalid_location'        => 'คลังสินค้าไม่ถูกต้องหรือไม่พบ: {0} อนุญาตเฉพาะคลังสินค้าที่มีเท่านั้น',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'UPC ฐานข้อมูล',
     'update'                             => 'ปรับแต่งสินค้า',
     'use_inventory_menu'                 => 'ใช้เมนูสินค้าคงเหลือ',
+    'wholesale_price'                    => '',
 ];

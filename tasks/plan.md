@@ -143,7 +143,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 ### Phase 2: Settings and items
 - [x] T11 Settings page: medical pricing, lab/x-ray categories, receiving new-price, cash-only payments, Karachi timezone
 - [x] T12 Small sale/item fixes (return invoice number, CSV import duplicates) — dropped; master already behaves correctly
-- [ ] T13 Item wholesale price
+- [x] T13 Item wholesale price
 - [ ] T14 Item medical pricing fields
 - [ ] T15 Items list: product/service filter, hidden columns, restore deleted
 ### Checkpoint 2

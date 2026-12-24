@@ -196,6 +196,27 @@
         </div>
 
         <div class="form-group form-group-sm">
+            <?= form_label(lang('Items.wholesale_price'), 'wsale_price', ['class' => 'control-label col-xs-3 text-danger required']) ?>
+            <div class="col-xs-4">
+                <div class="input-group input-group-sm">
+                    <?php if (!is_right_side_currency_symbol()): ?>
+                        <span class="input-group-addon input-sm"><b><?= esc($config['currency_symbol']) ?></b></span>
+                    <?php endif; ?>
+                    <?= form_input([
+                        'name'    => 'wsale_price',
+                        'id'      => 'wsale_price',
+                        'class'   => 'form-control input-sm',
+                        'onClick' => 'this.select();',
+                        'value'   => to_currency_no_money($item_info->wsale_price)
+                    ]) ?>
+                    <?php if (is_right_side_currency_symbol()): ?>
+                        <span class="input-group-addon input-sm"><b><?= esc($config['currency_symbol']) ?></b></span>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group form-group-sm">
             <?= form_label(lang('Items.unit_price'), 'unit_price', ['class' => 'control-label col-xs-3 text-danger required']) ?>
             <div class="col-xs-4">
                 <div class="input-group input-group-sm">
@@ -532,7 +553,7 @@
                                 $('#item_form').attr('action', "<?= 'items/save/' ?>");
                                 // Use a whitelist of fields to minimize unintended side effects
                                 $(':text, :password, :file, #description, #item_form').not('.quantity, #reorder_level, #tax_name_1, #receiving_quantity, ' +
-                                    '#tax_percent_name_1, #category, #reference_number, #name, #cost_price, #unit_price, #taxed_cost_price, #taxed_unit_price, #definition_name, [name^="attribute_links"]').val('');
+                                    '#tax_percent_name_1, #category, #reference_number, #name, #cost_price, #wsale_price, #unit_price, #taxed_cost_price, #taxed_unit_price, #definition_name, [name^="attribute_links"]').val('');
                                 // De-select any checkboxes, radios and drop-down menus
                                 $(':input', '#item_form').removeAttr('checked').removeAttr('selected');
                             } else {
@@ -562,6 +583,10 @@
                         }
                     },
                     cost_price: {
+                        required: true,
+                        remote: "<?= esc("$controller_name/checkNumeric") ?>"
+                    },
+                    wsale_price: {
                         required: true,
                         remote: "<?= esc("$controller_name/checkNumeric") ?>"
                     },

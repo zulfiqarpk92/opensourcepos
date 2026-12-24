@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Toda la información de Impuestos de los Artículos será reemplazada.',
     'confirm_delete'                     => '¿Esta seguro que quiere eliminar los artículos seleccionados?',
     'confirm_restore'                    => '¿Esta seguro de restaurar los articulos seleccionado?',
-    'cost_price'                         => 'Precio de mayoreo',
-    'cost_price_number'                  => 'El precio de mayoreo debe ser números.',
-    'cost_price_required'                => 'El precio de mayoreo es requerido.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Actualizar inventario',
     'csv_import_failed'                  => 'Falló la importación del documento CSV.',
     'csv_import_invalid_location'        => 'Ubicacion(es) inválidas de stock encontrada(s): {0}. Solo las ubicaciones de stock válidas son permitidas.',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Base de datos de Códigos de barras',
     'update'                             => 'Actualizar artículo/producto',
     'use_inventory_menu'                 => 'Usar menú de inventario',
+    'wholesale_price'                    => '',
 ];

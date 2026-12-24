@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Tutte le informazioni delle tasse degli Articoli saranno sostituiti.',
     'confirm_delete'                     => 'Sei sicuro di voler eliminare gli Articoli selezionati?',
     'confirm_restore'                    => 'Sei sicuro di voler ripristinare gli Articoli selezionati?',
-    'cost_price'                         => 'Prezzo all\'ingrosso',
-    'cost_price_number'                  => 'Prezzo all\'Ingrosso deve essere un numero.',
-    'cost_price_required'                => 'Prezzo all\'ingrosso è un campo obbligatorio.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Aggiorna Inventario',
     'csv_import_failed'                  => 'Importazione CSV fallita',
     'csv_import_invalid_location'        => 'Trovata/e locazione/i di stock non valida/e: {0}. Solo le locazioni di stock valide sono ammesse.',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Archivio Codice a Barre',
     'update'                             => 'Aggiorna Articolo',
     'use_inventory_menu'                 => 'Usa Menu Inventario',
+    'wholesale_price'                    => '',
 ];

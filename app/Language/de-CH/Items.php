@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Alle Artikel-Steuerinformationen werden ersetzt.',
     'confirm_delete'                     => 'Wollen Sie alle gewählten Artikel löschen?',
     'confirm_restore'                    => '',
-    'cost_price'                         => 'Einstandspreis',
-    'cost_price_number'                  => 'Einstandspresi muss eine Zahl sein',
-    'cost_price_required'                => 'Einstandspreis ist erforderlich',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Ändere Bestand',
     'csv_import_failed'                  => 'CSV Import fehlerhaft',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'UPC Datenbank',
     'update'                             => 'Ändere Artikel',
     'use_inventory_menu'                 => 'Verwende Bestandesmenu',
+    'wholesale_price'                    => '',
 ];

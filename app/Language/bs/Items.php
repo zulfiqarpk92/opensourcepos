@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Sve informacije o porezu na artikal biće zamjenjene.',
     'confirm_delete'                     => 'Da li ste sigurni da želite izbrisati izabrani artikal?',
     'confirm_restore'                    => 'Da li ste sigurni da želite da vratite izabrani artikal?',
-    'cost_price'                         => 'Fakturna cijena',
-    'cost_price_number'                  => 'Fakturna cijena mora biti broj.',
-    'cost_price_required'                => 'Fakturna cijena je obavezno polje.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Ažuriraj zalihu',
     'csv_import_failed'                  => 'Uvoz CSV-a nije uspio',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Baza podataka bar-kodova',
     'update'                             => 'Ažuriraj artikal',
     'use_inventory_menu'                 => 'Koristite meni zalihe',
+    'wholesale_price'                    => '',
 ];

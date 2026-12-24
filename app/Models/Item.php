@@ -32,6 +32,7 @@ class Item extends Model
         'category',
         'supplier_id',
         'cost_price',
+        'wsale_price',
         'unit_price',
         'reorder_level',
         'description',
@@ -50,6 +51,7 @@ class Item extends Model
         'item_number',
         'description',
         'cost_price',
+        'wsale_price',
         'unit_price',
         'reorder_level',
         'allow_alt_description',
@@ -478,6 +480,7 @@ class Item extends Model
         $builder->select('MAX(items.item_number) AS item_number');
         $builder->select('MAX(items.description) AS description');
         $builder->select('MAX(items.cost_price) AS cost_price');
+        $builder->select('MAX(items.wsale_price) AS wsale_price');
         $builder->select('MAX(items.unit_price) AS unit_price');
         $builder->select('MAX(items.reorder_level) AS reorder_level');
         $builder->select('MAX(items.receiving_quantity) AS receiving_quantity');
@@ -846,7 +849,7 @@ class Item extends Model
                 continue;
             }
 
-            if ($field === 'cost_price' || $field === 'unit_price') {
+            if ($field === 'cost_price' || $field === 'wsale_price' || $field === 'unit_price') {
                 $value = parse_decimals((string)$value);
             } elseif ($field === 'reorder_level') {
                 $value = parse_quantity((string)$value);
@@ -1017,6 +1020,9 @@ class Item extends Model
     {
         if (isset($result_row->cost_price)) {
             $result_row->cost_price = to_currency_no_money($result_row->cost_price);
+        }
+        if (isset($result_row->wsale_price)) {
+            $result_row->wsale_price = to_currency_no_money($result_row->wsale_price);
         }
         if (isset($result_row->unit_price)) {
             $result_row->unit_price = to_currency_no_money($result_row->unit_price);

@@ -65,6 +65,25 @@
             </div>
         </div>
 
+        <div class="form-group form-group-sm">
+            <?= form_label(lang('Items.wholesale_price'), 'wsale_price', ['class' => 'control-label col-xs-3']) ?>
+            <div class="col-xs-4">
+                <div class="input-group input-group-sm">
+                    <?php if (!is_right_side_currency_symbol()): ?>
+                        <span class="input-group-addon input-sm"><b><?= esc($config['currency_symbol']) ?></b></span>
+                    <?php endif; ?>
+                    <?= form_input([
+                        'name'  => 'wsale_price',
+                        'id'    => 'wsale_price',
+                        'class' => 'form-control input-sm'
+                    ]) ?>
+                    <?php if (is_right_side_currency_symbol()): ?>
+                        <span class="input-group-addon input-sm"><b><?= esc($config['currency_symbol']) ?></b></span>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+
         <div class="form-group form-group">
             <?= form_label(lang('Items.unit_price'), 'unit_price', ['class' => 'control-label col-xs-3']) ?>
             <div class="col-xs-4">

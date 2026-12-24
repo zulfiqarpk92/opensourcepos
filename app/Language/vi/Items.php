@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Mọi thông tin Thuế Hàng hóa sẽ bị thay thế.',
     'confirm_delete'                     => 'Bạn chắc chắn muốn xóa các hàng hóa được chọn không?',
     'confirm_restore'                    => 'Bạn chắc chắn muốn hoàn lại các hàng hóa được chọn không?',
-    'cost_price'                         => 'Giá bán buôn',
-    'cost_price_number'                  => 'Giá bán buôn phải là dạng số.',
-    'cost_price_required'                => 'Trường Giá bán buôn là bắt buộc.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Cập hàng tồn kho',
     'csv_import_failed'                  => 'Gặp lỗi khi nhập từ CSV',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Cơ sở dữ liệu mã vạch',
     'update'                             => 'Cập nhật Hàng hóa',
     'use_inventory_menu'                 => 'Dùng trình đơn Tồn kho',
+    'wholesale_price'                    => '',
 ];

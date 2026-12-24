@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Alle Artikel-Steuerinformationen werden ersetzt.',
     'confirm_delete'                     => 'Wollen Sie alle gewählten Artikel löschen?',
     'confirm_restore'                    => 'Möchten Sie die ausgewählten Artikel wirklich wiederherstellen?',
-    'cost_price'                         => 'Großhandelspreis',
-    'cost_price_number'                  => 'Großhandelspreis muss eine Nummer sein.',
-    'cost_price_required'                => 'Der Großhandelspreis ist ein Pflichtfeld.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Ändere Bestand',
     'csv_import_failed'                  => 'CSV Import fehlgeschlagen',
     'csv_import_invalid_location'        => 'Ungültige Lagerorte gefunden: {0}. Nur gültige Lagerorte sind erlaubt.',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Barcode Datenbank',
     'update'                             => 'Ändere Artikel',
     'use_inventory_menu'                 => 'Verwende Bestandesmenu',
+    'wholesale_price'                    => '',
 ];

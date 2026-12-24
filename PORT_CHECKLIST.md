@@ -35,7 +35,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/controllers/Config.php` | app/Controllers/Config.php | T11 | ported | Settings; cleanup_db/restore_db dropped |
 | `application/controllers/Customers.php` | app/Controllers/Customers.php | T18, T19 | todo | Customer payments and opening balance |
 | `application/controllers/Expenses.php` | app/Controllers/Expenses.php | T27 | todo | Monthly expense flag |
-| `application/controllers/Items.php` | app/Controllers/Items.php | T12, T13, T14, T15 | todo | T12 dropped: master already rejects a repeated CSV barcode. Remaining: wholesale, medical pricing, filter/restore |
+| `application/controllers/Items.php` | app/Controllers/Items.php | T12, T13, T14, T15 | todo | T12 dropped: master already rejects a repeated CSV barcode. T13 wholesale save/import done. Remaining: medical pricing, filter/restore |
 | `application/controllers/Labors.php` | app/Controllers/Labors.php | T29 | todo | Labors controller |
 | `application/controllers/Login.php` | app/Controllers/Login.php | T9 | todo | Show migration errors on login; check master first |
 | `application/controllers/Receivings.php` | app/Controllers/Receivings.php | T20, T21, T22, T23 | todo | Receivings list, save, edit, delete/payments |
@@ -45,13 +45,13 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/controllers/Suppliers.php` | app/Controllers/Suppliers.php | T16, T17 | todo | Supplier payments and form |
 | `application/controllers/Warranties.php` | app/Controllers/Warranties.php | T31 | todo | Warranties controller |
 | `application/helpers/locale_helper.php` | app/Helpers/locale_helper.php | T11 | ported | Asia/Karachi already on master; cash-only payments added |
-| `application/helpers/tabular_helper.php` | app/Helpers/tabular_helper.php | T13, T15, T20, T29, T31 | todo | Table columns for items, receivings, labors, warranties |
+| `application/helpers/tabular_helper.php` | app/Helpers/tabular_helper.php | T13, T15, T20, T29, T31 | todo | T13 items wholesale column done. Remaining: items filter, receivings, labors, warranties |
 | `application/language/en-GB/common_lang.php` | app/Language/en-GB/Common.php | T4, T16 | todo | Stubs via T4; strings from supplier payments |
-| `application/language/en-GB/items_lang.php` | app/Language/en-GB/Items.php | T4, T13, T15 | todo | Wholesale and product/service filter strings |
+| `application/language/en-GB/items_lang.php` | app/Language/en-GB/Items.php | T4, T13, T15 | todo | T13 wholesale stub added. Remaining: product/service filter strings |
 | `application/language/en-GB/reports_lang.php` | app/Language/en-GB/Reports.php | T4, T32 | todo | Report date-range strings |
 | `application/language/en-US/common_lang.php` | app/Language/en/Common.php | T16, T19 | todo | Balance and payment labels |
 | `application/language/en-US/config_lang.php` | app/Language/en/Config.php | T11 | ported | Settings labels |
-| `application/language/en-US/items_lang.php` | app/Language/en/Items.php | T13, T15 | todo | Wholesale and filter labels |
+| `application/language/en-US/items_lang.php` | app/Language/en/Items.php | T13, T15 | todo | T13 wholesale labels done. Remaining: filter labels |
 | `application/language/en-US/labors_lang.php` | app/Language/en/Labors.php | T28 | todo | Labors catalog |
 | `application/language/en-US/module_lang.php` | app/Language/en/Module.php | T28, T30 | todo | Labors and Warranties module names |
 | `application/language/en-US/receivings_lang.php` | app/Language/en/Receivings.php | T20, T23 | todo | Receivings list and payment labels |
@@ -76,7 +76,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/Customer.php` | app/Models/Customer.php | T18, T19 | todo | Payments and closing balance |
 | `application/models/Expense.php` | app/Models/Expense.php | T27 | todo | Monthly flag |
 | `application/models/Inventory.php` | app/Models/Inventory.php | T21 | todo | source/source_id |
-| `application/models/Item.php` | app/Models/Item.php | T13, T14, T15, T21 | todo | Wholesale, medical fields, filter, receiving cost |
+| `application/models/Item.php` | app/Models/Item.php | T13, T14, T15, T21 | todo | T13 wholesale done. Remaining: medical fields, filter, receiving cost |
 | `application/models/Labor.php` | app/Models/Labor.php | T28 | todo | Labors model |
 | `application/models/Person.php` | app/Models/Person.php | T28 | todo | Docblock-only change; port only if master still differs |
 | `application/models/Receiving.php` | app/Models/Receiving.php | T17, T20, T21, T22, T23, T40 | todo | Purchase history lives here, not in Supplier |
@@ -98,8 +98,8 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/customers/add_payment.php` | app/Views/customers/add_payment.php | T18 | todo | Customer payment dialog |
 | `application/views/customers/form.php` | app/Views/customers/form.php | T19 | todo | Opening balance field |
 | `application/views/expenses/form.php` | app/Views/expenses/form.php | T27 | todo | Monthly flag |
-| `application/views/items/form.php` | app/Views/items/form.php | T13, T14 | todo | Wholesale and medical fields |
-| `application/views/items/form_bulk.php` | app/Views/items/form_bulk.php | T13 | todo | Bulk wholesale price |
+| `application/views/items/form.php` | app/Views/items/form.php | T13, T14 | todo | T13 wholesale field done. Remaining: medical fields |
+| `application/views/items/form_bulk.php` | app/Views/items/form_bulk.php | T13 | ported | Bulk wholesale price |
 | `application/views/labors/add_payment.php` | app/Views/labors/add_payment.php | T29 | todo | Labor payment dialog |
 | `application/views/labors/form.php` | app/Views/labors/form.php | T29 | todo | Labor form |
 | `application/views/login.php` | app/Views/login.php | T41 | todo | Mobile layout |
@@ -168,7 +168,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `49918ef09` | Correct cash-in-hand report totals and display. | T34 | todo | Cash-in-hand totals |
 | `41654931b` | Add a balance sheet report with net profit. | T34 | todo | Balance sheet with net profit |
 | `f763cae07` | Allow editing receivings and deleting supplier payments. | T16, T22 | todo | Edit receivings and delete supplier payments |
-| `cc924bcd4` | Add wholesale pricing and receiving currency conversion. | T8, T13, T21, T27 | todo | T8 wholesale column; remaining item UI and receiving conversion |
+| `cc924bcd4` | Add wholesale pricing and receiving currency conversion. | T8, T13, T21, T27 | todo | T8 wholesale column and T13 item UI done; remaining receiving conversion |
 | `b9a9bfc7c` | Allow restoring deleted items. | T15 | todo | Restore deleted items; check master first |
 | `7bc5a475c` | Filter the items list by product or service. | T11, T15 | todo | Items product/service filter; locale helper also touched |
 | `af8958884` | Merge pending database migrations into one upgrade path. | T7 | ported | Merged supplier payment migrations |

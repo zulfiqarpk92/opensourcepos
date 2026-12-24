@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Všechny záznamy o daních u položky budou nahrazeny.',
     'confirm_delete'                     => 'Opravdu chcete smazat vybrané položky?',
     'confirm_restore'                    => 'Opravdu chcete obnovit vybrané položky?',
-    'cost_price'                         => 'Nákupní cena',
-    'cost_price_number'                  => 'Nákupní cena musí být číslo.',
-    'cost_price_required'                => 'Musíte zadat nákupní cenu.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Upravit množství',
     'csv_import_failed'                  => 'Import z CSVu se nepovedl',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Databáze čárových kódů',
     'update'                             => 'Upravit položku',
     'use_inventory_menu'                 => 'Použít nabídku Sklad',
+    'wholesale_price'                    => '',
 ];

@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Minden termék adó információja cserélve lesz!',
     'confirm_delete'                     => 'Biztosan törölni kívánja a kijelölt termékeket?',
     'confirm_restore'                    => '',
-    'cost_price'                         => 'Beker. Ár',
-    'cost_price_number'                  => 'Bekerülési árnak számnak kell lennie',
-    'cost_price_required'                => 'Bekerülési ár kötelező mező',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Raktárkészlet módosítása',
     'csv_import_failed'                  => 'CSV import sikertelen',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'UPC adatbázis',
     'update'                             => 'Termék módosítás',
     'use_inventory_menu'                 => 'Készl. menü haszn.',
+    'wholesale_price'                    => '',
 ];

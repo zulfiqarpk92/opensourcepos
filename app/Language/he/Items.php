@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'כל פירוטי המס בפריט יוחלפו.',
     'confirm_delete'                     => 'האם אתה בטוח שברצונך למחוק פריטים נבחרים?',
     'confirm_restore'                    => 'האם אתה בטוח שברצונך לשחזר פריטים נבחרים?',
-    'cost_price'                         => 'מחיר סיטונאי',
-    'cost_price_number'                  => 'מחיר סיטונאי חייב להיות מספר.',
-    'cost_price_required'                => 'מחיר סיטונאי הינו שדה חובה.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'עדכן מלאי',
     'csv_import_failed'                  => 'ייבוא אקסל נכשל',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'מסד נתונים של הברקוד',
     'update'                             => 'עדכן פריט',
     'use_inventory_menu'                 => 'השתמש בתפריט מלאי',
+    'wholesale_price'                    => '',
 ];

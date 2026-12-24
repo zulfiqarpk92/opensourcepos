@@ -45,6 +45,7 @@ class GetItemDataRowTest extends CIUnitTestCase
             'category'     => 'Test Category',
             'company_name' => 'Test Supplier',
             'cost_price'   => 10.00,
+            'wsale_price'  => 15.00,
             'unit_price'   => 20.00,
             'quantity'     => 5,
             'pic_filename' => null,

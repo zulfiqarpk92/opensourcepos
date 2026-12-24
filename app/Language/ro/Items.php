@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Toate informațiile fiscale ale articolelor vor fi înlocuite.',
     'confirm_delete'                     => 'Sigur doriți să ștergeți articolele selectate?',
     'confirm_restore'                    => 'Sigur doriți să restaurați articolele selectate?',
-    'cost_price'                         => 'Preț angro',
-    'cost_price_number'                  => 'Prețul angro trebuie să fie un număr.',
-    'cost_price_required'                => 'Prețul angro este un câmp obligatoriu.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Actualizează stocul',
     'csv_import_failed'                  => 'Importul CSV a eșuat',
     'csv_import_invalid_location'        => 'Locații de stoc invalide: {0}. Sunt permise doar locații de stoc valide.',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Bază de date coduri de bare',
     'update'                             => 'Actualizează articolul',
     'use_inventory_menu'                 => 'Folosește meniul de stoc',
+    'wholesale_price'                    => '',
 ];

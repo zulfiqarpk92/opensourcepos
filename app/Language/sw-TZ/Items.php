@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Taarifa zote za Kodi ya Bidhaa zitabadilishwa.',
     'confirm_delete'                     => 'Una uhakika unataka kufuta Bidhaa ulizochagua?',
     'confirm_restore'                    => 'Una uhakika unataka kurejesha Bidhaa ulizochagua?',
-    'cost_price'                         => 'Bei ya Jumla',
-    'cost_price_number'                  => 'Bei ya Jumla lazima iwe namba.',
-    'cost_price_required'                => 'Bei ya Jumla ni kiashiria kinachohitajika.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Sasisha Hisa',
     'csv_import_failed'                  => 'Uingizaji wa CSV umeshindikana',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Kanzidata ya Misimbomstari',
     'update'                             => 'Sasisha Bidhaa',
     'use_inventory_menu'                 => 'Tumia Menyu ya Hisa',
+    'wholesale_price'                    => '',
 ];

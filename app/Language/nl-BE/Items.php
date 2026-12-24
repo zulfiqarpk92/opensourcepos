@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Alle taxgegevens zullen overschreven worden.',
     'confirm_delete'                     => 'Bent u zeker dat u de geselecteerde producten wil verwijderen?',
     'confirm_restore'                    => 'Bent u zeker dat u de geselecteerde product(en) wil herstellen?',
-    'cost_price'                         => 'Groothandelsprijs',
-    'cost_price_number'                  => 'Groothandelsprijs moet een getal zijn.',
-    'cost_price_required'                => 'Groothandelsprijs is een verplicht veld.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Update Stock',
     'csv_import_failed'                  => 'CSV import mislukt',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'UPC Database',
     'update'                             => 'Bewerk Product',
     'use_inventory_menu'                 => 'Gebruik inventaris menu',
+    'wholesale_price'                    => '',
 ];

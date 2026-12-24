@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Tüm ürün vergi bilgileri değiştirilecektir.',
     'confirm_delete'                     => 'Seçili ürünleri silmek istediğinize emin misiniz?',
     'confirm_restore'                    => 'Seçili ürünleri onarmak istediğinize emin misiniz?',
-    'cost_price'                         => 'Toptan Fiyatı',
-    'cost_price_number'                  => 'Toptan Fiyatı sayı olmalıdır.',
-    'cost_price_required'                => 'Toptan Fiyatı zorunlu alandır.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Stoğu Güncelle',
     'csv_import_failed'                  => 'CSV aktarım hatası',
     'csv_import_invalid_location'        => '',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'UPC Veritabanı',
     'update'                             => 'Ürün Güncelle',
     'use_inventory_menu'                 => 'Stok Menüsünü Kullan',
+    'wholesale_price'                    => '',
 ];

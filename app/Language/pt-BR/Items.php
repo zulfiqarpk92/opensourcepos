@@ -21,9 +21,9 @@ return [
     'confirm_bulk_edit_wipe_taxes'       => 'Tem certeza de que deseja editar todos os impostos selecionados?.',
     'confirm_delete'                     => 'Tem certeza de que deseja excluir os itens selecionados?',
     'confirm_restore'                    => 'Tem certeza de que deseja restaurar o (s) item (ns) selecionado (s)?',
-    'cost_price'                         => 'Preço de Custo',
-    'cost_price_number'                  => 'Preço de custo deve ser um número.',
-    'cost_price_required'                => 'Preço de custo é um campo obrigatório.',
+    'cost_price'                         => '',
+    'cost_price_number'                  => '',
+    'cost_price_required'                => '',
     'count'                              => 'Acrescentar ao Inventário',
     'csv_import_failed'                  => 'Importação do CSV falhou',
     'csv_import_invalid_location'        => 'Local(is) de estoque inválido(s) encontrado(s): {0}. Apenas locais de estoque válidos são permitidos.',
@@ -123,4 +123,5 @@ return [
     'upc_database'                       => 'Base de dados UPC',
     'update'                             => 'Atualizar Item',
     'use_inventory_menu'                 => 'Usar Menu Inventário',
+    'wholesale_price'                    => '',
 ];
