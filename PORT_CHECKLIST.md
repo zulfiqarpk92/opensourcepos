@@ -35,7 +35,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/controllers/Config.php` | app/Controllers/Config.php | T11 | ported | Settings; cleanup_db/restore_db dropped |
 | `application/controllers/Customers.php` | app/Controllers/Customers.php | T18, T19 | todo | Customer payments and opening balance |
 | `application/controllers/Expenses.php` | app/Controllers/Expenses.php | T27 | todo | Monthly expense flag |
-| `application/controllers/Items.php` | app/Controllers/Items.php | T12, T13, T14, T15 | todo | T12 dropped: master already rejects a repeated CSV barcode. T13 wholesale save/import done. Remaining: medical pricing, filter/restore |
+| `application/controllers/Items.php` | app/Controllers/Items.php | T12, T13, T14, T15 | todo | T12 dropped: master already rejects a repeated CSV barcode. T13 wholesale save/import done. T14 medical pricing save done. Remaining: filter/restore |
 | `application/controllers/Labors.php` | app/Controllers/Labors.php | T29 | todo | Labors controller |
 | `application/controllers/Login.php` | app/Controllers/Login.php | T9 | todo | Show migration errors on login; check master first |
 | `application/controllers/Receivings.php` | app/Controllers/Receivings.php | T20, T21, T22, T23 | todo | Receivings list, save, edit, delete/payments |
@@ -51,7 +51,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/language/en-GB/reports_lang.php` | app/Language/en-GB/Reports.php | T4, T32 | todo | Report date-range strings |
 | `application/language/en-US/common_lang.php` | app/Language/en/Common.php | T16, T19 | todo | Balance and payment labels |
 | `application/language/en-US/config_lang.php` | app/Language/en/Config.php | T11 | ported | Settings labels |
-| `application/language/en-US/items_lang.php` | app/Language/en/Items.php | T13, T15 | todo | T13 wholesale labels done. Remaining: filter labels |
+| `application/language/en-US/items_lang.php` | app/Language/en/Items.php | T13, T14, T15 | todo | T13 wholesale labels done. T14 medical pricing labels done. Remaining: filter labels |
 | `application/language/en-US/labors_lang.php` | app/Language/en/Labors.php | T28 | todo | Labors catalog |
 | `application/language/en-US/module_lang.php` | app/Language/en/Module.php | T28, T30 | todo | Labors and Warranties module names |
 | `application/language/en-US/receivings_lang.php` | app/Language/en/Receivings.php | T20, T23 | todo | Receivings list and payment labels |
@@ -76,7 +76,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/Customer.php` | app/Models/Customer.php | T18, T19 | todo | Payments and closing balance |
 | `application/models/Expense.php` | app/Models/Expense.php | T27 | todo | Monthly flag |
 | `application/models/Inventory.php` | app/Models/Inventory.php | T21 | todo | source/source_id |
-| `application/models/Item.php` | app/Models/Item.php | T13, T14, T15, T21 | todo | T13 wholesale done. Remaining: medical fields, filter, receiving cost |
+| `application/models/Item.php` | app/Models/Item.php | T13, T14, T15, T21 | todo | T13 wholesale done. T14 medical fields allowed. Remaining: filter, receiving cost |
 | `application/models/Labor.php` | app/Models/Labor.php | T28 | todo | Labors model |
 | `application/models/Person.php` | app/Models/Person.php | T28 | todo | Docblock-only change; port only if master still differs |
 | `application/models/Receiving.php` | app/Models/Receiving.php | T17, T20, T21, T22, T23, T40 | todo | Purchase history lives here, not in Supplier |
@@ -98,7 +98,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/customers/add_payment.php` | app/Views/customers/add_payment.php | T18 | todo | Customer payment dialog |
 | `application/views/customers/form.php` | app/Views/customers/form.php | T19 | todo | Opening balance field |
 | `application/views/expenses/form.php` | app/Views/expenses/form.php | T27 | todo | Monthly flag |
-| `application/views/items/form.php` | app/Views/items/form.php | T13, T14 | todo | T13 wholesale field done. Remaining: medical fields |
+| `application/views/items/form.php` | app/Views/items/form.php | T13, T14 | ported | Wholesale and medical pricing fields; wholesale stays visible when medical pricing is on |
 | `application/views/items/form_bulk.php` | app/Views/items/form_bulk.php | T13 | ported | Bulk wholesale price |
 | `application/views/labors/add_payment.php` | app/Views/labors/add_payment.php | T29 | todo | Labor payment dialog |
 | `application/views/labors/form.php` | app/Views/labors/form.php | T29 | todo | Labor form |
@@ -173,12 +173,12 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `7bc5a475c` | Filter the items list by product or service. | T11, T15 | todo | Items product/service filter; locale helper also touched |
 | `af8958884` | Merge pending database migrations into one upgrade path. | T7 | ported | Merged supplier payment migrations |
 | `fdb7290cc` | Add a daily summary report. | T8, T27, T33 | todo | T8 monthly expense column; remaining expense UI and daily summary |
-| `5af7a7219` | Add opening balances and related lab, receiving, and report changes. | T6, T8, T11, T14, T17, T19, T23, T27, T33 | todo | T6 lab categories; T8 opening-balance columns and config keys; remaining UI and reports |
+| `5af7a7219` | Add opening balances and related lab, receiving, and report changes. | T6, T8, T11, T14, T17, T19, T23, T27, T33 | todo | T6 lab categories; T8 opening-balance columns and config keys; T14 item medical fields; remaining UI and reports |
 | `5041f7c38` | Make the shop screens usable on mobile. | T41 | todo | Mobile layout and CSS |
 | `00c27a90f` | Keep temporary receiving items until the receiving is saved. | T21 | todo | Keep temporary receiving items until save |
 | `84762fbfa` | Exclude deleted expenses from the balance sheet. | T33, T34 | todo | Exclude deleted expenses from balance sheet |
 | `0d87abb17` | Assign suppliers by item category. | T6, T11, T33, T40 | todo | T6 supplier lab/x-ray categories; remaining settings, daily summary, receiving totals |
-| `6ddb2cbc2` | Fix medical item pricing. | T14 | todo | Medical item pricing calculation |
+| `6ddb2cbc2` | Fix medical item pricing. | T14 | ported | Medical item pricing calculation |
 | `6f60f6b2e` | Add customer and supplier statement reports and fix their totals. | T35, T36 | todo | Customer and supplier statements |
 | `0916796d4` | Add a labors module so the shop can record labor work and payments. | T28, T29 | todo | Labors module |
 | `00b3c80fe` | Add customer payment screens and related supplier payment changes. | T18 | todo | Customer payment screens |

@@ -880,6 +880,15 @@ class Items extends Secure_Controller
             'hsn_code'              => $this->request->getPost('hsn_code') === null ? '' : $this->request->getPost('hsn_code'),
         ];
 
+        if ((int) $this->config['medical_pricing'] === 1) {
+            $percentage = parse_decimals($this->request->getPost('percentage') ?? '0');
+            $extraPercentage = parse_decimals($this->request->getPost('extra_percentage') ?? '0');
+            $bonus = $this->request->getPost('bonus', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+            $itemData['percentage'] = $percentage === false ? 0 : $percentage;
+            $itemData['extra_percentage'] = $extraPercentage === false ? 0 : $extraPercentage;
+            $itemData['bonus'] = ($bonus === null || $bonus === '') ? '1-0' : $bonus;
+        }
+
         if ($itemData['item_type'] == ITEM_TEMP) {
             $itemData['stock_type'] = HAS_NO_STOCK;
             $itemData['receiving_quantity'] = 0;

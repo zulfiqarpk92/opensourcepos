@@ -2481,4 +2481,53 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->assertEqualsWithDelta(8.00, (float) $withWholesale['wsale_price'], 0.001);
         $this->assertEqualsWithDelta(0.00, (float) $legacy['wsale_price'], 0.001);
     }
+
+    public function testPostSave_PersistsMedicalPricingFields(): void
+    {
+        $employeeId = $this->createItemsEmployee();
+        $this->loginAsItemsEmployee($employeeId);
+        Database::connect()->table('app_config')->where('key', 'medical_pricing')->update(['value' => '1']);
+        config(OSPOS::class)->update_settings();
+
+        $postData = $this->baseItemPostData();
+        $postData['percentage'] = '10';
+        $postData['extra_percentage'] = '5';
+        $postData['bonus'] = '10-2';
+        $result = json_decode($this->post('/items/save', $postData)->getJSON(), true);
+
+        $this->assertTrue($result['success']);
+        $saved = Database::connect()->table('items')->where('item_id', (int) $result['id'])->get()->getRowArray();
+        $this->assertEqualsWithDelta(10.0, (float) $saved['percentage'], 0.001);
+        $this->assertEqualsWithDelta(5.0, (float) $saved['extra_percentage'], 0.001);
+        $this->assertSame('10-2', $saved['bonus']);
+    }
+
+    public function testGetView_HidesMedicalPricingFieldsWhenDisabled(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        Database::connect()->table('app_config')->where('key', 'medical_pricing')->update(['value' => '0']);
+        config(OSPOS::class)->update_settings();
+
+        $html = $this->get('/items/view/-1')->getBody();
+        $this->assertStringNotContainsString('name="percentage"', $html);
+        $this->assertStringNotContainsString('name="extra_percentage"', $html);
+        $this->assertStringNotContainsString('name="bonus"', $html);
+    }
+
+    public function testGetView_ShowsMedicalPricingFieldsWhenEnabled(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        Database::connect()->table('app_config')->where('key', 'medical_pricing')->update(['value' => '1']);
+        config(OSPOS::class)->update_settings();
+
+        $html = $this->get('/items/view/-1')->getBody();
+        $this->assertStringContainsString('name="percentage"', $html);
+        $this->assertStringContainsString('name="extra_percentage"', $html);
+        $this->assertStringContainsString('name="bonus"', $html);
+        $this->assertStringContainsString("\$('#unit_price, #percentage, #extra_percentage, #bonus').on('keyup'", $html);
+        $this->assertStringContainsString('costPrice = unitPrice - (unitPrice * percentage / 100);', $html);
+        $this->assertStringContainsString('costPrice = costPrice - (costPrice * extraPercentage / 100);', $html);
+        $this->assertStringContainsString('costPrice = (costPrice * qty) / (qty + bonusQty);', $html);
+        // Fork JS samples: (100, 10, 0, 1-0) -> 90.00; (100, 10, 5, 1-0) -> 85.50; (100, 10, 5, 10-2) -> 71.25
+    }
 }

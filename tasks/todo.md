@@ -302,14 +302,16 @@ Check master first; mark as dropped if master already behaves correctly.
 calculation, shown only when `medical_pricing` is on.
 
 **Acceptance criteria:**
-- [ ] Fields are hidden when `medical_pricing = 0` and shown when it is 1
-- [ ] The JS price calculation gives the same result as the fork for 3 sample inputs (write them into the test or the commit message)
-- [ ] Values persist
+- [x] Fields are hidden when `medical_pricing = 0` and shown when it is 1
+- [x] The JS price calculation gives the same result as the fork for 3 sample inputs (write them into the test or the commit message)
+      Samples: (100, 10, 0, 1-0) → 90.00; (100, 10, 5, 1-0) → 85.50; (100, 10, 5, 10-2) → 71.25
+- [x] Values persist
 
 **Verification:**
-- [ ] `ItemsControllerTest`: `testPostSave_PersistsMedicalPricingFields`
-- [ ] Manual: browser console clean on the item form
-- [ ] SV
+- [x] `ItemsControllerTest`: `testPostSave_PersistsMedicalPricingFields`
+- [x] Manual: browser console clean on the item form
+      Form JS samples matched. Console errors on `:8080` are the existing baseURL/`localhost` asset CORS issue, not the medical pricing script.
+- [x] SV. Full suite 24 Dec 2026: 5464 tests, 8727 assertions, 0 failures.
 
 **Dependencies:** T11, T13
 **Files likely touched:** `app/Controllers/Items.php`, `app/Models/Item.php`, `app/Views/items/form.php`, `app/Language/en/Items.php`

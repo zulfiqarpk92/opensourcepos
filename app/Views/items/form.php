@@ -237,6 +237,51 @@
             </div>
         </div>
 
+        <?php if ((int) $config['medical_pricing'] === 1) { ?>
+            <div class="form-group form-group-sm">
+                <?= form_label(lang('Items.percentage'), 'percentage', ['class' => 'control-label col-xs-3']) ?>
+                <div class="col-xs-4">
+                    <div class="input-group input-group-sm">
+                        <?= form_input([
+                            'name'  => 'percentage',
+                            'id'    => 'percentage',
+                            'class' => 'form-control input-sm',
+                            'value' => to_decimals((string) ($item_info->percentage ?? 0)),
+                        ]) ?>
+                        <span class="input-group-addon input-sm"><b>%</b></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group form-group-sm">
+                <?= form_label(lang('Items.extra_percentage'), 'extra_percentage', ['class' => 'control-label col-xs-3']) ?>
+                <div class="col-xs-4">
+                    <div class="input-group input-group-sm">
+                        <?= form_input([
+                            'name'  => 'extra_percentage',
+                            'id'    => 'extra_percentage',
+                            'class' => 'form-control input-sm',
+                            'value' => to_decimals((string) ($item_info->extra_percentage ?? 0)),
+                        ]) ?>
+                        <span class="input-group-addon input-sm"><b>%</b></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group form-group-sm">
+                <?= form_label(lang('Items.bonus'), 'bonus', ['class' => 'control-label col-xs-3']) ?>
+                <div class="col-xs-3">
+                    <?= form_input([
+                        'name'  => 'bonus',
+                        'id'    => 'bonus',
+                        'class' => 'form-control input-sm',
+                        'value' => $item_info->bonus ?? '1-0',
+                    ]) ?>
+                </div>
+                <div class="col-xs-6"><?= esc(lang('Items.bonus_examples')) ?></div>
+            </div>
+        <?php } ?>
+
         <?php if (!$use_destination_based_tax) { ?>
             <div class="form-group form-group-sm">
                 <?= form_label(lang('Items.tax_1'), 'tax_percent_1', ['class' => 'control-label col-xs-3']) ?>
@@ -479,6 +524,37 @@
 <script type="text/javascript">
     // Validation and submit handling
     $(document).ready(function() {
+        <?php if ((int) $config['medical_pricing'] === 1) { ?>
+        $('#unit_price, #percentage, #extra_percentage, #bonus').on('keyup', function() {
+            const unitPrice = parseFloat($('#unit_price').val()) || 0;
+            const percentage = parseFloat($('#percentage').val()) || 0;
+            const extraPercentage = parseFloat($('#extra_percentage').val()) || 0;
+            const bonus = ($('#bonus').val() || '1-0').split('-');
+            let costPrice = 0;
+
+            if (percentage > 0) {
+                costPrice = unitPrice - (unitPrice * percentage / 100);
+            } else {
+                costPrice = unitPrice;
+            }
+
+            if (extraPercentage > 0) {
+                costPrice = costPrice - (costPrice * extraPercentage / 100);
+            }
+
+            if (bonus[0] && bonus[1]) {
+                const qty = parseInt(bonus[0], 10) || 1;
+                const bonusQty = parseInt(bonus[1], 10) || 0;
+                if (costPrice === 0) {
+                    costPrice = unitPrice;
+                }
+                costPrice = (costPrice * qty) / (qty + bonusQty);
+            }
+
+            $('#cost_price').val(costPrice.toFixed(2));
+        });
+        <?php } ?>
+
         $('#new').click(function() {
             let stay_open = true;
             $('#item_form').submit();

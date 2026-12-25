@@ -66,6 +66,9 @@ class Item extends Model
         'pack_name',
         'low_sell_item_id',
         'hsn_code',
+        'percentage',
+        'extra_percentage',
+        'bonus',
     ];
 
     /**
