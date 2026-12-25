@@ -175,17 +175,31 @@ class Reports extends Secure_Controller
 		{
 			$sale_id = (int)$row['sale_id'];
 			$khata = (float)$row['khata_amount'];
+			$paid_amount = (float)$row['paid_amount'];
+			$paid_date_value = '';
+			$paid_date_display = '';
+			if(!empty($row['paid_date']) && $row['paid_date'] != '0000-00-00')
+			{
+				$paid_date_value = to_date(strtotime($row['paid_date']));
+				$paid_date_display = $paid_date_value;
+			}
+
 			$actions = '<div class="print_hide installation-actions">'
 				. '<button type="button" class="btn btn-default btn-xs install-edit" data-sale-id="' . $sale_id . '" data-amount="' . htmlspecialchars((string)$row['install_amount'], ENT_QUOTES, 'UTF-8') . '">' . $this->lang->line('reports_installation_edit') . '</button> ';
 
 			if($khata > 0)
 			{
-				$actions .= '<button type="button" class="btn btn-success btn-xs install-paid" data-sale-id="' . $sale_id . '">' . $this->lang->line('reports_installation_paid') . '</button> ';
-				$actions .= '<button type="button" class="btn btn-info btn-xs install-custom-paid" data-sale-id="' . $sale_id . '" data-khata="' . htmlspecialchars((string)$khata, ENT_QUOTES, 'UTF-8') . '">' . $this->lang->line('reports_installation_custom_paid') . '</button>';
+				$actions .= '<button type="button" class="btn btn-success btn-xs install-paid" data-sale-id="' . $sale_id . '" data-paid-date="' . htmlspecialchars($paid_date_value, ENT_QUOTES, 'UTF-8') . '">' . $this->lang->line('reports_installation_paid') . '</button> ';
+				$actions .= '<button type="button" class="btn btn-info btn-xs install-custom-paid" data-sale-id="' . $sale_id . '" data-khata="' . htmlspecialchars((string)$khata, ENT_QUOTES, 'UTF-8') . '" data-khata-label="' . htmlspecialchars(to_currency($khata), ENT_QUOTES, 'UTF-8') . '" data-paid-date="' . htmlspecialchars($paid_date_value, ENT_QUOTES, 'UTF-8') . '">' . $this->lang->line('reports_installation_custom_paid') . '</button> ';
 			}
 			else
 			{
-				$actions .= '<span class="label label-success">' . $this->lang->line('reports_installation_paid') . '</span>';
+				$actions .= '<span class="label label-success">' . $this->lang->line('reports_installation_paid') . '</span> ';
+			}
+
+			if($paid_amount > 0)
+			{
+				$actions .= '<button type="button" class="btn btn-warning btn-xs install-paid-date" data-sale-id="' . $sale_id . '" data-paid-date="' . htmlspecialchars($paid_date_value, ENT_QUOTES, 'UTF-8') . '">' . $this->lang->line('reports_installation_change_date') . '</button>';
 			}
 
 			$actions .= '</div>';
@@ -197,6 +211,7 @@ class Reports extends Secure_Controller
 				'phone_number' => $row['phone_number'],
 				'install_amount' => to_currency($row['install_amount']),
 				'paid_amount' => to_currency($row['paid_amount']),
+				'paid_date' => $paid_date_display,
 				'khata_amount' => to_currency($row['khata_amount'])
 			));
 			$tabular_row['actions'] = $actions;
@@ -234,6 +249,7 @@ class Reports extends Secure_Controller
 		$override_amount = ($ledger['override_amount'] === NULL || $ledger['override_amount'] === '') ? NULL : (float)$ledger['override_amount'];
 		$paid_amount = (float)$row['paid_amount'];
 		$current_amount = (float)$row['install_amount'];
+		$paid_date = (!empty($ledger['paid_date']) && $ledger['paid_date'] != '0000-00-00') ? $ledger['paid_date'] : NULL;
 
 		if($action == 'edit')
 		{
@@ -252,6 +268,13 @@ class Reports extends Secure_Controller
 		}
 		elseif($action == 'paid')
 		{
+			$paid_date = $this->_installation_parse_date($this->input->post('paid_date'));
+			if($paid_date === FALSE)
+			{
+				echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('reports_installation_invalid_date')));
+				return;
+			}
+
 			$paid_amount = $current_amount;
 		}
 		elseif($action == 'custom_paid')
@@ -270,7 +293,29 @@ class Reports extends Secure_Controller
 				return;
 			}
 
+			$paid_date = $this->_installation_parse_date($this->input->post('paid_date'));
+			if($paid_date === FALSE)
+			{
+				echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('reports_installation_invalid_date')));
+				return;
+			}
+
 			$paid_amount = round($paid_amount + $amount, 2);
+		}
+		elseif($action == 'paid_date')
+		{
+			if($paid_amount <= 0)
+			{
+				echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('reports_installation_no_payment')));
+				return;
+			}
+
+			$paid_date = $this->_installation_parse_date($this->input->post('paid_date'));
+			if($paid_date === FALSE)
+			{
+				echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('reports_installation_invalid_date')));
+				return;
+			}
 		}
 		else
 		{
@@ -278,7 +323,7 @@ class Reports extends Secure_Controller
 			return;
 		}
 
-		$this->Installation_ledger->save_entry($sale_id, $override_amount, $paid_amount);
+		$this->Installation_ledger->save_entry($sale_id, $override_amount, $paid_amount, $paid_date);
 
 		echo json_encode(array('success' => TRUE, 'message' => $this->lang->line('reports_installation_saved')));
 	}
@@ -303,6 +348,35 @@ class Reports extends Secure_Controller
 		}
 
 		return $amount;
+	}
+
+	private function _installation_parse_date($value)
+	{
+		if($value === NULL || trim($value) === '')
+		{
+			return FALSE;
+		}
+
+		$value = trim($value);
+		$formats = array(
+			$this->config->item('dateformat'),
+			$this->config->item('dateformat') . ' ' . $this->config->item('timeformat'),
+			'Y-m-d',
+			'd/m/Y',
+			'm/d/Y'
+		);
+
+		foreach($formats as $format)
+		{
+			$date_formatter = date_create_from_format('!' . $format, $value);
+			$errors = DateTime::getLastErrors();
+			if($date_formatter instanceof DateTime && (empty($errors) || (empty($errors['warning_count']) && empty($errors['error_count']))))
+			{
+				return $date_formatter->format('Y-m-d');
+			}
+		}
+
+		return FALSE;
 	}
 
 	//Summary Categories report
