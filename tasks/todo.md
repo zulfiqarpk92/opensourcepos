@@ -384,12 +384,12 @@ calculation, shown only when `medical_pricing` is on.
 **Description:** Commits `00b3c80fe`, `dc835517b`. Record a customer payment against a sale (stored in `ospos_sales_payments`, as in the fork).
 
 **Acceptance criteria:**
-- [ ] `Customers::getAddPayment($id)` lists the customer's unpaid sales; `postAddPayment` records a payment against the chosen sale
-- [ ] The payment shows on that sale's payments and in reports
+- [x] `Customers::getAddPayment($id)` lists the customer's unpaid sales; `postAddPayment` records a payment against the chosen sale
+- [x] The payment shows on that sale's payments and in reports
 
 **Verification:**
-- [ ] `tests/Controllers/CustomersControllerTest.php` (create if missing): `testPostAddPayment_RecordsSalePayment`
-- [ ] SV
+- [x] `tests/Controllers/CustomersControllerTest.php` (create if missing): `testPostAddPayment_RecordsSalePayment`
+- [x] SV. Full suite 25 Dec 2026: 5476 tests, 8783 assertions, 0 failures.
 
 **Dependencies:** Checkpoint 1
 **Files likely touched:** `app/Controllers/Customers.php`, `app/Models/Sale.php` (or master's sales payment model), `app/Views/customers/add_payment.php`, `app/Language/en/Customers.php`

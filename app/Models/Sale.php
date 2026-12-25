@@ -1559,4 +1559,126 @@ class Sale extends Model
             $builder->like('payments.payment_type', lang('Sales.wallet'));
         }
     }
+
+    public function getCustomerSales(int $customerId, bool $dueOnly = false): array
+    {
+        if ($customerId <= 0) {
+            return [];
+        }
+
+        $dbPrefix   = $this->db->getPrefix();
+        $itemsTable = $dbPrefix . 'sales_items';
+        $payTable   = $dbPrefix . 'sales_payments';
+        $cashType   = $this->db->escape(lang('Sales.cash'));
+        $discType   = $this->db->escape(lang('Sales.discount'));
+        $dueType    = $this->db->escape(lang('Sales.due'));
+        $saleTotal  = 'CASE WHEN `' . $itemsTable . '`.`discount_type` = ' . PERCENT
+            . ' THEN `' . $itemsTable . '`.`item_unit_price` * `' . $itemsTable . '`.`quantity_purchased` * (1 - `' . $itemsTable . '`.`discount` / 100)'
+            . ' ELSE `' . $itemsTable . '`.`item_unit_price` * `' . $itemsTable . '`.`quantity_purchased` - `' . $itemsTable . '`.`discount` END';
+
+        $rows = $this->db->table('sales')
+            ->select('sales.sale_id, sales.sale_time')
+            ->select('(SELECT ROUND(IFNULL(SUM(' . $saleTotal . '), 0), 2) FROM `' . $itemsTable . '` WHERE `' . $itemsTable . '`.`sale_id` = `' . $dbPrefix . 'sales`.`sale_id`) AS sale_total', false)
+            ->select('(SELECT ROUND(IFNULL(SUM(`' . $payTable . '`.`payment_amount` - `' . $payTable . '`.`cash_refund`), 0), 2) FROM `' . $payTable . '` WHERE `' . $payTable . '`.`sale_id` = `' . $dbPrefix . 'sales`.`sale_id` AND `' . $payTable . '`.`payment_type` IN (' . $cashType . ', ' . $discType . ')) AS payment_total', false)
+            ->select('(SELECT ROUND(IFNULL(SUM(`' . $payTable . '`.`payment_amount`), 0), 2) FROM `' . $payTable . '` WHERE `' . $payTable . '`.`sale_id` = `' . $dbPrefix . 'sales`.`sale_id` AND `' . $payTable . '`.`payment_type` = ' . $dueType . ') AS balance', false)
+            ->where('sales.customer_id', $customerId)
+            ->where('sales.sale_type <>', SALE_TYPE_RETURN)
+            ->where('sales.sale_status', COMPLETED)
+            ->orderBy('sales.sale_time', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        if (!$dueOnly) {
+            return $rows;
+        }
+
+        return array_values(array_filter($rows, static fn (array $sale): bool => (float) $sale['balance'] > 0.0));
+    }
+
+    public function getPaymentsByCustomer(int $customerId): array
+    {
+        if ($customerId <= 0) {
+            return [];
+        }
+
+        return $this->db->table('sales_payments')
+            ->select('sales_payments.payment_id, sales_payments.sale_id, sales_payments.payment_time, sales_payments.reference_code, sales_payments.payment_amount, sales_payments.cash_refund')
+            ->join('sales', 'sales.sale_id = sales_payments.sale_id')
+            ->where('sales.customer_id', $customerId)
+            ->groupStart()
+            ->where('sales_payments.payment_type', lang('Sales.cash'))
+            ->orWhere('sales_payments.payment_type', lang('Sales.discount'))
+            ->groupEnd()
+            ->orderBy('sales_payments.payment_time', 'ASC')
+            ->get()
+            ->getResultArray();
+    }
+
+    public function addCashPayment(int $saleId, string $cashAmount, string $reference, string $paymentTime, int $employeeId): false|int
+    {
+        if ((float) $cashAmount <= 0.0) {
+            return false;
+        }
+
+        $duePayment = null;
+
+        foreach ($this->getSalePayments($saleId)->getResultArray() as $payment) {
+            if ($payment['payment_type'] === lang('Sales.due')) {
+                $duePayment = $payment;
+                break;
+            }
+        }
+
+        if ($duePayment === null || bccomp($cashAmount, number_format((float) $duePayment['payment_amount'], 2, '.', ''), 2) > 0) {
+            return false;
+        }
+
+        if (!$this->db->transBegin()) {
+            return false;
+        }
+
+        $inserted = $this->db->table('sales_payments')->insert([
+            'sale_id'         => $saleId,
+            'payment_type'    => lang('Sales.cash'),
+            'payment_amount'  => $cashAmount,
+            'cash_refund'     => 0,
+            'cash_adjustment' => 0,
+            'employee_id'     => $employeeId,
+            'payment_time'    => $paymentTime,
+            'reference_code'  => $reference,
+        ]);
+
+        if (!$inserted) {
+            $this->db->transRollback();
+
+            return false;
+        }
+
+        $paymentId = (int) $this->db->insertID();
+        $remaining = bcsub(number_format((float) $duePayment['payment_amount'], 2, '.', ''), $cashAmount, 2);
+
+        if (bccomp($remaining, '0', 2) > 0) {
+            $updated = $this->db->table('sales_payments')
+                ->where('payment_id', $duePayment['payment_id'])
+                ->update(['payment_amount' => $remaining]);
+        } else {
+            $updated = $this->db->table('sales_payments')
+                ->where('payment_id', $duePayment['payment_id'])
+                ->delete();
+        }
+
+        if (!$updated || !$this->db->transStatus()) {
+            $this->db->transRollback();
+
+            return false;
+        }
+
+        if (!$this->db->transCommit()) {
+            $this->db->transRollback();
+
+            return false;
+        }
+
+        return $paymentId;
+    }
 }

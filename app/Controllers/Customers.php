@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\Customer;
 use App\Models\Customer_rewards;
+use App\Models\Sale;
 use App\Models\Tax_code;
 use CodeIgniter\Events\Events;
 use CodeIgniter\HTTP\DownloadResponse;
@@ -15,6 +16,7 @@ class Customers extends Persons
 {
     private Customer_rewards $customer_rewards;
     private Customer $customer;
+    private Sale $sale;
     private Tax_code $tax_code;
     private array $config;
 
@@ -24,6 +26,7 @@ class Customers extends Persons
 
         $this->customer_rewards = model(Customer_rewards::class);
         $this->customer = model(Customer::class);
+        $this->sale = model(Sale::class);
         $this->tax_code = model(Tax_code::class);
         $this->config = config(OSPOS::class)->settings;
     }
@@ -166,9 +169,117 @@ class Customers extends Persons
             $data['stats'] = $stats;
         }
 
+        $data['payment_headers'] = [
+            'payment_time'    => lang('Customers.payment_time'),
+            'sale_id'         => lang('Customers.sale_id'),
+            'amount_tendered' => lang('Customers.amount'),
+            'reference'       => lang('Customers.reference'),
+        ];
+        $data['payments'] = (int) $customerId > 0 ? $this->formatCustomerPayments((int) $customerId) : [];
+
         Events::trigger('customer_loaded', $customerId, []);
 
         return view("customers/form", $data);
+    }
+
+    public function getAddPayment(int $customerId = NEW_ENTRY): string
+    {
+        $data['person_info'] = $this->customer->getInfo($customerId);
+        $data['sales']       = $this->sale->getCustomerSales($customerId, true);
+
+        return view('customers/add_payment', $data);
+    }
+
+    public function postAddPayment(int $customerId = NEW_ENTRY): ResponseInterface
+    {
+        $employeeId = (int) $this->employee->get_logged_in_employee_info()->person_id;
+        if (!$this->employee->has_module_grant('customers', $employeeId)) {
+            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Customers.error_adding_payment')]);
+        }
+
+        $info         = $this->customer->getInfo($customerId);
+        $customerName = esc(trim((string) ($info->first_name ?? '') . ' ' . (string) ($info->last_name ?? '')));
+        $saleId       = (int) $this->request->getPost('sale_id', FILTER_SANITIZE_NUMBER_INT);
+        $amount       = parse_decimals((string) $this->request->getPost('amount_tendered'));
+        $reference    = (string) $this->request->getPost('reference', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $paymentDate  = date_create_from_format(
+            $this->config['dateformat'] . ' ' . $this->config['timeformat'],
+            (string) $this->request->getPost('payment_date', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
+        );
+
+        $dueSales   = $this->sale->getCustomerSales($customerId, true);
+        $chosenSale = null;
+
+        foreach ($dueSales as $sale) {
+            if ((int) $sale['sale_id'] === $saleId) {
+                $chosenSale = $sale;
+                break;
+            }
+        }
+
+        if (
+            !$this->customer->exists($customerId)
+            || $chosenSale === null
+            || $amount === false
+            || (float) $amount <= 0.0
+            || $reference === ''
+            || $paymentDate === false
+        ) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => lang('Customers.error_adding_payment') . ' ' . $customerName,
+                'id'      => $customerId,
+            ]);
+        }
+
+        $canonicalAmount = number_format((float) $amount, 2, '.', '');
+        $paymentId       = $this->sale->addCashPayment(
+            $saleId,
+            $canonicalAmount,
+            $reference,
+            $paymentDate->format('Y-m-d H:i:s'),
+            $employeeId,
+        );
+
+        if ($paymentId === false) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => lang('Customers.error_adding_payment') . ' ' . $customerName,
+                'id'      => $customerId,
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'message' => lang('Customers.successful_adding_payment') . ' ' . $customerName,
+            'id'      => $customerId,
+        ]);
+    }
+
+    private function formatCustomerPayments(int $customerId): array
+    {
+        $payments      = [];
+        $paymentsTotal = 0.0;
+
+        foreach ($this->sale->getPaymentsByCustomer($customerId) as $payment) {
+            $paid       = (float) $payment['payment_amount'] - (float) $payment['cash_refund'];
+            $payments[] = [
+                'payment_time'    => to_datetime(strtotime((string) $payment['payment_time'])),
+                'sale_id'         => $payment['sale_id'],
+                'amount_tendered' => to_currency(number_format($paid, 2, '.', '')),
+                'reference'       => $payment['reference_code'],
+            ];
+            $paymentsTotal += $paid;
+        }
+
+        $payments[] = [
+            'payment_time'    => lang('Common.total'),
+            'sale_id'         => '',
+            'amount_tendered' => to_currency(number_format($paymentsTotal, 2, '.', '')),
+            'reference'       => '',
+        ];
+
+        return $payments;
     }
 
     /**

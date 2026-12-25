@@ -8,6 +8,8 @@
  * @var string $sales_tax_code_label
  * @var string $employee
  * @var array $config
+ * @var array $payments
+ * @var array $payment_headers
  */
 ?>
 
@@ -20,6 +22,11 @@
         <li class="active" role="presentation">
             <a data-toggle="tab" href="#customer_basic_info"><?= lang('Customers.basic_information') ?></a>
         </li>
+        <?php if ((int) $person_info->person_id > 0) { ?>
+            <li role="presentation">
+                <a data-toggle="tab" href="#customer_payments"><?= lang('Customers.payments') ?></a>
+            </li>
+        <?php } ?>
         <?php if (!empty($stats)) { ?>
             <li role="presentation">
                 <a data-toggle="tab" href="#customer_stats_info"><?= lang('Customers.stats_info') ?></a>
@@ -199,6 +206,29 @@
                 <?= form_hidden('employee_id', $person_info->employee_id) ?>
             </fieldset>
         </div>
+
+        <?php if ((int) $person_info->person_id > 0) { ?>
+            <div class="tab-pane" id="customer_payments">
+                <table class="table table-bordered table-striped table-condensed">
+                    <thead>
+                        <tr>
+                            <?php foreach ($payment_headers as $header) { ?>
+                                <th><?= esc($header) ?></th>
+                            <?php } ?>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($payments as $payment) { ?>
+                            <tr>
+                                <?php foreach (array_keys($payment_headers) as $prop) { ?>
+                                    <td><?= esc((string) ($payment[$prop] ?? '')) ?></td>
+                                <?php } ?>
+                            </tr>
+                        <?php } ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php } ?>
 
         <?php if (!empty($stats)) { ?>
             <br>

@@ -275,6 +275,8 @@ function get_customer_manage_table_headers(): string
         $headers[] = ['messages' => '', 'sortable' => false];
     }
 
+    $headers[] = ['add_payment' => '', 'sortable' => false];
+
     return transform_headers($headers);
 }
 
@@ -303,6 +305,15 @@ function get_customer_data_row(object $person, object $stats): array
                     'title'           => lang('Messages.sms_send'),
                 ]
             ),
+        'add_payment'      => anchor(
+            "$controller/addPayment/$person->person_id",
+            '<span class="glyphicon glyphicon-plus"></span>',
+            [
+                'class'           => 'modal-dlg',
+                'data-btn-submit' => lang('Common.submit'),
+                'title'           => lang('Customers.add_payment'),
+            ]
+        ),
         'edit'             => anchor(
             "$controller/view/$person->person_id",
             '<span class="glyphicon glyphicon-edit"></span>',
