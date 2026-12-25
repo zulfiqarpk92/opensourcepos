@@ -25,6 +25,27 @@ class Home extends Secure_Controller
 	}
 
 	/*
+	Installer (labor) contacts for the WhatsApp send dialog
+	*/
+	public function whatsapp_installers()
+	{
+		$installers = array();
+
+		foreach($this->Labor->get_all()->result() as $labor)
+		{
+			$installers[] = array(
+				'id' => (int)$labor->person_id,
+				'name' => trim($labor->first_name . ' ' . $labor->last_name),
+				'phone' => $labor->phone_number
+			);
+		}
+
+		$this->output
+			->set_content_type('application/json')
+			->set_output(json_encode($installers));
+	}
+
+	/*
 	Load "change employee password" form
 	*/
 	public function change_password($employee_id = -1)

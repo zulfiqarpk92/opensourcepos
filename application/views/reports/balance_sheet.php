@@ -3,6 +3,9 @@
 <div id="page_title"><?php echo $title ?></div>
 
 <div id="page_subtitle"><?php echo $subtitle ?></div>
+<div class="whatsapp-toolbar print_hide">
+	<?php $this->load->view('partial/whatsapp_button', array('whatsapp_doc' => 'report')); ?>
+</div>
 <style>
   .table {
     font-size: 16px;

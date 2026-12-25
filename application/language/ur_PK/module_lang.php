@@ -39,3 +39,5 @@ $lang["module_suppliers"] = "";
 $lang["module_suppliers_desc"] = "";
 $lang["module_taxes"] = "";
 $lang["module_taxes_desc"] = "";
+$lang["module_installer_tasks"] = "Task";
+$lang["module_installer_tasks_desc"] = "Task add, update, delete aur search karein.";

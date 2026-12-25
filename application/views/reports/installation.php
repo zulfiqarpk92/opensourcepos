@@ -13,6 +13,10 @@
 
 <div id="page_subtitle"><?php echo $subtitle ?></div>
 
+<div class="whatsapp-toolbar print_hide">
+	<?php $this->load->view('partial/whatsapp_button', array('whatsapp_doc' => 'task')); ?>
+</div>
+
 <div id="table_holder">
 	<table id="table"></table>
 </div>

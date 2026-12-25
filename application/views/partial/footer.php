@@ -10,5 +10,6 @@
       </div>
     </div>
   </div>
+  <?php $this->load->view('partial/whatsapp'); ?>
 </body>
 </html>

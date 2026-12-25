@@ -19,6 +19,11 @@ if(isset($error_message))
 			<span class="glyphicon glyphicon-envelope">&nbsp</span><?php echo $this->lang->line('sales_send_invoice'); ?>
 		</a>
 	<?php endif; ?>
+	<?php $this->load->view('partial/whatsapp_button', array(
+		'whatsapp_phone' => isset($customer_phone) ? $customer_phone : '',
+		'whatsapp_name' => isset($customer) ? $customer : '',
+		'whatsapp_doc' => 'invoice'
+	)); ?>
 	<?php echo anchor("sales", '<span class="glyphicon glyphicon-shopping-cart">&nbsp</span>' . $this->lang->line('sales_register'), array('class'=>'btn btn-info btn-sm', 'id'=>'show_sales_button')); ?>
 </div>
 

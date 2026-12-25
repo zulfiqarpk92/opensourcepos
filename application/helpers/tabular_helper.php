@@ -324,6 +324,26 @@ function get_person_data_row($person)
 }
 
 /*
+WhatsApp icon used in customer and installer lists
+*/
+function get_whatsapp_row_button($phone, $name, $doc = 'contact')
+{
+	if(empty($phone))
+	{
+		return '';
+	}
+
+	$label = whatsapp_lang_line('common_whatsapp', 'WhatsApp');
+
+	return '<a href="#" class="whatsapp-send-btn whatsapp-row-btn btn btn-xs"'
+		. ' data-phone="' . htmlspecialchars($phone, ENT_QUOTES, 'UTF-8') . '"'
+		. ' data-name="' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '"'
+		. ' data-doc="' . htmlspecialchars($doc, ENT_QUOTES, 'UTF-8') . '"'
+		. ' title="' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '">'
+		. '<span class="glyphicon glyphicon-comment"></span></a>';
+}
+
+/*
 Get the header for the labor tabular view
 */
 function get_labor_manage_table_headers()
@@ -340,6 +360,7 @@ function get_labor_manage_table_headers()
 	{
 		$headers[] = array('messages' => '', 'sortable' => FALSE);
 	}
+	$headers[] = array('whatsapp' => '', 'sortable' => FALSE);
 	$headers[] = array('add_payment' => '&nbsp', 'sortable' => FALSE);
 
 	return transform_headers(array_merge(get_people_manage_table_headers(true), $headers));
@@ -365,6 +386,7 @@ function get_labor_data_row($person)
 		'balance' => to_currency($person->credit - $person->debit),
 		'messages' => empty($person->phone_number) ? '' : anchor("Messages/view/$person->person_id", '<span class="glyphicon glyphicon-phone"></span>',
 			array('class'=>'modal-dlg', 'data-btn-submit' => $CI->lang->line('common_submit'), 'title'=>$CI->lang->line('messages_sms_send'))),
+		'whatsapp' => get_whatsapp_row_button($person->phone_number, trim($person->first_name . ' ' . $person->last_name), 'contact'),
     'add_payment' => anchor($controller_name."/add_payment/$person->person_id", '<span class="glyphicon glyphicon-plus"></span>',
       array('class'=>"modal-dlg", 'data-btn-submit' => $CI->lang->line('common_submit'), 'title'=> 'Add Transaction')),
 		'edit' => anchor($controller_name."/view/$person->person_id", '<span class="glyphicon glyphicon-edit"></span>',
@@ -390,6 +412,7 @@ function get_customer_manage_table_headers()
 	{
 		$headers[] = array('messages' => '', 'sortable' => FALSE);
 	}
+	$headers[] = array('whatsapp' => '', 'sortable' => FALSE);
 	$headers[] = array('add_payment' => '&nbsp', 'sortable' => FALSE);
 	$headers[] = array('ledger' => '&nbsp', 'sortable' => FALSE);
 
@@ -416,6 +439,7 @@ function get_customer_data_row($person)
 		'balance' => to_currency($person->balance),
 		'messages' => empty($person->phone_number) ? '' : anchor("Messages/view/$person->person_id", '<span class="glyphicon glyphicon-phone"></span>',
 			array('class'=>'modal-dlg', 'data-btn-submit' => $CI->lang->line('common_submit'), 'title'=>$CI->lang->line('messages_sms_send'))),
+		'whatsapp' => get_whatsapp_row_button($person->phone_number, trim($person->first_name . ' ' . $person->last_name), 'contact'),
     'add_payment' => anchor($controller_name."/add_payment/$person->person_id", '<span class="glyphicon glyphicon-plus"></span>',
       array('class'=>"modal-dlg modal-dlg-wide", 'data-btn-submit' => $CI->lang->line('common_submit'), 'title'=> 'Add Payment')),
     'ledger' => anchor('reports/customer_ledger/' . date('Y-m-d', strtotime('-3 months')) . '/' . date('Y-m-d') . "/$person->person_id", '<span class="glyphicon glyphicon-book"></span>',

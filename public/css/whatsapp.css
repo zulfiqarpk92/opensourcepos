@@ -1,0 +1,60 @@
+.btn-success.whatsapp-send-btn,
+.whatsapp-send-btn.btn-success
+{
+	background-color: #25D366;
+	border-color: #1ebe57;
+	color: #fff;
+}
+
+.btn-success.whatsapp-send-btn:hover,
+.btn-success.whatsapp-send-btn:focus,
+.whatsapp-send-btn.btn-success:hover,
+.whatsapp-send-btn.btn-success:focus
+{
+	background-color: #1ebe57;
+	border-color: #179c48;
+	color: #fff;
+}
+
+.whatsapp-toolbar
+{
+	text-align: right;
+	margin: 0 0 10px;
+}
+
+.whatsapp-row-btn
+{
+	background-color: #25D366;
+	border-color: #1ebe57;
+	color: #fff;
+	padding: 1px 6px;
+}
+
+.whatsapp-row-btn:hover,
+.whatsapp-row-btn:focus
+{
+	background-color: #1ebe57;
+	color: #fff;
+}
+
+#whatsapp_modal textarea
+{
+	resize: vertical;
+	font-family: Consolas, Monaco, monospace;
+	font-size: 12px;
+}
+
+.whatsapp-recipient-types
+{
+	margin-bottom: 4px;
+}
+
+@media print
+{
+	.whatsapp-send-btn,
+	.whatsapp-toolbar,
+	#whatsapp_modal
+	{
+		display: none !important;
+	}
+}

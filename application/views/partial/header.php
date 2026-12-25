@@ -83,6 +83,9 @@
 		<!-- end minjs template tags -->
 	<?php endif; ?>
 
+	<link rel="stylesheet" type="text/css" href="css/whatsapp.css"/>
+	<script type="text/javascript" src="js/whatsapp.js"></script>
+
 	<?php $this->load->view('partial/header_js'); ?>
 	<?php $this->load->view('partial/lang_lines'); ?>
 

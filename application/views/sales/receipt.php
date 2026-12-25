@@ -38,6 +38,11 @@ if (isset($error_message))
 	<?php if(!empty($customer_email)): ?>
 		<a href="javascript:void(0);"><div class="btn btn-info btn-sm" id="show_email_button"><?php echo '<span class="glyphicon glyphicon-envelope">&nbsp</span>' . $this->lang->line('sales_send_receipt'); ?></div></a>
 	<?php endif; ?>
+	<?php $this->load->view('partial/whatsapp_button', array(
+		'whatsapp_phone' => isset($customer_phone) ? $customer_phone : '',
+		'whatsapp_name' => isset($customer) ? $customer : '',
+		'whatsapp_doc' => 'receipt'
+	)); ?>
 	<?php echo anchor("sales", '<span class="glyphicon glyphicon-shopping-cart">&nbsp</span>' . $this->lang->line('sales_register'), array('class'=>'btn btn-info btn-sm', 'id'=>'show_sales_button')); ?>
 	<?php echo anchor("sales/manage", '<span class="glyphicon glyphicon-list-alt">&nbsp</span>' . $this->lang->line('sales_takings'), array('class'=>'btn btn-info btn-sm', 'id'=>'show_takings_button')); ?>
 </div>

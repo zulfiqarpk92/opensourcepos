@@ -34,6 +34,11 @@
 		<input type="text" id="daterangepicker" class="form-control input-sm" style="display:inline-block; width:auto;">
 		<button class="btn btn-primary btn-sm" id="ledger_refresh">Refresh</button>
 		<button class="btn btn-default btn-sm" id="print_button" onclick="window.print();"><span class="glyphicon glyphicon-print"></span> Print</button>
+		<?php $this->load->view('partial/whatsapp_button', array(
+			'whatsapp_phone' => isset($person_phone) ? $person_phone : '',
+			'whatsapp_name' => isset($person_name) ? $person_name : '',
+			'whatsapp_doc' => 'report'
+		)); ?>
 	</div>
 
 	<div class="company-header">

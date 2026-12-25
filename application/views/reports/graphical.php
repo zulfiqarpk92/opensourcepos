@@ -8,6 +8,10 @@
 
 <div id="page_subtitle"><?php echo $subtitle ?></div>
 
+<div class="whatsapp-toolbar print_hide">
+	<?php $this->load->view('partial/whatsapp_button', array('whatsapp_doc' => 'report')); ?>
+</div>
+
 <div class="ct-chart ct-golden-section" id="chart1"></div>
 
 <?php $this->load->view($chart_type); ?>

@@ -39,3 +39,5 @@ $lang["module_suppliers"] = "Suppliers";
 $lang["module_suppliers_desc"] = "Add, Update, Delete, and Search Suppliers";
 $lang["module_taxes"] = "Taxes";
 $lang["module_taxes_desc"] = "Configure Sales Taxes";
+$lang["module_installer_tasks"] = "Task";
+$lang["module_installer_tasks_desc"] = "Add, Update, Delete, and Search Tasks";

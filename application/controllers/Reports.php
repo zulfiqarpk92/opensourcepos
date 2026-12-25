@@ -199,8 +199,25 @@ class Reports extends Secure_Controller
 
 			if($paid_amount > 0)
 			{
-				$actions .= '<button type="button" class="btn btn-warning btn-xs install-paid-date" data-sale-id="' . $sale_id . '" data-paid-date="' . htmlspecialchars($paid_date_value, ENT_QUOTES, 'UTF-8') . '">' . $this->lang->line('reports_installation_change_date') . '</button>';
+				$actions .= '<button type="button" class="btn btn-warning btn-xs install-paid-date" data-sale-id="' . $sale_id . '" data-paid-date="' . htmlspecialchars($paid_date_value, ENT_QUOTES, 'UTF-8') . '">' . $this->lang->line('reports_installation_change_date') . '</button> ';
 			}
+
+			$task_message = "Task\n"
+				. 'POS ' . $sale_id . "\n"
+				. 'Customer: ' . trim($row['customer_name']) . "\n"
+				. 'Phone: ' . $row['phone_number'] . "\n"
+				. 'Date: ' . to_date(strtotime($row['sale_date'])) . "\n"
+				. 'Amount: ' . to_currency($row['install_amount']) . "\n"
+				. 'Paid: ' . to_currency($row['paid_amount']) . "\n"
+				. 'Khata: ' . to_currency($row['khata_amount']);
+
+			$actions .= '<button type="button" class="btn btn-success btn-xs whatsapp-send-btn"'
+				. ' data-phone="' . htmlspecialchars($row['phone_number'], ENT_QUOTES, 'UTF-8') . '"'
+				. ' data-name="' . htmlspecialchars(trim($row['customer_name']), ENT_QUOTES, 'UTF-8') . '"'
+				. ' data-doc="task"'
+				. ' data-message="' . htmlspecialchars($task_message, ENT_QUOTES, 'UTF-8') . '"'
+				. ' title="' . htmlspecialchars(whatsapp_lang_line('common_whatsapp', 'WhatsApp'), ENT_QUOTES, 'UTF-8') . '">'
+				. '<span class="glyphicon glyphicon-comment"></span> WhatsApp</button>';
 
 			$actions .= '</div>';
 
@@ -1323,7 +1340,9 @@ class Reports extends Secure_Controller
 			'summary_data' => $summary_data,
 			'details_data' => $details_data,
 			'details_data_rewards' => $details_data_rewards,
-			'overall_summary_data' => $this->xss_clean($model->getSummaryData($inputs))
+			'overall_summary_data' => $this->xss_clean($model->getSummaryData($inputs)),
+			'customer_phone' => $customer_info->phone_number,
+			'customer_name' => trim($customer_info->first_name . ' ' . $customer_info->last_name)
 		);
 
 		$this->load->view('reports/tabular_details', $data);
@@ -1401,6 +1420,8 @@ class Reports extends Secure_Controller
 			'subtitle'              => $this->_get_subtitle_report(array('start_date' => $start_date, 'end_date' => $end_date)),
       'sales_data'            => $sales_data,
       'sales_total'           => $sales_total,
+			'customer_phone'        => $customer_info->phone_number,
+			'customer_name'         => trim($customer_info->first_name . ' ' . $customer_info->last_name),
     );
 
 		$this->load->view('reports/customer_details', $data);

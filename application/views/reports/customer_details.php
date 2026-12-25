@@ -4,6 +4,14 @@
 
 <div id="page_subtitle"><?php echo $subtitle ?></div>
 
+<div class="whatsapp-toolbar print_hide">
+	<?php $this->load->view('partial/whatsapp_button', array(
+		'whatsapp_phone' => isset($customer_phone) ? $customer_phone : '',
+		'whatsapp_name' => isset($title) ? $title : '',
+		'whatsapp_doc' => 'report'
+	)); ?>
+</div>
+
 <table class="table table-bordered detailed-report">
   <thead>
     <th>Sale ID</th>
