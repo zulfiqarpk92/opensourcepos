@@ -50,6 +50,17 @@ class CustomerTest extends CIUnitTestCase
         $this->assertSame('145.00', $customer->get_closing_balance($customerId, null));
     }
 
+    public function testGetClosingBalance_AppliesLineFixedDiscount(): void
+    {
+        $customerId = $this->createCustomer('0.00');
+        $saleId     = $this->createCompletedSale($customerId, '100.00', '2026-01-10 10:00:00', [
+            ['type' => lang('Sales.due'), 'amount' => '190.00', 'time' => '2026-01-10 10:00:00'],
+        ], '2.000', '10.00', FIXED);
+
+        $this->assertGreaterThan(0, $saleId);
+        $this->assertSame('190.00', model(Customer::class)->get_closing_balance($customerId, null));
+    }
+
     private function createCustomer(string $initBalance): int
     {
         $db = Database::connect();
@@ -78,7 +89,7 @@ class CustomerTest extends CIUnitTestCase
     /**
      * @param list<array{type: string, amount: string, time: string}> $payments
      */
-    private function createCompletedSale(int $customerId, string $amount, string $saleTime, array $payments): int
+    private function createCompletedSale(int $customerId, string $amount, string $saleTime, array $payments, string $quantity = '1.000', string $discount = '0.00', int $discountType = PERCENT): int
     {
         $db     = Database::connect();
         $unique = uniqid();
@@ -108,11 +119,11 @@ class CustomerTest extends CIUnitTestCase
             'sale_id'            => $saleId,
             'item_id'            => $itemId,
             'line'               => 1,
-            'quantity_purchased' => 1,
+            'quantity_purchased' => $quantity,
             'item_cost_price'    => 1,
             'item_unit_price'    => $amount,
-            'discount'           => 0,
-            'discount_type'      => PERCENT,
+            'discount'           => $discount,
+            'discount_type'      => $discountType,
             'item_location'      => 1,
         ]);
 

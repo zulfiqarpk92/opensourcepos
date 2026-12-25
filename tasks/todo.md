@@ -406,7 +406,7 @@ field and a closing-balance calculation used by the receipt (T26) and statements
 
 **Verification:**
 - [x] Model test with fixture data: `testGetClosingBalance_CombinesOpeningSalesAndPayments`
-- [x] SV. Full suite 25 Dec 2026: 5478 tests, 8812 assertions, 0 failures.
+- [x] SV. Full suite 25 Dec 2026: 5479 tests, 8817 assertions, 0 failures.
 
 **Dependencies:** T8, T18
 **Files likely touched:** `app/Controllers/Customers.php`, `app/Models/Customer.php`, `app/Views/customers/form.php`, test

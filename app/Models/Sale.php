@@ -1692,7 +1692,7 @@ class Sale extends Model
         $decimals  = totals_decimals();
         $salePrice = 'CASE WHEN discount_type = ' . PERCENT
             . " THEN quantity_purchased * item_unit_price - ROUND(quantity_purchased * item_unit_price * discount / 100, {$decimals}) "
-            . 'ELSE quantity_purchased * (item_unit_price - discount) END';
+            . 'ELSE quantity_purchased * item_unit_price - discount END';
 
         $itemRow = $this->db->table('sales_items')
             ->select('ROUND(IFNULL(SUM(' . $salePrice . '), 0), ' . $decimals . ') AS sale_total', false)
