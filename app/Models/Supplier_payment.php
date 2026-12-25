@@ -72,4 +72,37 @@ class Supplier_payment extends Model
 
         return number_format((float) ($row['amount_tendered'] ?? 0), 2, '.', '');
     }
+
+    public function sumBySuppliers(array $supplierIds): array
+    {
+        $supplierIds = array_values(array_filter(array_map('intval', $supplierIds), static fn (int $id): bool => $id > 0));
+        if ($supplierIds === []) {
+            return [];
+        }
+
+        $totals = [];
+
+        foreach ($this->db->table('suppliers_payments')
+            ->select('supplier_id')
+            ->selectSum('amount_tendered')
+            ->whereIn('supplier_id', $supplierIds)
+            ->groupBy('supplier_id')
+            ->get()
+            ->getResultArray() as $row) {
+            $totals[(int) $row['supplier_id']] = number_format((float) ($row['amount_tendered'] ?? 0), 2, '.', '');
+        }
+
+        return $totals;
+    }
+
+    public function sumByReceiving(int $receivingId): string
+    {
+        $row = $this->db->table('suppliers_payments')
+            ->selectSum('amount_tendered')
+            ->where('receiving_id', $receivingId)
+            ->get()
+            ->getRowArray() ?? [];
+
+        return number_format((float) ($row['amount_tendered'] ?? 0), 2, '.', '');
+    }
 }

@@ -367,13 +367,13 @@ calculation, shown only when `medical_pricing` is on.
 (opening + purchases − payments), purchase history, category dropdown with Lab/X-Ray (from T6).
 
 **Acceptance criteria:**
-- [ ] `init_balance` saves; the outstanding balance on the form equals opening + receivings total − payments
-- [ ] The purchase-history query lives in `Receiving` (not in `Supplier`)
-- [ ] The category dropdown shows Goods/Cost plus Lab/X-Ray when configured
+- [x] `init_balance` saves; the outstanding balance on the form equals opening + receivings total − payments
+- [x] The purchase-history query lives in `Receiving` (not in `Supplier`)
+- [x] The category dropdown shows Goods/Cost plus Lab/X-Ray when configured
 
 **Verification:**
-- [ ] `SuppliersControllerTest`: `testGetView_ShowsOutstandingBalance`; model test for the balance query
-- [ ] SV
+- [x] `SuppliersControllerTest`: `testGetView_ShowsOutstandingBalance`; model test for the balance query
+- [x] SV. Full suite 25 Dec 2026: 5475 tests, 8778 assertions, 0 failures.
 
 **Dependencies:** T6, T16
 **Files likely touched:** `app/Controllers/Suppliers.php`, `app/Models/Supplier.php`, `app/Models/Receiving.php`, `app/Views/suppliers/form.php`

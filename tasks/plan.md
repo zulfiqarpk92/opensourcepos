@@ -150,7 +150,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 
 ### Phase 3: Suppliers and customers
 - [x] T16 Supplier payments (add/delete)
-- [ ] T17 Supplier form: opening/outstanding balance, purchase history, lab/x-ray category
+- [x] T17 Supplier form: opening/outstanding balance, purchase history, lab/x-ray category
 - [ ] T18 Customer payments
 - [ ] T19 Customer opening and closing balance
 ### Checkpoint 3

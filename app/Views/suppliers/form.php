@@ -5,6 +5,9 @@
  * @var array $categories
  * @var array $payments
  * @var array $payment_headers
+ * @var array $purchases
+ * @var array $purchase_headers
+ * @var string $outstanding_balance
  */
 ?>
 
@@ -15,7 +18,10 @@
     <?php if ((int) $person_info->person_id > 0) { ?>
     <ul class="nav nav-tabs nav-justified" data-tabs="tabs">
         <li class="active" role="presentation">
-            <a data-toggle="tab" href="#supplier_basic_info"><?= lang('Common.edit') ?></a>
+            <a data-toggle="tab" href="#supplier_basic_info"><?= lang('Suppliers.basic_information') ?></a>
+        </li>
+        <li role="presentation">
+            <a data-toggle="tab" href="#supplier_purchases"><?= lang('Suppliers.purchases') ?></a>
         </li>
         <li role="presentation">
             <a data-toggle="tab" href="#supplier_payments"><?= lang('Suppliers.payments') ?></a>
@@ -72,6 +78,27 @@
         </div>
 
         <div class="form-group form-group-sm">
+            <?= form_label(lang('Common.init_balance'), 'init_balance', ['class' => 'control-label col-xs-3']) ?>
+            <div class="col-xs-4">
+                <?= form_input([
+                    'name'  => 'init_balance',
+                    'id'    => 'init_balance',
+                    'class' => 'form-control input-sm',
+                    'value' => $person_info->init_balance,
+                ]) ?>
+            </div>
+        </div>
+
+        <?php if ((int) $person_info->person_id > 0) { ?>
+        <div class="form-group form-group-sm">
+            <?= form_label(lang('Suppliers.outstanding_balance'), 'outstanding_balance', ['class' => 'control-label col-xs-3']) ?>
+            <div class="col-xs-4">
+                <p class="form-control-static" id="outstanding_balance"><?= esc($outstanding_balance) ?></p>
+            </div>
+        </div>
+        <?php } ?>
+
+        <div class="form-group form-group-sm">
             <?= form_label(lang('Suppliers.tax_id'), 'tax_id', ['class' => 'control-label col-xs-3']) ?>
             <div class="col-xs-8">
                 <?= form_input([
@@ -85,6 +112,26 @@
 
     </fieldset>
     <?php if ((int) $person_info->person_id > 0) { ?>
+        </div>
+        <div class="tab-pane" id="supplier_purchases">
+            <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                    <tr>
+                        <?php foreach ($purchase_headers as $header) { ?>
+                            <th><?= esc($header) ?></th>
+                        <?php } ?>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($purchases as $purchase) { ?>
+                        <tr>
+                            <?php foreach (array_keys($purchase_headers) as $prop) { ?>
+                                <td><?= esc((string) ($purchase[$prop] ?? '')) ?></td>
+                            <?php } ?>
+                        </tr>
+                    <?php } ?>
+                </tbody>
+            </table>
         </div>
         <div class="tab-pane" id="supplier_payments">
             <table class="table table-bordered table-striped table-condensed">

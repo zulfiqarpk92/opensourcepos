@@ -21,6 +21,7 @@ class Supplier extends Person
         'deleted',
         'agency_name',
         'category',
+        'init_balance',
     ];
 
     /**

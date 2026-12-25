@@ -44,6 +44,70 @@ class Receiving extends Model
         return $builder->get();
     }
 
+    public function getPurchasesBySupplier(int $supplierId): array
+    {
+        if ($supplierId <= 0) {
+            return [];
+        }
+
+        $dbPrefix   = $this->db->getPrefix();
+        $itemsTable = $dbPrefix . 'receivings_items';
+
+        return $this->db->table('receivings')
+            ->select('receivings.receiving_id, receivings.receiving_time, receivings.reference')
+            ->select('SUM(`' . $itemsTable . '`.`quantity_purchased` * `' . $itemsTable . '`.`receiving_quantity`) AS quantity', false)
+            ->select('SUM(`' . $itemsTable . '`.`quantity_purchased` * `' . $itemsTable . '`.`receiving_quantity` * `' . $itemsTable . '`.`item_unit_price`) AS total_amount', false)
+            ->join('receivings_items', 'receivings_items.receiving_id = receivings.receiving_id', 'left')
+            ->where('receivings.supplier_id', $supplierId)
+            ->groupBy(['receivings.receiving_id', 'receivings.receiving_time', 'receivings.reference'])
+            ->orderBy('receivings.receiving_time', 'ASC')
+            ->get()
+            ->getResultArray();
+    }
+
+    public function getTotalPurchasesBySupplier(int $supplierId): string
+    {
+        if ($supplierId <= 0) {
+            return '0.00';
+        }
+
+        $dbPrefix   = $this->db->getPrefix();
+        $itemsTable = $dbPrefix . 'receivings_items';
+        $row        = $this->db->table('receivings')
+            ->select('SUM(`' . $itemsTable . '`.`quantity_purchased` * `' . $itemsTable . '`.`receiving_quantity` * `' . $itemsTable . '`.`item_unit_price`) AS total_purchases', false)
+            ->join('receivings_items', 'receivings_items.receiving_id = receivings.receiving_id', 'inner')
+            ->where('receivings.supplier_id', $supplierId)
+            ->get()
+            ->getRowArray() ?? [];
+
+        return number_format((float) ($row['total_purchases'] ?? 0), 2, '.', '');
+    }
+
+    public function getPurchaseTotalsBySuppliers(array $supplierIds): array
+    {
+        $supplierIds = array_values(array_filter(array_map('intval', $supplierIds), static fn (int $id): bool => $id > 0));
+        if ($supplierIds === []) {
+            return [];
+        }
+
+        $dbPrefix   = $this->db->getPrefix();
+        $itemsTable = $dbPrefix . 'receivings_items';
+        $totals     = [];
+
+        foreach ($this->db->table('receivings')
+            ->select('receivings.supplier_id')
+            ->select('SUM(`' . $itemsTable . '`.`quantity_purchased` * `' . $itemsTable . '`.`receiving_quantity` * `' . $itemsTable . '`.`item_unit_price`) AS total_purchases', false)
+            ->join('receivings_items', 'receivings_items.receiving_id = receivings.receiving_id', 'inner')
+            ->whereIn('receivings.supplier_id', $supplierIds)
+            ->groupBy('receivings.supplier_id')
+            ->get()
+            ->getResultArray() as $row) {
+            $totals[(int) $row['supplier_id']] = number_format((float) ($row['total_purchases'] ?? 0), 2, '.', '');
+        }
+
+        return $totals;
+    }
+
     public function is_valid_receipt(string $receipt_receiving_id): bool
     {
         if (!empty($receipt_receiving_id)) {

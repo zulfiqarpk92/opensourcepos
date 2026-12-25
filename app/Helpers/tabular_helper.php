@@ -326,6 +326,9 @@ function supplier_headers(): array
         ['first_name'       => lang('Common.first_name')],
         ['email'            => lang('Common.email')],
         ['phone_number'     => lang('Common.phone_number')],
+        ['total_purchases'  => lang('Common.total_spent')],
+        ['total_payments'   => lang('Suppliers.payments')],
+        ['total_due'        => lang('Common.balance')],
     ];
 }
 
@@ -364,6 +367,9 @@ function get_supplier_data_row(object $supplier): array
         'first_name'       => $supplier->first_name,
         'email'            => empty($supplier->email) ? '' : mailto(esc($supplier->email), esc($supplier->email)),
         'phone_number'     => $supplier->phone_number,
+        'total_purchases'  => to_currency($supplier->total_purchases ?? '0'),
+        'total_payments'   => to_currency($supplier->total_payments ?? '0'),
+        'total_due'        => to_currency($supplier->total_due ?? '0'),
         'messages'         => empty($supplier->phone_number)
             ? ''
             : anchor(

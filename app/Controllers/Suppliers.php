@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\Receiving;
 use App\Models\Supplier;
 use App\Models\Supplier_payment;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -11,6 +12,7 @@ class Suppliers extends Persons
 {
     private Supplier $supplier;
     private Supplier_payment $supplierPayment;
+    private Receiving $receiving;
     private array $config;
 
     public function __construct()
@@ -19,6 +21,7 @@ class Suppliers extends Persons
 
         $this->supplier        = model(Supplier::class);
         $this->supplierPayment = model(Supplier_payment::class);
+        $this->receiving       = model(Receiving::class);
         $this->config          = config(OSPOS::class)->settings;
     }
 
@@ -34,7 +37,9 @@ class Suppliers extends Persons
      */
     public function getRow($row_id): ResponseInterface
     {
-        $data_row = get_supplier_data_row($this->supplier->getInfo($row_id));
+        $supplier = $this->supplier->getInfo($row_id);
+        $this->attachSupplierBalances([$supplier]);
+        $data_row = get_supplier_data_row($supplier);
         $data_row['category'] = $this->supplier->get_category_name($data_row['category']);
 
         return $this->response->setJSON($data_row);
@@ -53,10 +58,12 @@ class Suppliers extends Persons
 
         $suppliers = $this->supplier->search($search, $limit, $offset, $sort, $order);
         $total_rows = $this->supplier->get_found_rows($search);
+        $supplierRows = $suppliers->getResult();
+        $this->attachSupplierBalances($supplierRows);
 
         $data_rows = [];
 
-        foreach ($suppliers->getResult() as $supplier) {
+        foreach ($supplierRows as $supplier) {
             $row = get_supplier_data_row($supplier);
             $row['category'] = $this->supplier->get_category_name($row['category']);
             $data_rows[] = $row;
@@ -93,8 +100,8 @@ class Suppliers extends Persons
         foreach (get_object_vars($info) as $property => $value) {
             $info->{$property} = $value;
         }
-        $data['person_info'] = $info;
-        $data['categories'] = $this->supplier->get_categories();
+        $data['person_info']     = $info;
+        $data['categories']      = $this->supplier->get_categories();
         $data['payment_headers'] = [
             'payment_time'    => lang('Suppliers.payment_time'),
             'receiving_id'    => lang('Suppliers.receiving_id'),
@@ -102,7 +109,17 @@ class Suppliers extends Persons
             'reference'       => lang('Suppliers.reference'),
             'comments'        => lang('Common.comments'),
         ];
-        $data['payments'] = (int) $supplier_id > 0 ? $this->formatSupplierPayments((int) $supplier_id) : [];
+        $data['payments']         = (int) $supplier_id > 0 ? $this->formatSupplierPayments((int) $supplier_id) : [];
+        $data['purchase_headers'] = [
+            'receiving_time' => lang('Receivings.date'),
+            'quantity'       => lang('Receivings.quantity'),
+            'total_amount'   => lang('Receivings.total'),
+            'balance'        => lang('Common.balance'),
+        ];
+        $data['purchases']           = (int) $supplier_id > 0 ? $this->formatSupplierPurchases((int) $supplier_id) : [];
+        $data['outstanding_balance'] = (int) $supplier_id > 0
+            ? to_currency($this->outstandingBalance((int) $supplier_id, (string) ($info->init_balance ?? '0')))
+            : to_currency('0.00');
 
         return view("suppliers/form", $data);
     }
@@ -213,6 +230,67 @@ class Suppliers extends Persons
         return $payments;
     }
 
+    private function formatSupplierPurchases(int $supplierId): array
+    {
+        $purchases = [];
+
+        foreach ($this->receiving->getPurchasesBySupplier($supplierId) as $purchase) {
+            $totalAmount = number_format((float) ($purchase['total_amount'] ?? 0), 2, '.', '');
+            $paidAmount  = $this->supplierPayment->sumByReceiving((int) $purchase['receiving_id']);
+            $purchases[] = [
+                'receiving_time' => to_datetime(strtotime((string) $purchase['receiving_time'])),
+                'quantity'       => to_quantity_decimals((string) ($purchase['quantity'] ?? '0')),
+                'total_amount'   => to_currency($totalAmount),
+                'balance'        => to_currency(bcsub($totalAmount, $paidAmount, 2)),
+            ];
+        }
+
+        return $purchases;
+    }
+
+    private function outstandingBalance(int $supplierId, string $initBalance): string
+    {
+        $opening   = number_format((float) $initBalance, 2, '.', '');
+        $purchases = $this->receiving->getTotalPurchasesBySupplier($supplierId);
+        $payments  = $this->supplierPayment->sumBySupplier($supplierId);
+
+        return bcsub(bcadd($opening, $purchases, 2), $payments, 2);
+    }
+
+    private function attachSupplierBalances(array $suppliers): void
+    {
+        $supplierIds = [];
+
+        foreach ($suppliers as $supplier) {
+            $supplierIds[] = (int) ($supplier->person_id ?? 0);
+        }
+
+        $purchaseTotals = $this->receiving->getPurchaseTotalsBySuppliers($supplierIds);
+        $paymentTotals  = $this->supplierPayment->sumBySuppliers($supplierIds);
+
+        foreach ($suppliers as $supplier) {
+            $supplierId                = (int) ($supplier->person_id ?? 0);
+            $opening                   = number_format((float) ($supplier->init_balance ?? 0), 2, '.', '');
+            $purchases                 = $purchaseTotals[$supplierId] ?? '0.00';
+            $payments                  = $paymentTotals[$supplierId] ?? '0.00';
+            $supplier->total_purchases = bcadd($opening, $purchases, 2);
+            $supplier->total_payments  = $payments;
+            $supplier->total_due       = bcsub($supplier->total_purchases, $payments, 2);
+        }
+    }
+
+    private function parsedInitBalance(): string
+    {
+        $raw = $this->request->getPost('init_balance');
+        if ($raw === null || $raw === '') {
+            return '0.00';
+        }
+
+        $parsed = parse_decimals((string) $raw);
+
+        return $parsed === false ? '0.00' : number_format((float) $parsed, 2, '.', '');
+    }
+
     /**
      * Inserts/updates a supplier
      */
@@ -247,6 +325,7 @@ class Suppliers extends Persons
             'category'       => $this->request->getPost('category', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'account_number' => $this->request->getPost('account_number') == '' ? null : $this->request->getPost('account_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'tax_id'         => $this->request->getPost('tax_id', FILTER_SANITIZE_NUMBER_INT),
+            'init_balance'   => $this->parsedInitBalance(),
         ];
 
         if ($this->supplier->save_supplier($person_data, $supplier_data, $supplier_id)) {

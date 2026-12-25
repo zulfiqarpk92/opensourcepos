@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Controllers;
 
+use App\Models\Receiving;
 use App\Models\Supplier;
 use App\Models\Supplier_payment;
 use CodeIgniter\Exceptions\PageNotFoundException;
@@ -14,6 +15,7 @@ use Config\Database;
 use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
+use Tests\Support\ItemFixtureTrait;
 
 class SuppliersControllerTest extends CIUnitTestCase
 {
@@ -21,6 +23,7 @@ class SuppliersControllerTest extends CIUnitTestCase
     use DatabaseBootstrapTrait;
     use FeatureTestTrait;
     use EmployeeFixtureTrait;
+    use ItemFixtureTrait;
 
     protected $migrate     = true;
     protected $migrateOnce = true;
@@ -102,6 +105,103 @@ class SuppliersControllerTest extends CIUnitTestCase
         $this->assertNotNull($saved);
     }
 
+    public function testPostSave_PersistsInitBalance(): void
+    {
+        $this->loginAsSuppliersEmployee($this->createSuppliersEmployee());
+        $companyName = 'BalanceSupplier' . uniqid();
+
+        $result = json_decode($this->post('/suppliers/save/' . NEW_ENTRY, [
+            'first_name'     => 'Open',
+            'last_name'      => 'Balance',
+            'email'          => 'balance.' . uniqid() . '@test.com',
+            'company_name'   => $companyName,
+            'agency_name'    => '',
+            'category'       => '0',
+            'account_number' => '',
+            'tax_id'         => '',
+            'init_balance'   => '100.00',
+            'gender'         => '1',
+            'phone_number'   => '',
+            'address_1'      => '',
+            'address_2'      => '',
+            'city'           => '',
+            'state'          => '',
+            'zip'            => '',
+            'country'        => '',
+            'comments'       => '',
+        ])->getJSON(), true);
+
+        $this->assertTrue($result['success']);
+        $saved = Database::connect()->table('suppliers')->where('person_id', $result['id'])->get()->getRowArray();
+        $this->assertNotNull($saved);
+        $this->assertSame('100.00', number_format((float) $saved['init_balance'], 2, '.', ''));
+    }
+
+    public function testGetView_ShowsOutstandingBalance(): void
+    {
+        $employeeId = $this->createSuppliersEmployee();
+        $this->loginAsSuppliersEmployee($employeeId);
+        $supplierId = $this->createSupplier('100.00');
+        $itemId     = $this->createTestItem(HAS_STOCK);
+
+        $receivingId = model(Receiving::class)->save_value(
+            [
+                0 => [
+                    'item_id'            => $itemId,
+                    'line'               => 0,
+                    'description'        => 'Test Item',
+                    'serialnumber'       => '',
+                    'quantity'           => 2,
+                    'receiving_quantity' => 1,
+                    'discount'           => 0,
+                    'discount_type'      => 0,
+                    'price'              => 25.00,
+                    'item_location'      => 1,
+                ],
+            ],
+            $supplierId,
+            $employeeId,
+            'outstanding',
+            'OUT-' . uniqid(),
+            'Cash',
+        );
+        $this->assertGreaterThan(0, $receivingId);
+
+        $this->assertNotFalse(model(Supplier_payment::class)->insertPayment([
+            'supplier_id'     => $supplierId,
+            'receiving_id'    => 0,
+            'amount_tendered' => '20.00',
+            'payment_date'    => date('Y-m-d H:i:s'),
+            'reference'       => 'OUT-PAY',
+            'comments'        => '',
+        ]));
+
+        $response = $this->get('/suppliers/view/' . $supplierId);
+        $response->assertSee(to_currency('130.00'));
+        $response->assertSee(lang('Suppliers.outstanding_balance'));
+        $response->assertSee(lang('Suppliers.purchases'));
+    }
+
+    public function testGetView_ShowsLabAndXrayCategoriesWhenConfigured(): void
+    {
+        $this->loginAsSuppliersEmployee($this->createSuppliersEmployee());
+        Database::connect()->table('app_config')->where('key', 'lab_category')->update(['value' => 'Lab Work']);
+        Database::connect()->table('app_config')->where('key', 'xray_category')->update(['value' => 'X-Ray Work']);
+        config(OSPOS::class)->update_settings();
+
+        $supplierId = $this->createSupplier();
+        $response   = $this->get('/suppliers/view/' . $supplierId);
+
+        $response->assertSee(lang('Suppliers.goods'));
+        $response->assertSee(lang('Suppliers.cost'));
+        $response->assertSee('Lab Work');
+        $response->assertSee('X-Ray Work');
+
+        Database::connect()->table('app_config')->where('key', 'lab_category')->update(['value' => '']);
+        Database::connect()->table('app_config')->where('key', 'xray_category')->update(['value' => '']);
+        config(OSPOS::class)->update_settings();
+    }
+
     protected function createSuppliersEmployee(): int
     {
         return $this->createEmployee(
@@ -119,7 +219,7 @@ class SuppliersControllerTest extends CIUnitTestCase
         ]);
     }
 
-    protected function createSupplier(): int
+    protected function createSupplier(string $initBalance = '0.00'): int
     {
         $personData = [
             'first_name'   => 'Pay',
@@ -133,6 +233,7 @@ class SuppliersControllerTest extends CIUnitTestCase
             'category'       => 0,
             'account_number' => null,
             'tax_id'         => '',
+            'init_balance'   => $initBalance,
         ];
 
         $this->assertTrue(model(Supplier::class)->save_supplier($personData, $supplierData));

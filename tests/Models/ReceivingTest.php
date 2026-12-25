@@ -107,4 +107,57 @@ class ReceivingTest extends CIUnitTestCase
         $this->assertTrue($deleteResult);
         $this->assertEqualsWithDelta(0.0, $this->getItemQuantity($itemId, self::LOCATION_ID), 0.001);
     }
+
+    public function testGetPurchasesBySupplier_ReturnsReceivingTotals(): void
+    {
+        $employeeId = $this->createEmployee();
+        $supplierId = $this->createSupplier();
+        $itemId     = $this->createTestItem(HAS_STOCK);
+        $receivingModel = model(Receiving::class);
+
+        $receivingId = $receivingModel->save_value(
+            $this->buildReceivingLine($itemId, 2, 12.50),
+            $supplierId,
+            $employeeId,
+            'history',
+            'HIST-' . uniqid(),
+            'Cash',
+        );
+
+        $this->assertGreaterThan(0, $receivingId);
+
+        $purchases = $receivingModel->getPurchasesBySupplier($supplierId);
+        $this->assertCount(1, $purchases);
+        $this->assertSame($receivingId, (int) $purchases[0]['receiving_id']);
+        $this->assertSame('25.00', number_format((float) $purchases[0]['total_amount'], 2, '.', ''));
+        $this->assertSame('2.00', number_format((float) $purchases[0]['quantity'], 2, '.', ''));
+    }
+
+    public function testGetTotalPurchasesBySupplier_SumsLineTotals(): void
+    {
+        $employeeId = $this->createEmployee();
+        $supplierId = $this->createSupplier();
+        $itemId     = $this->createTestItem(HAS_STOCK);
+        $receivingModel = model(Receiving::class);
+
+        $receivingModel->save_value(
+            $this->buildReceivingLine($itemId, 2, 10.00),
+            $supplierId,
+            $employeeId,
+            'first',
+            'TOT-A-' . uniqid(),
+            'Cash',
+        );
+        $receivingModel->save_value(
+            $this->buildReceivingLine($itemId, 3, 5.00),
+            $supplierId,
+            $employeeId,
+            'second',
+            'TOT-B-' . uniqid(),
+            'Cash',
+        );
+
+        $this->assertSame('35.00', $receivingModel->getTotalPurchasesBySupplier($supplierId));
+        $this->assertSame('0.00', $receivingModel->getTotalPurchasesBySupplier(0));
+    }
 }
