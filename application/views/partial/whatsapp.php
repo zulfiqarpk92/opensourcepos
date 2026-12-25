@@ -10,7 +10,10 @@ $whatsapp_i18n = array(
 	'close' => whatsapp_lang_line('common_close', 'Close'),
 	'chooseInstaller' => whatsapp_lang_line('common_whatsapp_choose_installer', 'Select installer'),
 	'noPhone' => whatsapp_lang_line('common_whatsapp_no_phone', 'Enter a mobile number, or open WhatsApp and choose a chat.'),
-	'openAnyway' => whatsapp_lang_line('common_whatsapp_open_anyway', 'Open WhatsApp without a number?')
+	'openAnyway' => whatsapp_lang_line('common_whatsapp_open_anyway', 'Open WhatsApp without a number?'),
+	'fileNote' => whatsapp_lang_line('common_whatsapp_file_note', '1 page will be sent as JPG. More than 1 page will be sent as PDF.'),
+	'preparingFile' => whatsapp_lang_line('common_whatsapp_preparing_file', 'Preparing JPG/PDF file...'),
+	'fileError' => whatsapp_lang_line('common_whatsapp_file_error', 'Could not create the receipt file.')
 );
 ?>
 <script type="text/javascript">
@@ -46,9 +49,13 @@ $whatsapp_i18n = array(
 					<label for="whatsapp_phone"><?php echo htmlspecialchars($whatsapp_i18n['phone'], ENT_QUOTES, 'UTF-8'); ?></label>
 					<input type="text" class="form-control" id="whatsapp_phone" />
 				</div>
-				<div class="form-group">
+				<div class="form-group" id="whatsapp_message_group">
 					<label for="whatsapp_message"><?php echo htmlspecialchars($whatsapp_i18n['message'], ENT_QUOTES, 'UTF-8'); ?></label>
 					<textarea class="form-control" id="whatsapp_message" rows="10"></textarea>
+				</div>
+				<div class="form-group" id="whatsapp_file_group" style="display:none;">
+					<label><?php echo htmlspecialchars(whatsapp_lang_line('common_whatsapp_file', 'File'), ENT_QUOTES, 'UTF-8'); ?></label>
+					<p class="help-block" id="whatsapp_file_note"><?php echo htmlspecialchars($whatsapp_i18n['fileNote'], ENT_QUOTES, 'UTF-8'); ?></p>
 				</div>
 				<div class="text-danger" id="whatsapp_modal_error"></div>
 			</div>

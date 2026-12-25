@@ -83,3 +83,7 @@ $lang["common_whatsapp_open"] = "Open WhatsApp";
 $lang["common_whatsapp_choose_installer"] = "Select installer";
 $lang["common_whatsapp_no_phone"] = "Enter a mobile number, or open WhatsApp and choose a chat.";
 $lang["common_whatsapp_open_anyway"] = "Open WhatsApp without a number?";
+$lang["common_whatsapp_file"] = "File";
+$lang["common_whatsapp_file_note"] = "1 page will be sent as JPG. More than 1 page will be sent as PDF.";
+$lang["common_whatsapp_preparing_file"] = "Preparing JPG/PDF file...";
+$lang["common_whatsapp_file_error"] = "Could not create the receipt file.";

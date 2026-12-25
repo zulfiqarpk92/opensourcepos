@@ -49,6 +49,39 @@
 	margin-bottom: 4px;
 }
 
+#whatsapp_capture_holder
+{
+	position: fixed;
+	left: -12000px;
+	top: 0;
+	width: 800px;
+	padding: 16px;
+	background: #ffffff !important;
+	color: #000000 !important;
+	z-index: -1;
+}
+
+#whatsapp_capture_holder,
+#whatsapp_capture_holder *
+{
+	background: #ffffff !important;
+	color: #000000 !important;
+	box-shadow: none !important;
+	text-shadow: none !important;
+}
+
+#whatsapp_capture_holder img
+{
+	background: transparent !important;
+}
+
+.whatsapp-capture-title
+{
+	font-weight: bold;
+	margin-bottom: 10px;
+	white-space: pre-line;
+}
+
 @media print
 {
 	.whatsapp-send-btn,

@@ -80,3 +80,7 @@ $lang["common_whatsapp_open"] = "واٹس ایپ کھولیں";
 $lang["common_whatsapp_choose_installer"] = "انسٹالر منتخب کریں";
 $lang["common_whatsapp_no_phone"] = "موبائل نمبر درج کریں، یا واٹس ایپ کھول کر چیٹ منتخب کریں۔";
 $lang["common_whatsapp_open_anyway"] = "بغیر نمبر کے واٹس ایپ کھولیں؟";
+$lang["common_whatsapp_file"] = "فائل";
+$lang["common_whatsapp_file_note"] = "1 صفحہ JPG میں جائے گا۔ 1 سے زیادہ صفحات PDF میں جائیں گے۔";
+$lang["common_whatsapp_preparing_file"] = "JPG/PDF فائل تیار ہو رہی ہے...";
+$lang["common_whatsapp_file_error"] = "رسید فائل نہیں بن سکی۔";
