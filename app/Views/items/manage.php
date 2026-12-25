@@ -106,6 +106,9 @@ use App\Models\Employee;
         <button id="delete" class="btn btn-default btn-sm print_hide">
             <span class="glyphicon glyphicon-trash">&nbsp;</span><?= lang('Common.delete') ?>
         </button>
+        <button id="restore" class="btn btn-default btn-sm print_hide">
+            <span class="glyphicon glyphicon-refresh">&nbsp;</span><?= lang('Common.restore') ?>
+        </button>
         <button id="bulk_edit" class="btn btn-default btn-sm modal-dlg print_hide" data-btn-submit="<?= lang('Common.submit') ?>" data-href="<?= "items/bulkEdit" ?>" title="<?= lang('Items.edit_multiple_items') ?>">
             <span class="glyphicon glyphicon-edit">&nbsp;</span><?= lang('Items.bulk_edit') ?>
         </button>

@@ -2530,4 +2530,56 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->assertStringContainsString('costPrice = (costPrice * qty) / (qty + bonusQty);', $html);
         // Fork JS samples: (100, 10, 0, 1-0) -> 90.00; (100, 10, 5, 1-0) -> 85.50; (100, 10, 5, 10-2) -> 71.25
     }
+
+    public function testGetSearch_FiltersByServiceType(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $productName = 'ProductFilter' . uniqid();
+        $serviceName = 'ServiceFilter' . uniqid();
+        $productData = $this->baseItemPostData();
+        $productData['name'] = $productName;
+        $productData['stock_type'] = (string) HAS_STOCK;
+        $serviceData = $this->baseItemPostData();
+        $serviceData['name'] = $serviceName;
+        $serviceData['stock_type'] = (string) HAS_NO_STOCK;
+        $this->assertTrue(json_decode($this->post('/items/save', $productData)->getJSON(), true)['success']);
+        $this->assertTrue(json_decode($this->post('/items/save', $serviceData)->getJSON(), true)['success']);
+
+        $productSearch = json_decode($this->get('/items/search?search=Filter&limit=50&offset=0&sort=items.name&order=asc&filters[]=has_stock')->getJSON(), true);
+        $serviceSearch = json_decode($this->get('/items/search?search=Filter&limit=50&offset=0&sort=items.name&order=asc&filters[]=non_stock')->getJSON(), true);
+
+        $productNames = array_column($productSearch['rows'], 'name');
+        $serviceNames = array_column($serviceSearch['rows'], 'name');
+        $this->assertContains($productName, $productNames);
+        $this->assertNotContains($serviceName, $productNames);
+        $this->assertContains($serviceName, $serviceNames);
+        $this->assertNotContains($productName, $serviceNames);
+    }
+
+    public function testPostRestore_RestoresDeletedItem(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $itemId = $this->createTestItem();
+        Database::connect()->table('items')->where('item_id', $itemId)->update(['deleted' => 1]);
+
+        $result = json_decode($this->post('/items/restore', ['ids' => [(string) $itemId]])->getJSON(), true);
+
+        $this->assertTrue($result['success']);
+        $saved = Database::connect()->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertSame('0', (string) $saved['deleted']);
+    }
+
+    public function testPostRestore_RejectsEmployeeWithoutItemsGrant(): void
+    {
+        $personId = $this->createEmployee();
+        $this->loginAsItemsEmployee($personId);
+        $itemId = $this->createTestItem();
+        Database::connect()->table('items')->where('item_id', $itemId)->update(['deleted' => 1]);
+
+        $response = $this->post('/items/restore', ['ids' => [(string) $itemId]]);
+
+        $this->assertNotSame(200, $response->response()->getStatusCode());
+        $saved = Database::connect()->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertSame('1', (string) $saved['deleted']);
+    }
 }

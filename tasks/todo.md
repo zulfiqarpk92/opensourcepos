@@ -322,21 +322,24 @@ calculation, shown only when `medical_pricing` is on.
 **Description:** Commits `7bc5a475c`, `6f3280129`, `b9a9bfc7c`. For restore, check master and branch `feat/restore-deleted-records` first and reuse them.
 
 **Acceptance criteria:**
-- [ ] The items list can be filtered to products or services
-- [ ] The columns the fork hid are hidden (or made toggleable)
-- [ ] A deleted item can be restored (`post*` action, permission checked)
+- [x] The items list can be filtered to products or services
+- [x] The columns the fork hid are hidden (or made toggleable)
+      Barcode, tax, and image columns default to hidden and remain switchable.
+- [x] A deleted item can be restored (`post*` action, permission checked)
+      Reused master `manage_tables.js` restore POST and `feat/restore-deleted-records` `undelete_list()`. Fork bulk-edit undelete checkbox was not ported.
 
 **Verification:**
-- [ ] `ItemsControllerTest`: `testGetSearch_FiltersByServiceType`, `testPostRestore_RestoresDeletedItem`
-- [ ] SV
+- [x] `ItemsControllerTest`: `testGetSearch_FiltersByServiceType`, `testPostRestore_RestoresDeletedItem`
+- [x] SV. Full suite 25 Dec 2026: 5467 tests, 8717 assertions, 0 failures.
 
 **Dependencies:** Checkpoint 1
 **Files likely touched:** `app/Controllers/Items.php`, `app/Models/Item.php`, `app/Helpers/tabular_helper.php`, `app/Views/items/manage.php`, `app/Language/en/Items.php`
 **Estimated scope:** M
 
 ## Checkpoint 2
-- [ ] All tests pass; settings and items flows work in the browser
-- [ ] `PORT_CHECKLIST.md` updated
+- [x] All tests pass; settings and items flows work in the browser
+      Full suite 25 Dec 2026: 5467 tests, 8717 assertions, 0 failures. Settings and items flows verified over HTTP on `:8080` (login form action still points at `http://localhost/login` without the published port).
+- [x] `PORT_CHECKLIST.md` updated
 
 ---
 

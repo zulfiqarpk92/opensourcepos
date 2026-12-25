@@ -145,7 +145,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 - [x] T12 Small sale/item fixes (return invoice number, CSV import duplicates) — dropped; master already behaves correctly
 - [x] T13 Item wholesale price
 - [x] T14 Item medical pricing fields
-- [ ] T15 Items list: product/service filter, hidden columns, restore deleted
+- [x] T15 Items list: product/service filter, hidden columns, restore deleted
 ### Checkpoint 2
 
 ### Phase 3: Suppliers and customers

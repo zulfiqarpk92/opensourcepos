@@ -50,6 +50,7 @@ function transform_headers(array $headers, bool $readonly = false, bool $editabl
             'checkbox'   => $element['checkbox'] ?? false,
             'class'      => isset($element['checkbox']) || preg_match('(^$|&nbsp)', current($element)) ? 'print_hide' : '',
             'sorter'     => $element['sorter'] ?? '',
+            'visible'    => $element['visible'] ?? true,
         ];
     }
 
@@ -388,7 +389,7 @@ function item_headers(): array
 {
     return [
         ['items.item_id' => lang('Common.id')],
-        ['item_number'   => lang('Items.item_number')],
+        ['item_number'   => lang('Items.item_number'), 'visible' => false],
         ['name'          => lang('Items.name')],
         ['category'      => lang('Items.category')],
         ['company_name'  => lang('Suppliers.company_name')],
@@ -434,12 +435,12 @@ function getItemsManageTableHeaders(): string
     $headers = item_headers();
 
     if ($config['use_destination_based_tax']) {
-        $headers[] = ['tax_percents' => lang('Items.tax_category'), 'sortable' => false];
+        $headers[] = ['tax_percents' => lang('Items.tax_category'), 'sortable' => false, 'visible' => false];
     } else {
-        $headers[] = ['tax_percents' => lang('Items.tax_percents'), 'sortable' => false];
+        $headers[] = ['tax_percents' => lang('Items.tax_percents'), 'sortable' => false, 'visible' => false];
     }
 
-    $headers[] = ['item_pic' => lang('Items.image'), 'sortable' => false];
+    $headers[] = ['item_pic' => lang('Items.image'), 'sortable' => false, 'visible' => false];
 
     foreach ($definitionsWithTypes as $definitionId => $definitionInfo) {
         $headers[] = [$definitionId => $definitionInfo['name'], 'sortable' => true];

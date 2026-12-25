@@ -421,6 +421,12 @@ class Item extends Model
 
         $idBuilder->where('items.deleted', $filters['is_deleted']);
 
+        if (!empty($filters['has_stock'])) {
+            $idBuilder->where('items.stock_type', HAS_STOCK);
+        }
+        if (!empty($filters['non_stock'])) {
+            $idBuilder->where('items.stock_type', HAS_NO_STOCK);
+        }
         if ($filters['empty_upc']) {
             $idBuilder->where('item_number', null);
         }
@@ -949,6 +955,18 @@ class Item extends Model
         $this->db->transComplete();
 
         return $this->db->transStatus();
+    }
+
+    public function undelete_list(array $itemIds): bool
+    {
+        if ($itemIds === []) {
+            return false;
+        }
+
+        $builder = $this->db->table('items');
+        $builder->whereIn('item_id', $itemIds);
+
+        return $builder->update(['deleted' => 0]);
     }
 
     public function get_search_suggestion_format(?string $seed = null): string

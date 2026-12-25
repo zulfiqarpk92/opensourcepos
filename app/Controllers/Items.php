@@ -84,6 +84,8 @@ class Items extends Secure_Controller
 
         // Filters that will be loaded in the multiselect dropdown
         $data['filters'] = [
+            'has_stock'      => lang('Items.has_stock'),
+            'non_stock'      => lang('Items.non_stock'),
             'empty_upc'      => lang('Items.empty_upc_items'),
             'low_inventory'  => lang('Items.low_inventory_items'),
             'is_serialized'  => lang('Items.serialized_items'),
@@ -153,6 +155,8 @@ class Items extends Secure_Controller
             'start_date'        => $this->request->getGet('start_date'),
             'end_date'          => $this->request->getGet('end_date'),
             'stock_location_id' => $this->item_lib->get_item_location(),
+            'has_stock'         => false,
+            'non_stock'         => false,
             'empty_upc'         => false,
             'low_inventory'     => false,
             'is_serialized'     => false,
@@ -164,6 +168,8 @@ class Items extends Secure_Controller
         ];
 
         $allowedFilters = [
+            'has_stock',
+            'non_stock',
             'empty_upc',
             'low_inventory',
             'is_serialized',
@@ -1211,6 +1217,28 @@ class Items extends Secure_Controller
         } else {
             return $this->response->setJSON(['success' => false, 'message' => lang('Items.cannot_be_deleted')]);
         }
+    }
+
+    public function postRestore(): ResponseInterface
+    {
+        $employeeId = (int) $this->employee->get_logged_in_employee_info()->person_id;
+        if (!$this->employee->has_module_grant('items', $employeeId)) {
+            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Items.not_authorized')]);
+        }
+
+        $itemIds = $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT) ?? [];
+        if (!is_array($itemIds)) {
+            $itemIds = [$itemIds];
+        }
+        $itemIds = array_values(array_filter(array_map('intval', $itemIds)));
+
+        if ($itemIds !== [] && $this->item->undelete_list($itemIds)) {
+            $message = lang('Items.successful_restored') . ' ' . count($itemIds) . ' ' . lang('Items.one_or_multiple');
+
+            return $this->response->setJSON(['success' => true, 'message' => $message]);
+        }
+
+        return $this->response->setJSON(['success' => false, 'message' => lang('Items.unsuccessfully_restored')]);
     }
 
     /**
