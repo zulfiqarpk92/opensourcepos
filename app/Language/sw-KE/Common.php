@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Umetafuta',
     'state'                          => 'Jimbo',
     'submit'                         => 'Wasilisha',
+    'total'                          => '',
     'total_spent'                    => 'Jumla Iliyotumika',
     'unknown'                        => 'Haijulikani',
     'view_recent_sales'              => 'Angalia Mauzo ya Hivi Karibuni',

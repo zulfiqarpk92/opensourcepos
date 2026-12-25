@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'தேடியது',
     'state'                          => 'மாநிலம்',
     'submit'                         => 'சமர்ப்பிக்கவும்',
+    'total'                          => '',
     'total_spent'                    => 'மொத்த செலவு',
     'unknown'                        => 'தெரியவில்லை',
     'view_recent_sales'              => 'சமீபத்திய விற்பனையைக் காண்க',

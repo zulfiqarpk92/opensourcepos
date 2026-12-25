@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Tražili',
     'state'                          => 'Država',
     'submit'                         => 'Prihvati',
+    'total'                          => '',
     'total_spent'                    => '',
     'unknown'                        => '',
     'view_recent_sales'              => 'Pogledaj nedavne prodaje',

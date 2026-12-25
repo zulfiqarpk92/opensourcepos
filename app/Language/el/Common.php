@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Αναζητήσατε για',
     'state'                          => 'Περιοχή/Νομός',
     'submit'                         => 'Καταχώριση',
+    'total'                          => '',
     'total_spent'                    => 'Σύνολο εξόδων',
     'unknown'                        => 'Άγνωστο',
     'view_recent_sales'              => 'Εμφάνιση Πρόσφατων Πωλήσεων',

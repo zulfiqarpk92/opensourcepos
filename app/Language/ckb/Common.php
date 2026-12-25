@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'گەڕان بەدوای',
     'state'                          => 'دۆخ',
     'submit'                         => 'ناردن',
+    'total'                          => '',
     'total_spent'                    => 'کۆی گشتی خەرجکراو',
     'unknown'                        => 'نەزاندراو',
     'view_recent_sales'              => 'بینینی فرۆشتنی ئەم دواییە',

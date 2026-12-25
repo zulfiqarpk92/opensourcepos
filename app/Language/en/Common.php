@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Searched for',
     'state'                          => 'State',
     'submit'                         => 'Submit',
+    'total'                          => 'Total',
     'total_spent'                    => 'Total Spent',
     'unknown'                        => 'Unknown',
     'view_recent_sales'              => 'View Recent Sales',

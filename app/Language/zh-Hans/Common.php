@@ -71,6 +71,7 @@ return [
     'searched_for'                   => '查找',
     'state'                          => '省',
     'submit'                         => '提交',
+    'total'                          => '',
     'total_spent'                    => '总支出',
     'unknown'                        => '未知',
     'view_recent_sales'              => '查看最近的销售情况',

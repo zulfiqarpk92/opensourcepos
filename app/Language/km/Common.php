@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'ស្វែងរក',
     'state'                          => 'រដ្ឋ',
     'submit'                         => 'បញ្ជូន',
+    'total'                          => '',
     'total_spent'                    => 'ចំណាយសរុប',
     'unknown'                        => 'មិនស្គាល់',
     'view_recent_sales'              => 'មើលការលក់ថ្មីៗ',

@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'ვეძებდი',
     'state'                          => 'შტატი',
     'submit'                         => '',
+    'total'                          => '',
     'total_spent'                    => '',
     'unknown'                        => 'უცნობი',
     'view_recent_sales'              => '',

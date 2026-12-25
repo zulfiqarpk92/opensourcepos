@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Recherché',
     'state'                          => 'État',
     'submit'                         => 'Valider',
+    'total'                          => '',
     'total_spent'                    => 'Dépenses totales',
     'unknown'                        => 'Inconnu(e)',
     'view_recent_sales'              => 'Voir ventes récentes',

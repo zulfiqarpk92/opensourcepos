@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Axtarıldı',
     'state'                          => 'Əyalət',
     'submit'                         => 'Təsdiqlə',
+    'total'                          => '',
     'total_spent'                    => 'Cəmi Xərclənən',
     'unknown'                        => 'Naməlum',
     'view_recent_sales'              => 'Son Satışlara Bax',

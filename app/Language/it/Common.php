@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Cercato per',
     'state'                          => 'Provincia',
     'submit'                         => 'Invia',
+    'total'                          => '',
     'total_spent'                    => 'Totale spesa',
     'unknown'                        => 'Sconosciuto',
     'view_recent_sales'              => 'Mostra Vendite Recenti',

@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'ຊອກຫາສຳຫຼັບ',
     'state'                          => 'ສະຖານະ',
     'submit'                         => 'ສົ່ງ',
+    'total'                          => '',
     'total_spent'                    => 'ຍອດການໃຊ້ຈ່າຍທັງໝົດ',
     'unknown'                        => 'ບໍ່ຮູ້',
     'view_recent_sales'              => 'ເບິ່ງການຂາຍລ່າສຸດ',

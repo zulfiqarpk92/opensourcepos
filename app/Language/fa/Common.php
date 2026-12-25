@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'جستجو شد',
     'state'                          => 'دولت',
     'submit'                         => 'ارسال',
+    'total'                          => '',
     'total_spent'                    => 'جمع هزینه',
     'unknown'                        => 'ناشناس',
     'view_recent_sales'              => 'مشاهده فروش اخیر',

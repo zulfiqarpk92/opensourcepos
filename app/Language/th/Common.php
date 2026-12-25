@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'การค้นหา',
     'state'                          => 'จังหวัด',
     'submit'                         => 'ส่งข้อมูล',
+    'total'                          => '',
     'total_spent'                    => 'ยอดสั่งซื้อทั้งหมด',
     'unknown'                        => 'ไม่ทราบ',
     'view_recent_sales'              => 'การขายล่าสุด',

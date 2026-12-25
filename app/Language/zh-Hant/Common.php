@@ -71,6 +71,7 @@ return [
     'searched_for'                   => '查找',
     'state'                          => '州',
     'submit'                         => '送出',
+    'total'                          => '',
     'total_spent'                    => '總花費',
     'unknown'                        => '不明',
     'view_recent_sales'              => '最新的消售資訊',

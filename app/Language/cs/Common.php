@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Hledat',
     'state'                          => 'Stát',
     'submit'                         => 'Odeslat',
+    'total'                          => '',
     'total_spent'                    => 'Celkem utraceno',
     'unknown'                        => 'Neznámý',
     'view_recent_sales'              => 'Zobrazit nedávné prodeje',

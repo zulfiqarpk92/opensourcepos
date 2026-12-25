@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Mencari untuk',
     'state'                          => 'Provinsi',
     'submit'                         => 'Kirim',
+    'total'                          => '',
     'total_spent'                    => 'Total',
     'unknown'                        => 'Tidak diketahui',
     'view_recent_sales'              => 'Lihat Penjualan Terkini',

@@ -3,6 +3,8 @@
  * @var string $controller_name
  * @var object $person_info
  * @var array $categories
+ * @var array $payments
+ * @var array $payment_headers
  */
 ?>
 
@@ -10,7 +12,19 @@
 <ul id="error_message_box" class="error_message_box"></ul>
 
 <?= form_open("$controller_name/save/$person_info->person_id", ['id' => 'supplier_form', 'class' => 'form-horizontal']) ?>
-    <fieldset id="supplier_basic_info">
+    <?php if ((int) $person_info->person_id > 0) { ?>
+    <ul class="nav nav-tabs nav-justified" data-tabs="tabs">
+        <li class="active" role="presentation">
+            <a data-toggle="tab" href="#supplier_basic_info"><?= lang('Common.edit') ?></a>
+        </li>
+        <li role="presentation">
+            <a data-toggle="tab" href="#supplier_payments"><?= lang('Suppliers.payments') ?></a>
+        </li>
+    </ul>
+    <div class="tab-content">
+        <div class="tab-pane fade in active" id="supplier_basic_info">
+    <?php } ?>
+    <fieldset id="supplier_basic_info_fields">
 
         <div class="form-group form-group-sm">
             <?= form_label(lang('Suppliers.company_name'), 'company_name', ['class' => 'control-label col-xs-3 text-danger required']) ?>
@@ -70,9 +84,68 @@
         </div>
 
     </fieldset>
+    <?php if ((int) $person_info->person_id > 0) { ?>
+        </div>
+        <div class="tab-pane" id="supplier_payments">
+            <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                    <tr>
+                        <?php foreach ($payment_headers as $header) { ?>
+                            <th><?= esc($header) ?></th>
+                        <?php } ?>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($payments as $payment) { ?>
+                        <tr>
+                            <?php foreach (array_keys($payment_headers) as $prop) { ?>
+                                <td><?= esc((string) ($payment[$prop] ?? '')) ?></td>
+                            <?php } ?>
+                            <td>
+                                <?php if ($payment['id'] !== '') { ?>
+                                    <a href="javascript:void(0)" onclick="removePayment(<?= (int) $payment['id'] ?>)">
+                                        <i class="glyphicon glyphicon-trash text-danger"></i>
+                                    </a>
+                                <?php } ?>
+                            </td>
+                        </tr>
+                    <?php } ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <?php } ?>
 <?= form_close() ?>
 
 <script type="text/javascript">
+    function removePayment(paymentId) {
+        if (confirm(<?= json_encode(lang('Suppliers.confirm_delete_payment'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)) {
+            $.post("<?= esc($controller_name) ?>/deletePayment/" + paymentId, {}, function(response) {
+                if (!response.success) {
+                    $.notify(response.message, { type: 'danger' });
+                    return;
+                }
+
+                let paymentRows = '';
+                $.each(response.payments, function(index, payment) {
+                    paymentRows += '<tr>';
+                    <?php foreach (array_keys($payment_headers) as $prop) { ?>
+                    paymentRows += '<td>' + $('<div>').text(payment[<?= json_encode($prop) ?>] ? payment[<?= json_encode($prop) ?>] : '').html() + '</td>';
+                    <?php } ?>
+                    if (payment.id) {
+                        paymentRows += '<td><a href="javascript:void(0)" onclick="removePayment(' + payment.id + ')"><i class="glyphicon glyphicon-trash text-danger"></i></a></td>';
+                    } else {
+                        paymentRows += '<td></td>';
+                    }
+                    paymentRows += '</tr>';
+                });
+                $('#supplier_payments tbody').html(paymentRows);
+                $.notify(response.message, { type: 'success' });
+            }, 'json');
+        }
+    }
+
     // Validation and submit handling
     $(document).ready(function() {
         $('#supplier_form').validate($.extend({

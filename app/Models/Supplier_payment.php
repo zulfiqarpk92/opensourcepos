@@ -34,6 +34,16 @@ class Supplier_payment extends Model
         return $this->db->table('suppliers_payments')->where('supplier_payment_id', $paymentId)->delete();
     }
 
+    public function getPayment(int $paymentId): ?array
+    {
+        $row = $this->db->table('suppliers_payments')
+            ->where('supplier_payment_id', $paymentId)
+            ->get()
+            ->getRowArray();
+
+        return $row ?: null;
+    }
+
     public function getBySupplier(int $supplierId): array
     {
         return $this->db->table('suppliers_payments')

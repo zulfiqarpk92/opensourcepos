@@ -350,12 +350,12 @@ calculation, shown only when `medical_pricing` is on.
 **Description:** Commits `0f287faee`, `c293c4ad0`, `f763cae07`. Add-payment dialog on the supplier, payment list, delete payment.
 
 **Acceptance criteria:**
-- [ ] `Suppliers::getAddPayment($id)` shows the dialog; `postAddPayment` saves through `Supplier_payment`; `postDeletePayment` deletes (POST, permission checked)
-- [ ] Amounts are parsed with `parse_decimals()` once and stored as canonical decimals
+- [x] `Suppliers::getAddPayment($id)` shows the dialog; `postAddPayment` saves through `Supplier_payment`; `postDeletePayment` deletes (POST, permission checked)
+- [x] Amounts are parsed with `parse_decimals()` once and stored as canonical decimals
 
 **Verification:**
-- [ ] New/extended `tests/Controllers/SuppliersControllerTest.php`: `testPostAddPayment_SavesPayment`, `testPostAddPayment_RejectsNegativeAmount`, `testPostDeletePayment_RequiresPost`
-- [ ] SV
+- [x] New/extended `tests/Controllers/SuppliersControllerTest.php`: `testPostAddPayment_SavesPayment`, `testPostAddPayment_RejectsNegativeAmount`, `testPostDeletePayment_RequiresPost`
+- [x] SV. Full suite 25 Dec 2026: 5470 tests, 8770 assertions, 0 failures.
 
 **Dependencies:** T7
 **Files likely touched:** `app/Controllers/Suppliers.php`, `app/Views/suppliers/add_payment.php`, `app/Language/en/Suppliers.php`, test

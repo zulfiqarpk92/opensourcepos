@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Gescuht nach',
     'state'                          => 'BL/Kanton',
     'submit'                         => 'Senden',
+    'total'                          => '',
     'total_spent'                    => 'Gesamtausgaben',
     'unknown'                        => 'Unbekannt',
     'view_recent_sales'              => 'Letzte Verkäufe',

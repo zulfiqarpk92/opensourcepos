@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'חיפוש עבור',
     'state'                          => 'מדינה',
     'submit'                         => 'שלח',
+    'total'                          => '',
     'total_spent'                    => 'ההוצאה הכוללת',
     'unknown'                        => 'לא ידוע',
     'view_recent_sales'              => 'הצג מכירות אחרונות',

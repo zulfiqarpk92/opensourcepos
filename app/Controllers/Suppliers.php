@@ -3,17 +3,23 @@
 namespace App\Controllers;
 
 use App\Models\Supplier;
+use App\Models\Supplier_payment;
 use CodeIgniter\HTTP\ResponseInterface;
+use Config\OSPOS;
 
 class Suppliers extends Persons
 {
     private Supplier $supplier;
+    private Supplier_payment $supplierPayment;
+    private array $config;
 
     public function __construct()
     {
         parent::__construct('suppliers');
 
-        $this->supplier = model(Supplier::class);
+        $this->supplier        = model(Supplier::class);
+        $this->supplierPayment = model(Supplier_payment::class);
+        $this->config          = config(OSPOS::class)->settings;
     }
 
     public function getIndex(): string
@@ -89,8 +95,122 @@ class Suppliers extends Persons
         }
         $data['person_info'] = $info;
         $data['categories'] = $this->supplier->get_categories();
+        $data['payment_headers'] = [
+            'payment_time'    => lang('Suppliers.payment_time'),
+            'receiving_id'    => lang('Suppliers.receiving_id'),
+            'amount_tendered' => lang('Suppliers.amount'),
+            'reference'       => lang('Suppliers.reference'),
+            'comments'        => lang('Common.comments'),
+        ];
+        $data['payments'] = (int) $supplier_id > 0 ? $this->formatSupplierPayments((int) $supplier_id) : [];
 
         return view("suppliers/form", $data);
+    }
+
+    public function getAddPayment(int $supplierId = NEW_ENTRY): string
+    {
+        $data['person_info'] = $this->supplier->getInfo($supplierId);
+
+        return view('suppliers/add_payment', $data);
+    }
+
+    public function postAddPayment(int $supplierId = NEW_ENTRY): ResponseInterface
+    {
+        $employeeId = (int) $this->employee->get_logged_in_employee_info()->person_id;
+        if (!$this->employee->has_module_grant('suppliers', $employeeId)) {
+            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Suppliers.error_adding_payment')]);
+        }
+
+        $info = $this->supplier->getInfo($supplierId);
+        $companyName = esc((string) ($info->company_name ?? ''));
+        $amount = parse_decimals((string) $this->request->getPost('amount_tendered'));
+        $paymentDate = date_create_from_format(
+            $this->config['dateformat'] . ' ' . $this->config['timeformat'],
+            (string) $this->request->getPost('payment_date', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
+        );
+
+        if (!$this->supplier->exists($supplierId) || $amount === false || (float) $amount <= 0.0 || $paymentDate === false) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => lang('Suppliers.error_adding_payment') . ' ' . $companyName,
+                'id'      => $supplierId,
+            ]);
+        }
+
+        $paymentId = $this->supplierPayment->insertPayment([
+            'supplier_id'     => $supplierId,
+            'receiving_id'    => 0,
+            'amount_tendered' => number_format((float) $amount, 2, '.', ''),
+            'payment_date'    => $paymentDate->format('Y-m-d H:i:s'),
+            'reference'       => $this->request->getPost('reference', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
+            'comments'        => $this->request->getPost('comments', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
+        ]);
+
+        if ($paymentId === false) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => lang('Suppliers.error_adding_payment') . ' ' . $companyName,
+                'id'      => $supplierId,
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'message' => lang('Suppliers.successful_adding_payment') . ' ' . $companyName,
+            'id'      => $supplierId,
+        ]);
+    }
+
+    public function postDeletePayment(int $paymentId = 0): ResponseInterface
+    {
+        $employeeId = (int) $this->employee->get_logged_in_employee_info()->person_id;
+        if (!$this->employee->has_module_grant('suppliers', $employeeId)) {
+            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Suppliers.error_deleting_payment')]);
+        }
+
+        $payment = $this->supplierPayment->getPayment($paymentId);
+        if ($payment === null || !$this->supplierPayment->deletePayment($paymentId)) {
+            return $this->response->setJSON([
+                'success'  => false,
+                'message'  => lang('Suppliers.error_deleting_payment'),
+                'payments' => [],
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'success'  => true,
+            'message'  => lang('Suppliers.successful_deleting_payment'),
+            'payments' => $this->formatSupplierPayments((int) $payment['supplier_id']),
+        ]);
+    }
+
+    private function formatSupplierPayments(int $supplierId): array
+    {
+        $payments = [];
+        $paymentsTotal = 0.0;
+
+        foreach ($this->supplierPayment->getBySupplier($supplierId) as $payment) {
+            $payments[] = [
+                'id'              => $payment['supplier_payment_id'],
+                'payment_time'    => to_datetime(strtotime($payment['payment_date'])),
+                'receiving_id'    => $payment['receiving_id'],
+                'amount_tendered' => to_currency($payment['amount_tendered']),
+                'reference'       => $payment['reference'],
+                'comments'        => $payment['comments'],
+            ];
+            $paymentsTotal += (float) $payment['amount_tendered'];
+        }
+
+        $payments[] = [
+            'id'              => '',
+            'payment_time'    => lang('Common.total'),
+            'receiving_id'    => '',
+            'amount_tendered' => to_currency($paymentsTotal),
+            'reference'       => '',
+            'comments'        => '',
+        ];
+
+        return $payments;
     }
 
     /**

@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Søgt efter',
     'state'                          => 'Stat',
     'submit'                         => 'Indsend',
+    'total'                          => '',
     'total_spent'                    => 'Samlet brugt',
     'unknown'                        => 'Ukendt',
     'view_recent_sales'              => 'Se seneste salg',

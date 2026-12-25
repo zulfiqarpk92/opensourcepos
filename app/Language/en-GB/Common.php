@@ -71,6 +71,7 @@ return [
     'searched_for'                   => '',
     'state'                          => 'County',
     'submit'                         => '',
+    'total'                          => '',
     'total_spent'                    => '',
     'unknown'                        => '',
     'view_recent_sales'              => '',

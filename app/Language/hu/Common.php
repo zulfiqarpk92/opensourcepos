@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Keresett',
     'state'                          => 'Megye',
     'submit'                         => 'Elküld',
+    'total'                          => '',
     'total_spent'                    => '',
     'unknown'                        => '',
     'view_recent_sales'              => 'Eladások megtekintése',

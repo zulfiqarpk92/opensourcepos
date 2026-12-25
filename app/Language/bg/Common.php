@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Търсене за',
     'state'                          => 'Щат',
     'submit'                         => 'Изпращане',
+    'total'                          => '',
     'total_spent'                    => 'Общо изразходвани',
     'unknown'                        => 'Неизвестен',
     'view_recent_sales'              => 'Преглед на последните продажби',

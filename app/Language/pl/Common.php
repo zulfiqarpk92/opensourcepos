@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Szukano',
     'state'                          => 'Status',
     'submit'                         => 'Wyślij',
+    'total'                          => '',
     'total_spent'                    => 'Całkowite wydatki',
     'unknown'                        => 'Nieznany',
     'view_recent_sales'              => 'Wyświetl ostatnie sprzedaże',

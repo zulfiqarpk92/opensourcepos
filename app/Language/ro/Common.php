@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Căutat pentru',
     'state'                          => 'Regiune',
     'submit'                         => 'Trimite',
+    'total'                          => '',
     'total_spent'                    => 'Total cheltuit',
     'unknown'                        => 'Necunoscut',
     'view_recent_sales'              => 'Vezi vânzările recente',

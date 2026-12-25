@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Tìm kiếm bằng',
     'state'                          => 'Tỉnh',
     'submit'                         => 'Gửi',
+    'total'                          => '',
     'total_spent'                    => 'Trả tổng cộng',
     'unknown'                        => 'Chưa biết',
     'view_recent_sales'              => 'Hiển thị danh sách bán hàng gần đây',

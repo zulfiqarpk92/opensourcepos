@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'بحث عن',
     'state'                          => 'المحافظة',
     'submit'                         => 'حفظ',
+    'total'                          => '',
     'total_spent'                    => 'مجموع الصرف',
     'unknown'                        => 'غير معروف',
     'view_recent_sales'              => 'عرض أحدث المبيعات',

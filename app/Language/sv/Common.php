@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Sök efter',
     'state'                          => 'Län',
     'submit'                         => 'Spara',
+    'total'                          => '',
     'total_spent'                    => 'Totalt spenderat',
     'unknown'                        => 'Okänt',
     'view_recent_sales'              => 'Visa senaste försäljningar',

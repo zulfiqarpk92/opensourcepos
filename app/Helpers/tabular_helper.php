@@ -343,6 +343,8 @@ function get_suppliers_manage_table_headers(): string
         $headers[] = ['messages' => ''];
     }
 
+    $headers[] = ['add_payment' => '', 'sortable' => false];
+
     return transform_headers($headers);
 }
 
@@ -373,6 +375,15 @@ function get_supplier_data_row(object $supplier): array
                     'title'           => lang('Messages.sms_send'),
                 ]
             ),
+        'add_payment'      => anchor(
+            "$controller/addPayment/$supplier->person_id",
+            '<span class="glyphicon glyphicon-plus"></span>',
+            [
+                'class'           => 'modal-dlg',
+                'data-btn-submit' => lang('Common.submit'),
+                'title'           => lang('Suppliers.add_payment'),
+            ]
+        ),
         'edit'             => anchor(
             "$controller/view/$supplier->person_id",
             '<span class="glyphicon glyphicon-edit"></span>',

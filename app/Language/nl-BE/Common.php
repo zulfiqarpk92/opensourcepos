@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Gezocht op',
     'state'                          => 'Provincie',
     'submit'                         => 'Verzend',
+    'total'                          => '',
     'total_spent'                    => 'Totaal uitgegeven',
     'unknown'                        => 'Onbekend',
     'view_recent_sales'              => 'Bekijk recente verkoop',

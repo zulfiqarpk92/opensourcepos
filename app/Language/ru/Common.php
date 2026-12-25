@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Найдено',
     'state'                          => 'Регион',
     'submit'                         => 'Сохранить',
+    'total'                          => '',
     'total_spent'                    => 'Всего потрачено',
     'unknown'                        => 'Неизвестно',
     'view_recent_sales'              => 'Посмотреть недавние продажи',

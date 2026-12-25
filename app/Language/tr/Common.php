@@ -71,6 +71,7 @@ return [
     'searched_for'                   => 'Şu arandı:',
     'state'                          => 'Bölge',
     'submit'                         => 'Onayla',
+    'total'                          => '',
     'total_spent'                    => 'Toplam Harcama',
     'unknown'                        => 'Bilinmeyen',
     'view_recent_sales'              => 'Yeni satışları göster',
