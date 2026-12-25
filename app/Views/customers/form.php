@@ -10,6 +10,7 @@
  * @var array $config
  * @var array $payments
  * @var array $payment_headers
+ * @var string $closing_balance
  */
 ?>
 
@@ -109,6 +110,27 @@
                         ]) ?>
                     </div>
                 </div>
+
+                <div class="form-group form-group-sm">
+                    <?= form_label(lang('Common.init_balance'), 'init_balance', ['class' => 'control-label col-xs-3']) ?>
+                    <div class="col-xs-4">
+                        <?= form_input([
+                            'name'  => 'init_balance',
+                            'id'    => 'init_balance',
+                            'class' => 'form-control input-sm',
+                            'value' => $person_info->init_balance ?? '0.00',
+                        ]) ?>
+                    </div>
+                </div>
+
+                <?php if ((int) $person_info->person_id > 0) { ?>
+                    <div class="form-group form-group-sm">
+                        <?= form_label(lang('Common.balance'), 'closing_balance', ['class' => 'control-label col-xs-3']) ?>
+                        <div class="col-xs-4">
+                            <p class="form-control-static" id="closing_balance"><?= esc($closing_balance) ?></p>
+                        </div>
+                    </div>
+                <?php } ?>
 
                 <div class="form-group form-group-sm">
                     <?= form_label(lang('Customers.tax_id'), 'tax_id', ['class' => 'control-label col-xs-3']) ?>

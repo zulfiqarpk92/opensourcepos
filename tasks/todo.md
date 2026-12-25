@@ -401,12 +401,12 @@ calculation, shown only when `medical_pricing` is on.
 field and a closing-balance calculation used by the receipt (T26) and statements (T35).
 
 **Acceptance criteria:**
-- [ ] `init_balance` saves on the customer form
-- [ ] `Customer::get_closing_balance($id, ?$asOf)` = opening + completed sales totals − payments; it pre-aggregates `sales_items` and `sales_payments` separately
+- [x] `init_balance` saves on the customer form
+- [x] `Customer::get_closing_balance($id, ?$asOf)` = opening + completed sales totals − payments; it pre-aggregates `sales_items` and `sales_payments` separately
 
 **Verification:**
-- [ ] Model test with fixture data: `testGetClosingBalance_CombinesOpeningSalesAndPayments`
-- [ ] SV
+- [x] Model test with fixture data: `testGetClosingBalance_CombinesOpeningSalesAndPayments`
+- [x] SV. Full suite 25 Dec 2026: 5478 tests, 8812 assertions, 0 failures.
 
 **Dependencies:** T8, T18
 **Files likely touched:** `app/Controllers/Customers.php`, `app/Models/Customer.php`, `app/Views/customers/form.php`, test

@@ -175,7 +175,10 @@ class Customers extends Persons
             'amount_tendered' => lang('Customers.amount'),
             'reference'       => lang('Customers.reference'),
         ];
-        $data['payments'] = (int) $customerId > 0 ? $this->formatCustomerPayments((int) $customerId) : [];
+        $data['payments']        = (int) $customerId > 0 ? $this->formatCustomerPayments((int) $customerId) : [];
+        $data['closing_balance'] = (int) $customerId > 0
+            ? to_currency($this->customer->get_closing_balance((int) $customerId))
+            : to_currency('0.00');
 
         Events::trigger('customer_loaded', $customerId, []);
 
@@ -256,6 +259,18 @@ class Customers extends Persons
         ]);
     }
 
+    private function parsedInitBalance(): string
+    {
+        $raw = $this->request->getPost('init_balance');
+        if ($raw === null || $raw === '') {
+            return '0.00';
+        }
+
+        $parsed = parse_decimals((string) $raw);
+
+        return $parsed === false ? '0.00' : number_format((float) $parsed, 2, '.', '');
+    }
+
     private function formatCustomerPayments(int $customerId): array
     {
         $payments      = [];
@@ -324,6 +339,7 @@ class Customers extends Persons
             'date'              => $dateFormatter->format('Y-m-d H:i:s'),
             'employee_id'       => $this->request->getPost('employee_id', FILTER_SANITIZE_NUMBER_INT),
             'sales_tax_code_id' => $this->request->getPost('sales_tax_code_id') == '' ? null : $this->request->getPost('sales_tax_code_id', FILTER_SANITIZE_NUMBER_INT),
+            'init_balance'      => $this->parsedInitBalance(),
         ];
 
         if ($this->customer->saveCustomer($personData, $customerData, $customerId)) {

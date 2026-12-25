@@ -33,7 +33,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/config/migration.php` | app/Libraries/MY_Migration.php | T5 | ported | CI3 migration_version 20260831000000 is clamped in T5 |
 | `application/config/routes.php` | app/Config/Routes.php | T32, T39 | todo | Specific report routes before catch-alls |
 | `application/controllers/Config.php` | app/Controllers/Config.php | T11 | ported | Settings; cleanup_db/restore_db dropped |
-| `application/controllers/Customers.php` | app/Controllers/Customers.php | T18, T19 | todo | T18 customer payment screens done. Remaining: opening balance |
+| `application/controllers/Customers.php` | app/Controllers/Customers.php | T18, T19 | ported | Customer payments, opening balance, and closing balance |
 | `application/controllers/Expenses.php` | app/Controllers/Expenses.php | T27 | todo | Monthly expense flag |
 | `application/controllers/Items.php` | app/Controllers/Items.php | T12, T13, T14, T15 | ported | T12 dropped: master already rejects a repeated CSV barcode. T13 wholesale save/import done. T14 medical pricing save done. T15 product/service filters and postRestore done |
 | `application/controllers/Labors.php` | app/Controllers/Labors.php | T29 | todo | Labors controller |
@@ -49,7 +49,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/language/en-GB/common_lang.php` | app/Language/en-GB/Common.php | T4, T16, T17 | ported | T16 total stub added. T17 starting balance and balance stubs added |
 | `application/language/en-GB/items_lang.php` | app/Language/en-GB/Items.php | T4, T13, T15 | ported | T13 wholesale stub added. T15 product/service and restore stubs added |
 | `application/language/en-GB/reports_lang.php` | app/Language/en-GB/Reports.php | T4, T32 | todo | Report date-range strings |
-| `application/language/en-US/common_lang.php` | app/Language/en/Common.php | T16, T17, T19 | todo | T16 total label added. T17 starting balance and balance labels added. Remaining: customer balance labels |
+| `application/language/en-US/common_lang.php` | app/Language/en/Common.php | T16, T17, T19 | ported | T16 total label added. T17 starting balance and balance labels added. T19 reuses those labels on the customer form |
 | `application/language/en-US/config_lang.php` | app/Language/en/Config.php | T11 | ported | Settings labels |
 | `application/language/en-US/items_lang.php` | app/Language/en/Items.php | T13, T14, T15 | ported | T13 wholesale labels done. T14 medical pricing labels done. T15 product/service and restore labels done |
 | `application/language/en-US/labors_lang.php` | app/Language/en/Labors.php | T28 | todo | Labors catalog |
@@ -73,14 +73,14 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/migrations/sqlscripts/3.3.2_supplierpayment.sql` | app/Database/Migrations/20261218000001_RayyanSupplierPayments.php | T7 | ported | Source SQL missing comma between KEY lines; CI4 migration adds both keys |
 | `application/migrations/sqlscripts/3.3.2_warranties.sql` | app/Database/Migrations/20261218000004_RayyanWarranties.php | T30 | todo | Warranties table |
 | `application/migrations/sqlscripts/3.3.2_wholesale.sql` | app/Database/Migrations/20210421000000_RayyanSupplierCategoryToInt.php; app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T6, T8 | ported | T6 converted text categories; T8 added remaining columns; category VARCHAR and modules.active dropped |
-| `application/models/Customer.php` | app/Models/Customer.php | T18, T19 | todo | T18 payments live on Sale (`sales_payments`). Remaining: closing balance |
+| `application/models/Customer.php` | app/Models/Customer.php | T18, T19 | ported | T18 payments live on Sale. T19 `get_closing_balance` uses Sale totals and applied payments |
 | `application/models/Expense.php` | app/Models/Expense.php | T27 | todo | Monthly flag |
 | `application/models/Inventory.php` | app/Models/Inventory.php | T21 | todo | source/source_id |
 | `application/models/Item.php` | app/Models/Item.php | T13, T14, T15, T21 | todo | T13 wholesale done. T14 medical fields allowed. T15 product/service search and undelete_list done. Remaining: receiving cost |
 | `application/models/Labor.php` | app/Models/Labor.php | T28 | todo | Labors model |
 | `application/models/Person.php` | app/Models/Person.php | T28 | todo | Docblock-only change; port only if master still differs |
 | `application/models/Receiving.php` | app/Models/Receiving.php | T17, T20, T21, T22, T23, T40 | todo | T17 purchase-history and supplier purchase totals live here. Remaining: receivings list, save, edit, delete |
-| `application/models/Sale.php` | app/Models/Sale.php | T12, T18, T24, T25, T26 | todo | T12 dropped: master already keeps the original invoice on return. T18 customer sale payments done. Remaining: sale edit, discounts |
+| `application/models/Sale.php` | app/Models/Sale.php | T12, T18, T19, T24, T25, T26 | todo | T12 dropped: master already keeps the original invoice on return. T18 customer sale payments done. T19 customer sales and applied-payment totals done. Remaining: sale edit, discounts |
 | `application/models/Supplier.php` | app/Models/Supplier.php; app/Models/Supplier_payment.php | T6, T7, T16, T17 | ported | T6 lab/x-ray category helpers; T7 payment table/model; T16 payment screens; T17 opening balance field |
 | `application/models/Warranty.php` | app/Models/Warranty.php | T30 | todo | Warranties model |
 | `application/models/reports/Cash_in_hand.php` | app/Models/Reports/Cash_in_hand.php | T34 | todo | Balance sheet / cash in hand |
@@ -96,7 +96,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/configs/general_config.php` | app/Views/configs/general_config.php | T11 | ported | Medical pricing and lab/x-ray settings |
 | `application/views/configs/locale_config.php` | app/Views/configs/locale_config.php | T11 | ported | Cash-only payments; Asia/Karachi already on master |
 | `application/views/customers/add_payment.php` | app/Views/customers/add_payment.php | T18 | ported | Customer payment dialog lists unpaid sales and records against the chosen sale |
-| `application/views/customers/form.php` | app/Views/customers/form.php | T18, T19 | todo | T18 payments tab done. Remaining: opening balance field |
+| `application/views/customers/form.php` | app/Views/customers/form.php | T18, T19 | ported | Payments tab, opening balance field, and closing balance |
 | `application/views/expenses/form.php` | app/Views/expenses/form.php | T27 | todo | Monthly flag |
 | `application/views/items/form.php` | app/Views/items/form.php | T13, T14 | ported | Wholesale and medical pricing fields; wholesale stays visible when medical pricing is on |
 | `application/views/items/form_bulk.php` | app/Views/items/form_bulk.php | T13 | ported | Bulk wholesale price |
@@ -173,7 +173,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `7bc5a475c` | Filter the items list by product or service. | T11, T15 | ported | Items product/service filter; T11 locale helper already done |
 | `af8958884` | Merge pending database migrations into one upgrade path. | T7 | ported | Merged supplier payment migrations |
 | `fdb7290cc` | Add a daily summary report. | T8, T27, T33 | todo | T8 monthly expense column; remaining expense UI and daily summary |
-| `5af7a7219` | Add opening balances and related lab, receiving, and report changes. | T6, T8, T11, T14, T17, T19, T23, T27, T33 | todo | T6 lab categories; T8 opening-balance columns and config keys; T14 item medical fields; T17 supplier opening/outstanding balance; remaining customer balances, receiving, and reports |
+| `5af7a7219` | Add opening balances and related lab, receiving, and report changes. | T6, T8, T11, T14, T17, T19, T23, T27, T33 | todo | T6 lab categories; T8 opening-balance columns and config keys; T14 item medical fields; T17 supplier opening/outstanding balance; T19 customer opening/closing balance; remaining receiving and reports |
 | `5041f7c38` | Make the shop screens usable on mobile. | T41 | todo | Mobile layout and CSS |
 | `00c27a90f` | Keep temporary receiving items until the receiving is saved. | T21 | todo | Keep temporary receiving items until save |
 | `84762fbfa` | Exclude deleted expenses from the balance sheet. | T33, T34 | todo | Exclude deleted expenses from balance sheet |
@@ -185,11 +185,11 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `5aff05766` | Fix barcode generation on PHP 7.4. | T45 | dropped | EAN-8 PHP 7.4 barcode view; master uses picqer |
 | `dc835517b` | Record customer payments against sales. | T18 | ported | Record customer payments against the chosen unpaid sale |
 | `6f3280129` | Hide unused columns on the items table. | T15 | ported | Barcode, tax, and image columns default hidden and remain switchable |
-| `ef672246a` | Show the customer closing balance on the sale invoice. | T19, T26 | todo | Customer closing balance on invoice |
+| `ef672246a` | Show the customer closing balance on the sale invoice. | T19, T26 | todo | T19 added `Customer::get_closing_balance`. Remaining: show it on the sale invoice |
 | `febc1a6d4` | Fix sale invoices that have no customer. | T26 | todo | Receipt without customer; check master first |
 | `a8ea0052f` | Fix return sales so the original invoice number is preserved. | T12 | dropped | Master already keeps the original invoice number when a sale is returned |
 | `d8099dacb` | Show sale discounts on receipts and allow receiving cost price updates. | T11, T21, T26 | todo | Receipt discounts and receiving cost/new price |
-| `135119cc7` | Add order-level discounts and fix the discount field on receipts. | T19, T25, T26 | todo | Order-level discounts |
+| `135119cc7` | Add order-level discounts and fix the discount field on receipts. | T19, T25, T26 | todo | T19 closing balance subtracts discount payments with other applied payments. Remaining: order-level discounts and receipt discount field |
 | `027318aa3` | Add customer and supplier ledger reports and keep sale edits from dropping payments. | T24, T37, T38 | todo | Ledgers and sale edits keep payments |
 | `a7b0dbe2d` | Allow setting the sale and receiving date when creating or editing. | T22, T24 | todo | Sale and receiving date fields |
 | `fe2c619b3` | Add a warranties module so the shop can track items sent to vendors for repair. | T30, T31 | todo | Warranties module |

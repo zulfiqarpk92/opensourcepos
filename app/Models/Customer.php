@@ -29,6 +29,7 @@ class Customer extends Person
         'date',
         'employee_id',
         'consent',
+        'init_balance',
     ];
 
 
@@ -450,5 +451,20 @@ class Customer extends Person
         }
 
         return $builder->get();
+    }
+
+    public function get_closing_balance(int $customerId, ?string $asOf = null): string
+    {
+        if ($customerId <= 0) {
+            return '0.00';
+        }
+
+        $info    = $this->getInfo($customerId);
+        $opening = number_format((float) ($info->init_balance ?? 0), 2, '.', '');
+        $sale    = model(Sale::class);
+        $sales   = $sale->getCompletedSalesTotalForCustomer($customerId, $asOf);
+        $paid    = $sale->getAppliedPaymentsTotalForCustomer($customerId, $asOf);
+
+        return bcsub(bcadd($opening, $sales, 2), $paid, 2);
     }
 }

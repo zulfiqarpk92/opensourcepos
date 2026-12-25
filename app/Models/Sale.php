@@ -1681,4 +1681,84 @@ class Sale extends Model
 
         return $paymentId;
     }
+
+    public function getCompletedSalesTotalForCustomer(int $customerId, ?string $asOf = null): string
+    {
+        $saleIds = $this->getCompletedSaleIdsForCustomer($customerId, $asOf);
+        if ($saleIds === []) {
+            return '0.00';
+        }
+
+        $decimals  = totals_decimals();
+        $salePrice = 'CASE WHEN discount_type = ' . PERCENT
+            . " THEN quantity_purchased * item_unit_price - ROUND(quantity_purchased * item_unit_price * discount / 100, {$decimals}) "
+            . 'ELSE quantity_purchased * (item_unit_price - discount) END';
+
+        $itemRow = $this->db->table('sales_items')
+            ->select('ROUND(IFNULL(SUM(' . $salePrice . '), 0), ' . $decimals . ') AS sale_total', false)
+            ->whereIn('sale_id', $saleIds)
+            ->get()
+            ->getRowArray();
+        $total = number_format((float) ($itemRow['sale_total'] ?? 0), $decimals, '.', '');
+
+        $config = config(OSPOS::class)->settings;
+        if ((int) $config['tax_included'] !== 1) {
+            $taxRow = $this->db->table('sales_items_taxes')
+                ->select('ROUND(IFNULL(SUM(item_tax_amount), 0), ' . $decimals . ') AS sales_tax', false)
+                ->whereIn('sale_id', $saleIds)
+                ->get()
+                ->getRowArray();
+            $total = bcadd($total, number_format((float) ($taxRow['sales_tax'] ?? 0), $decimals, '.', ''), $decimals);
+        }
+
+        $adjustRow = $this->db->table('sales_payments')
+            ->select('ROUND(IFNULL(SUM(cash_adjustment), 0), ' . $decimals . ') AS cash_adjustment', false)
+            ->whereIn('sale_id', $saleIds)
+            ->get()
+            ->getRowArray();
+
+        return bcadd($total, number_format((float) ($adjustRow['cash_adjustment'] ?? 0), $decimals, '.', ''), 2);
+    }
+
+    public function getAppliedPaymentsTotalForCustomer(int $customerId, ?string $asOf = null): string
+    {
+        $saleIds = $this->getCompletedSaleIdsForCustomer($customerId, $asOf);
+        if ($saleIds === []) {
+            return '0.00';
+        }
+
+        $builder = $this->db->table('sales_payments')
+            ->select('ROUND(IFNULL(SUM(payment_amount - cash_refund), 0), 2) AS paid', false)
+            ->whereIn('sale_id', $saleIds)
+            ->where('payment_type !=', lang('Sales.due'));
+
+        if ($asOf !== null && $asOf !== '') {
+            $builder->where('payment_time <=', $asOf);
+        }
+
+        $row = $builder->get()->getRowArray();
+
+        return number_format((float) ($row['paid'] ?? 0), 2, '.', '');
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function getCompletedSaleIdsForCustomer(int $customerId, ?string $asOf): array
+    {
+        if ($customerId <= 0) {
+            return [];
+        }
+
+        $builder = $this->db->table('sales')
+            ->select('sale_id')
+            ->where('customer_id', $customerId)
+            ->where('sale_status', COMPLETED);
+
+        if ($asOf !== null && $asOf !== '') {
+            $builder->where('sale_time <=', $asOf);
+        }
+
+        return array_map('intval', array_column($builder->get()->getResultArray(), 'sale_id'));
+    }
 }

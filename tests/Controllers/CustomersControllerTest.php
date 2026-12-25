@@ -77,6 +77,42 @@ class CustomersControllerTest extends CIUnitTestCase
         $this->assertSame('25.00', number_format((float) $due['payment_amount'], 2, '.', ''));
     }
 
+    public function testPostSave_PersistsInitBalance(): void
+    {
+        $this->loginAsCustomersEmployee($this->createCustomersEmployee());
+        $settings = config(OSPOS::class)->settings;
+
+        $result = json_decode($this->post('/customers/save/' . NEW_ENTRY, [
+            'first_name'     => 'Open',
+            'last_name'      => 'Balance',
+            'email'          => 'open.' . uniqid() . '@test.com',
+            'company_name'   => 'OpenBalance' . uniqid(),
+            'account_number' => '',
+            'tax_id'         => '',
+            'init_balance'   => '100.00',
+            'gender'         => '1',
+            'phone_number'   => '',
+            'address_1'      => '',
+            'address_2'      => '',
+            'city'           => '',
+            'state'          => '',
+            'zip'            => '',
+            'country'        => '',
+            'comments'       => '',
+            'consent'        => '1',
+            'discount'       => '0',
+            'discount_type'  => '0',
+            'taxable'        => '1',
+            'date'           => date($settings['dateformat'] . ' ' . $settings['timeformat']),
+            'employee_id'    => '1',
+        ])->getJSON(), true);
+
+        $this->assertTrue($result['success']);
+        $saved = Database::connect()->table('customers')->where('person_id', $result['id'])->get()->getRowArray();
+        $this->assertNotNull($saved);
+        $this->assertSame('100.00', number_format((float) $saved['init_balance'], 2, '.', ''));
+    }
+
     protected function createCustomersEmployee(): int
     {
         return $this->createEmployee(
