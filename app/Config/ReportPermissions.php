@@ -9,6 +9,7 @@ class ReportPermissions extends BaseConfig
     public array $routes = [
         'summary_sales'             => 'reports_sales',
         'balance_sheet'             => 'reports_inventory',
+        'customer_ledger'           => 'reports_customers',
         'summary_daily_store'       => 'reports_sales',
         'summary_daily_lab'         => 'reports_sales',
         'summary_daily_xray'        => 'reports_sales',

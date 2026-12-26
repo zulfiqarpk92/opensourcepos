@@ -86,7 +86,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/reports/Cash_in_hand.php` | app/Models/Reports/Cash_in_hand.php | T34 | done | Balance sheet / cash in hand |
 | `application/models/reports/Detailed_installation.php` | app/Models/Reports/Detailed_installation.php | T39 | todo | Installation report |
 | `application/models/reports/Detailed_receivings.php` | app/Models/Reports/Detailed_receivings.php | T40 | todo | Receiving quantity grouping |
-| `application/models/reports/Ledger_customer.php` | app/Models/Reports/Ledger_customer.php | T37 | todo | Customer ledger |
+| `application/models/reports/Ledger_customer.php` | app/Models/Reports/Ledger_customer.php | T37 | done | Customer ledger |
 | `application/models/reports/Ledger_supplier.php` | app/Models/Reports/Ledger_supplier.php | T38 | todo | Supplier ledger |
 | `application/models/reports/Specific_customer.php` | app/Models/Reports/Specific_customer.php | T35 | todo | Customer statement; keep existing specific-customer report |
 | `application/models/reports/Specific_supplier.php` | app/Models/Reports/Specific_supplier.php | T36 | todo | Supplier statement; keep existing specific-supplier report |

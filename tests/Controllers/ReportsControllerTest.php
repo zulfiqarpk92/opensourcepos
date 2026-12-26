@@ -8,9 +8,11 @@ use App\Models\Employee;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
+use CodeIgniter\Exceptions\PageNotFoundException;
 use Config\Database;
 use Config\OSPOS;
 use Config\Services;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\ItemFixtureTrait;
 
@@ -579,6 +581,47 @@ class ReportsControllerTest extends CIUnitTestCase
 
         $this->loginWithGrants(['reports_sales']);
         $this->assertStringContainsString('no_access', $this->get('/reports/balance_sheet')->getRedirectUrl());
+    }
+
+    public function testCustomerLedger_ShowsAccountEscaped(): void
+    {
+        $this->loginWithGrants(['reports_customers']);
+        $customerId = $this->createAccount('customers');
+        $url = "/reports/customer_ledger/2033-01-01/2033-01-31/{$customerId}";
+
+        $this->assertReportShows($url, [lang('Reports.customer_ledger'), 'O\'Neil &lt;b&gt; &amp; Co', to_currency('75.50'), lang('Reports.aging_over_90')], ['O\'Neil <b>', '&amp;amp;', '&amp;#039;']);
+        $this->assertReportShows("/reports/customer_ledger/2033-01-01%2000:00:00/2033-01-31%2023:59:59/{$customerId}", [to_currency('75.50')], []);
+
+        $this->loginWithGrants(['reports_suppliers']);
+        $this->assertStringContainsString('no_access', $this->get($url)->getRedirectUrl());
+    }
+
+    #[DataProvider('provideInvalidAccountRequests')]
+    public function testCustomerLedger_RejectsInvalidRequest(string $start, string $end, bool $exists): void
+    {
+        $this->loginWithGrants(['reports_customers']);
+        $customerId = $exists ? $this->createAccount('customers') : 999999;
+
+        $this->expectException(PageNotFoundException::class);
+        $this->get("/reports/customer_ledger/{$start}/{$end}/{$customerId}");
+    }
+
+    public static function provideInvalidAccountRequests(): iterable
+    {
+        yield 'unknown person' => ['2033-01-01', '2033-01-31', false];
+        yield 'impossible date' => ['2033-02-30', '2033-03-31', true];
+        yield 'no date' => ['all', '2033-03-31', true];
+        yield 'end before start' => ['2033-02-01', '2033-01-31', true];
+    }
+
+    private function createAccount(string $table): int
+    {
+        $db = Database::connect();
+        $db->table('people')->insert(['first_name' => 'O&#039;Neil <b>', 'last_name' => '&amp; Co']);
+        $personId = (int) $db->insertID();
+        $db->table($table)->insert(['person_id' => $personId, 'company_name' => 'Account', 'init_balance' => '75.50']);
+
+        return $personId;
     }
 
     public function testGetIndex_ShowsBusinessReportsByGrantAndSettings(): void

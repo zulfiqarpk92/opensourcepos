@@ -31,3 +31,19 @@ The 0.01 comes from rounding percent discounts per line, as the register and the
 | Net Worth | 4,755,608.35 | 4,782,752.80 | -36,344.59 and +9,200.14, as above |
 
 Five receivings without a supplier (17,800.00) have no payment, so they count as payable although they were probably paid in cash.
+
+## Customer ledger (T37)
+
+For all 542 customers the ledger of 2025 (645 entries) has the opening and closing balance of `Customer::get_closing_balance()` at those dates, and the age
+columns add up to the closing balance. Totals over all customers, equal to the fork's ledger formulas:
+
+| As of | Sales | Payments |
+|---|---|---|
+| 2024-12-31 | 37,482,402.86 | 35,912,312.88 |
+| 2025-12-31 | 48,239,714.50 | 45,616,721.79 |
+| 2026-12-31 | 58,155,021.41 | 56,746,641.91 |
+
+Payments count on their own recorded date, as in the fork. Seven payments are real advances, made days before the sale. Another 68 are dated the day before their
+sale only because the old server recorded payment times up to 10 hours early until September 2024. The balance is right from the day of the sale on.
+
+Differences from the fork: on the same day sales come before payments, sale comments are shown, and the last age columns are "61-90" and "over 90" days.

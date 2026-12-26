@@ -849,16 +849,20 @@ Master already has `Specific_customer`; keep the existing report working (use a 
 **Description:** Commit `027318aa3`. `Reports::customer_ledger`, `Ledger_customer.php`, `views/reports/ledger.php` (shared with T38).
 
 **Acceptance criteria:**
-- [ ] Debit/credit ledger with opening and closing balance for a customer and date range
-- [ ] Closing balance equals `Customer::get_closing_balance()` for the same end date
+- [x] Debit/credit ledger with opening and closing balance for a customer and date range
+- [x] Closing balance equals `Customer::get_closing_balance()` for the same end date
 
 **Verification:**
-- [ ] Test asserting ledger closing balance = model closing balance
-- [ ] SV
+- [x] Test asserting ledger closing balance = model closing balance
+- [x] SV. Full suite 26 Dec 2026: 6045 tests, 10519 assertions, 0 failures
 
 **Dependencies:** T19, T32
 **Files likely touched:** `app/Models/Reports/Ledger_customer.php`, `app/Views/reports/ledger.php`, `app/Controllers/Reports.php`, `app/Config/Routes.php`
 **Estimated scope:** M
+
+**Notes:** Done before T35, because the statements reuse its data. The ledger equals `get_closing_balance()` for all 542 customers of the production copy, see `rehearsal-2.md`.
+To make both agree at any date, `get_closing_balance()` now counts a payment on its own date (also before its sale), rounds per sale and adds only taxes that are not included in the price. Balances without a date did not change.
+Opens from a book icon in the customer list, which needs the `reports` and `reports_customers` grants, as the page does.
 
 ## Task 38: Supplier ledger
 

@@ -382,6 +382,10 @@ function get_customer_manage_table_headers(): string
 
     $headers[] = ['add_payment' => '', 'sortable' => false, 'escape' => false];
 
+    if ($employee->has_grant('reports', $session->get('person_id')) && $employee->has_grant('reports_customers', $session->get('person_id'))) {
+        $headers[] = ['ledger' => '', 'sortable' => false, 'escape' => false];
+    }
+
     return transform_headers($headers);
 }
 
@@ -431,6 +435,15 @@ function get_labor_data_row(object $labor): array
     ];
 }
 
+function ledger_link(string $type, int $personId): string
+{
+    return anchor(
+        "reports/{$type}_ledger/" . date('Y-m-d', strtotime('-3 months')) . '/' . date('Y-m-d') . "/{$personId}",
+        '<span class="glyphicon glyphicon-book"></span>',
+        ['target' => '_blank', 'title' => lang('Reports.ledger')]
+    );
+}
+
 /**
  * Get the html data row for the customer
  */
@@ -465,6 +478,7 @@ function get_customer_data_row(object $person, object $stats): array
                 'title'           => lang('Customers.add_payment'),
             ]
         ),
+        'ledger'           => ledger_link('customer', (int) $person->person_id),
         'edit'             => anchor(
             "$controller/view/$person->person_id",
             '<span class="glyphicon glyphicon-edit"></span>',

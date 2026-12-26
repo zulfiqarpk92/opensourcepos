@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Libraries\Sale_lib;
+use App\Libraries\Tax_lib;
 use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Database\ResultInterface;
 use CodeIgniter\Model;
@@ -1990,85 +1991,137 @@ class Sale extends Model
 
     public function getCompletedSalesTotalForCustomer(int $customerId, ?string $asOf = null, ?int $excludedSaleId = null): string
     {
-        $saleIds = $this->getCompletedSaleIdsForCustomer($customerId, $asOf, $excludedSaleId);
-        if ($saleIds === []) {
-            return '0.00';
-        }
-
-        $decimals  = totals_decimals();
-        $salePrice = self::lineTotalSql('', $decimals);
-
-        $itemRow = $this->db->table('sales_items')
-            ->select('ROUND(IFNULL(SUM(' . $salePrice . '), 0), ' . $decimals . ') AS sale_total', false)
-            ->whereIn('sale_id', $saleIds)
-            ->get()
-            ->getRowArray();
-        $total = number_format((float) ($itemRow['sale_total'] ?? 0), $decimals, '.', '');
-
-        $config = config(OSPOS::class)->settings;
-        if ((int) $config['tax_included'] !== 1) {
-            $taxRow = $this->db->table('sales_items_taxes')
-                ->select('ROUND(IFNULL(SUM(item_tax_amount), 0), ' . $decimals . ') AS sales_tax', false)
-                ->whereIn('sale_id', $saleIds)
-                ->get()
-                ->getRowArray();
-            $total = bcadd($total, number_format((float) ($taxRow['sales_tax'] ?? 0), $decimals, '.', ''), $decimals);
-        }
-
-        $adjustRow = $this->db->table('sales_payments')
-            ->select('ROUND(IFNULL(SUM(payment_amount), 0), ' . $decimals . ') AS cash_adjustment', false)
-            ->whereIn('sale_id', $saleIds)
-            ->where('cash_adjustment', CASH_ADJUSTMENT_TRUE)
-            ->get()
-            ->getRowArray();
-
-        return bcadd($total, number_format((float) ($adjustRow['cash_adjustment'] ?? 0), $decimals, '.', ''), 2);
+        return $this->sumColumn($this->getCompletedSaleTotalsForCustomer($customerId, $asOf, $excludedSaleId), 'total');
     }
 
     public function getAppliedPaymentsTotalForCustomer(int $customerId, ?string $asOf = null, ?int $excludedSaleId = null): string
     {
-        $saleIds = $this->getCompletedSaleIdsForCustomer($customerId, $asOf, $excludedSaleId);
-        if ($saleIds === []) {
-            return '0.00';
-        }
-
-        $builder = $this->db->table('sales_payments')
-            ->select('ROUND(IFNULL(SUM(payment_amount - cash_refund), 0), 2) AS paid', false)
-            ->whereIn('sale_id', $saleIds)
-            ->where('cash_adjustment', CASH_ADJUSTMENT_FALSE)
-            ->where('payment_type !=', lang('Sales.due'));
-
-        if ($asOf !== null && $asOf !== '') {
-            $builder->where('payment_time <=', $asOf);
-        }
-
-        $row = $builder->get()->getRowArray();
-
-        return number_format((float) ($row['paid'] ?? 0), 2, '.', '');
+        return $this->sumColumn($this->getAppliedPaymentsForCustomer($customerId, $asOf, $excludedSaleId), 'amount');
     }
 
     /**
-     * @return list<int>
+     * Completed sales of a customer up to and including $asOf, each with the total the customer had to pay.
      */
-    private function getCompletedSaleIdsForCustomer(int $customerId, ?string $asOf, ?int $excludedSaleId): array
+    public function getCompletedSaleTotalsForCustomer(int $customerId, ?string $asOf = null, ?int $excludedSaleId = null): array
     {
         if ($customerId <= 0) {
             return [];
         }
 
-        $builder = $this->db->table('sales')
-            ->select('sale_id')
-            ->where('customer_id', $customerId)
-            ->where('sale_status', COMPLETED);
+        $decimals    = totals_decimals();
+        $saleId      = $this->db->prefixTable('sales') . '.sale_id';
+        $lineTotals  = $this->db->table('sales_items')
+            ->select('sale_id, SUM(' . self::lineTotalSql('', $decimals) . ') AS amount', false)
+            ->groupBy('sale_id');
+        $taxTotals   = $this->db->table('sales_items_taxes')
+            ->select('sale_id, SUM(item_tax_amount) AS amount', false)
+            ->where('tax_type', Tax_lib::TAX_TYPE_EXCLUDED)
+            ->groupBy('sale_id');
+        $adjustments = $this->db->table('sales_payments')
+            ->select('sale_id, SUM(payment_amount) AS amount', false)
+            ->where('cash_adjustment', CASH_ADJUSTMENT_TRUE)
+            ->groupBy('sale_id');
+        $total       = 'IFNULL(line_totals.amount, 0) + IFNULL(adjustments.amount, 0)';
+        $joins       = ['line_totals' => $lineTotals, 'adjustments' => $adjustments];
+
+        if ((int) config(OSPOS::class)->settings['tax_included'] !== 1) {
+            $joins['tax_totals'] = $taxTotals;
+            $total .= ' + IFNULL(tax_totals.amount, 0)';
+        }
+
+        $customerSales = $this->db->table('sales')->select('sale_id')->where('customer_id', $customerId)->getCompiledSelect();
+        $joins         = array_map(static fn (BaseBuilder $query): string => $query->where("sale_id IN ({$customerSales})", null, false)->getCompiledSelect(), $joins);
+        $builder       = $this->db->table('sales')
+            ->select('sales.sale_id, sales.sale_time, sales.sale_type, sales.invoice_number, sales.comment')
+            ->select("ROUND({$total}, {$decimals}) AS total", false)
+            ->where('sales.customer_id', $customerId)
+            ->where('sales.sale_status', COMPLETED)
+            ->orderBy('sales.sale_time')
+            ->orderBy('sales.sale_id');
+
+        foreach ($joins as $alias => $query) {
+            $builder->join("({$query}) AS {$alias}", "{$alias}.sale_id = {$saleId}", 'left', false);
+        }
 
         if ($asOf !== null && $asOf !== '') {
-            $builder->where('sale_time <=', $asOf);
+            $builder->where('sales.sale_time <=', $asOf);
         }
 
         if ($excludedSaleId !== null) {
-            $builder->where('sale_id !=', $excludedSaleId);
+            $builder->where('sales.sale_id !=', $excludedSaleId);
         }
 
-        return array_map('intval', array_column($builder->get()->getResultArray(), 'sale_id'));
+        return array_map(
+            static fn (array $row): array => ['total' => number_format((float) $row['total'], 2, '.', '')] + $row,
+            $builder->get()->getResultArray()
+        );
+    }
+
+    /**
+     * Payments of a customer's completed sales up to and including $asOf, by their own time, so an advance counts before its sale does.
+     */
+    public function getAppliedPaymentsForCustomer(int $customerId, ?string $asOf = null, ?int $excludedSaleId = null): array
+    {
+        if ($customerId <= 0) {
+            return [];
+        }
+
+        $builder = $this->db->table('sales_payments')
+            ->select('sales_payments.payment_id, sales_payments.sale_id, sales_payments.payment_type, sales_payments.payment_time, sales_payments.reference_code, sales.invoice_number')
+            ->select($this->db->prefixTable('sales_payments') . '.payment_amount - ' . $this->db->prefixTable('sales_payments') . '.cash_refund AS amount', false)
+            ->join('sales', 'sales.sale_id = sales_payments.sale_id')
+            ->where('sales.customer_id', $customerId)
+            ->where('sales.sale_status', COMPLETED)
+            ->where('sales_payments.cash_adjustment', CASH_ADJUSTMENT_FALSE)
+            ->where('sales_payments.payment_type !=', lang('Sales.due'))
+            ->orderBy('sales_payments.payment_time')
+            ->orderBy('sales_payments.payment_id');
+
+        if ($asOf !== null && $asOf !== '') {
+            $builder->where('sales_payments.payment_time <=', $asOf);
+        }
+
+        if ($excludedSaleId !== null) {
+            $builder->where('sales_payments.sale_id !=', $excludedSaleId);
+        }
+
+        return array_map(
+            static fn (array $row): array => ['amount' => number_format((float) $row['amount'], 2, '.', '')] + $row,
+            $builder->get()->getResultArray()
+        );
+    }
+
+    /**
+     * Item lines for a statement, by sale.
+     *
+     * @return array<int, list<array>>
+     */
+    public function getItemLines(array $saleIds): array
+    {
+        if ($saleIds === []) {
+            return [];
+        }
+
+        $rows = $this->db->table('sales_items AS sales_items')
+            ->select('sales_items.sale_id, items.category, sales_items.quantity_purchased AS quantity, sales_items.item_unit_price AS price, sales_items.discount, sales_items.discount_type')
+            ->select(model(Item::class)->get_item_name('name') . ', ' . self::lineTotalSql('sales_items.', totals_decimals()) . ' AS total', false)
+            ->join('items AS items', 'items.item_id = sales_items.item_id')
+            ->whereIn('sales_items.sale_id', array_map('intval', $saleIds))
+            ->orderBy('sales_items.sale_id')
+            ->orderBy('sales_items.line')
+            ->get()
+            ->getResultArray();
+        $lines = [];
+
+        foreach ($rows as $row) {
+            $lines[(int) $row['sale_id']][] = $row;
+        }
+
+        return $lines;
+    }
+
+    private function sumColumn(array $rows, string $column): string
+    {
+        return array_reduce($rows, static fn (string $sum, array $row): string => bcadd($sum, $row[$column], 2), '0.00');
     }
 }

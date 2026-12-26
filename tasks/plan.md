@@ -182,7 +182,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 - [x] T34 Balance sheet / cash in hand
 - [ ] T35 Customer statement
 - [ ] T36 Supplier statement
-- [ ] T37 Customer ledger
+- [x] T37 Customer ledger
 - [ ] T38 Supplier ledger
 - [ ] T39 Installation & maintenance report
 - [ ] T40 Detailed receivings grouping fix

@@ -41,6 +41,7 @@ final class TabularHelperTest extends CIUnitTestCase
     public static function providePaymentColumns(): iterable
     {
         yield 'customers' => ['get_customer_manage_table_headers', 'add_payment'];
+        yield 'customer ledger' => ['get_customer_manage_table_headers', 'ledger'];
         yield 'suppliers' => ['get_suppliers_manage_table_headers', 'add_payment'];
         yield 'labors' => ['get_labor_manage_table_headers', 'add_payment'];
         yield 'receivings' => ['getReceivingsManageTableHeaders', 'addpay'];

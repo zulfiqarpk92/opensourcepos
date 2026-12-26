@@ -10,6 +10,7 @@ use App\Models\Reports\Detailed_receivings;
 use App\Models\Reports\Detailed_sales;
 use App\Models\Reports\Inventory_low;
 use App\Models\Reports\Inventory_summary;
+use App\Models\Reports\Ledger_customer;
 use App\Models\Reports\Specific_customer;
 use App\Models\Reports\Specific_discount;
 use App\Models\Reports\Specific_employee;
@@ -28,6 +29,7 @@ use App\Models\Reports\Summary_suppliers;
 use App\Models\Reports\Summary_taxes;
 use App\Models\Stock_location;
 use App\Models\Supplier;
+use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\Exceptions\RedirectException;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
@@ -224,6 +226,56 @@ class Reports extends Secure_Controller
             'subtitle' => lang('Reports.as_of', ['date' => to_date(time())]),
             'balance'  => model(Cash_in_hand::class)->getData([]),
         ]);
+    }
+
+    public function customerLedger(string $startDate, string $endDate, string $customerId): string
+    {
+        [$startDate, $endDate] = $this->accountRange($startDate, $endDate);
+
+        if (!$this->customer->exists((int) $customerId)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        $this->clearCache();
+
+        return view('reports/ledger', [
+            'title'     => lang('Reports.customer_ledger'),
+            'route'     => 'reports/customer_ledger',
+            'startDate' => $startDate,
+            'endDate'   => $endDate,
+            'ledger'    => model(Ledger_customer::class)->getData(['customer_id' => (int) $customerId, 'start_date' => $startDate, 'end_date' => $endDate]),
+        ] + $this->accountPerson($this->customer->getInfo((int) $customerId)));
+    }
+
+    /**
+     * Whole days only. The date picker may add a time, which is dropped.
+     *
+     * @return array{string, string}
+     */
+    private function accountRange(string $startDate, string $endDate): array
+    {
+        $range = array_map(static function (string $value): string {
+            $day  = substr(rawurldecode($value), 0, 10);
+            $date = date_create_from_format('!Y-m-d', $day);
+
+            return $date !== false && $date->format('Y-m-d') === $day ? $day : '';
+        }, [$startDate, $endDate]);
+
+        if (in_array('', $range, true) || $range[0] > $range[1]) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        return $range;
+    }
+
+    /**
+     * Some names are stored HTML-encoded, so they are decoded here and escaped in the view.
+     */
+    private function accountPerson(object $person): array
+    {
+        $names = array_filter([trim("{$person->first_name} {$person->last_name}"), trim((string) $person->company_name)]);
+
+        return ['person' => $person, 'personName' => html_entity_decode(implode(' | ', $names), ENT_QUOTES | ENT_HTML5, 'UTF-8')];
     }
 
     public function summaryDaily(string $reportFor, string $startDate, string $endDate, string $saleType = 'complete', string $locationId = 'all'): string

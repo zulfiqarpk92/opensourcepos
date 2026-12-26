@@ -46,3 +46,42 @@
     stroke-opacity: 0.2;
     stroke-width: 20px;
 }
+
+.account-report {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.account-report .account-filter {
+    margin-bottom: 10px;
+}
+
+.account-report .table {
+    margin-top: 10px;
+}
+
+.account-report .table,
+.account-report .table > thead > tr > th,
+.account-report .table > tbody > tr > td {
+    border-color: #444;
+}
+
+.account-report tr {
+    page-break-inside: avoid;
+}
+
+.account-report .account-total td {
+    font-weight: bold;
+}
+
+.account-report .account-credit td {
+    background-color: #dff0d8;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+@media print {
+    .account-report .account-credit td {
+        background-color: #dff0d8 !important;
+    }
+}
