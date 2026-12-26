@@ -913,15 +913,18 @@ Line descriptions are stored HTML-encoded by the register, so the text is search
 **Description:** Commits `3ea10d5ed`, `0d87abb17` (receiving quantity multiplier in totals). Check master's `Detailed_receivings` first.
 
 **Acceptance criteria:**
-- [ ] Receiving totals include `receiving_quantity` (pack size), as in the fork; details are grouped per receiving
+- [x] Receiving totals include `receiving_quantity` (pack size), as in the fork; details are grouped per receiving
 
 **Verification:**
-- [ ] Fixture test with `receiving_quantity > 1`
-- [ ] SV
+- [x] Fixture test with `receiving_quantity > 1`
+- [x] SV. Full suite 26 Dec 2026: 6055 tests, 10601 assertions, 0 failures
 
 **Dependencies:** T32
 **Files likely touched:** `app/Models/Reports/Detailed_receivings.php`, `app/Models/Receiving.php`
 **Estimated scope:** XS
+
+**Notes:** Totals already included the pack size and details were already grouped per receiving. Fixed what was left: two lines of the same item were shown as one,
+the profit ignored the pack size, and refreshing the row of a deleted receiving crashed (now 404).
 
 ## Checkpoint 7
 - [ ] All tests pass; `rehearsal-2.md` shows every new report matching the fork for the same ranges (differences explained)

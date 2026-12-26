@@ -63,7 +63,7 @@ class Detailed_receivings extends Report
         $builder->where('receiving_id', $receivingId);
         $builder->groupBy('receiving_id');
 
-        return $builder->get()->getRowArray();
+        return $builder->get()->getRowArray() ?? [];
     }
 
     public function getData(array $inputs): array
@@ -127,7 +127,8 @@ class Detailed_receivings extends Report
             }
 
             $builder->where('receivings_items_temp.receiving_id', $value['receiving_id']);
-            $builder->groupBy('receivings_items_temp.receiving_id, receivings_items_temp.item_id');
+            $builder->groupBy('receivings_items_temp.receiving_id, receivings_items_temp.item_id, receivings_items_temp.line');
+            $builder->orderBy('receivings_items_temp.line');
             $data['details'][$key] = $builder->get()->getResultArray();
         }
 

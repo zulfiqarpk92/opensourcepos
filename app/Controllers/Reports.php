@@ -2015,6 +2015,10 @@ class Reports extends Secure_Controller
 
         $report_data = $this->detailed_receivings->getDataByReceivingId($receiving_id);
 
+        if ($report_data === []) {
+            return $this->response->setStatusCode(404)->setJSON([]);
+        }
+
         $summary_data = [
             'receiving_id'   => $report_data['receiving_id'],
             'receiving_time' => to_datetime(strtotime($report_data['receiving_time'])),

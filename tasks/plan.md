@@ -185,7 +185,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 - [x] T37 Customer ledger
 - [x] T38 Supplier ledger
 - [x] T39 Installation & maintenance report
-- [ ] T40 Detailed receivings grouping fix
+- [x] T40 Detailed receivings grouping fix
 ### Checkpoint 7: report totals match the old app
 
 ### Phase 8: UI

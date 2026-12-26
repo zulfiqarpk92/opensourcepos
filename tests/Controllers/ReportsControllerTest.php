@@ -608,6 +608,16 @@ class ReportsControllerTest extends CIUnitTestCase
         $this->assertStringContainsString('no_access', $this->get($url)->getRedirectUrl());
     }
 
+    public function testGetGet_detailed_receivings_row_RejectsUnknownId(): void
+    {
+        $this->loginWithGrants(['reports_receivings']);
+
+        $response = $this->get('/reports/get_detailed_receivings_row/99999999');
+
+        $response->assertStatus(404);
+        $this->assertSame('[]', $response->getJSON());
+    }
+
     public function testSummaryInstallation_SumsDiscountedAmounts(): void
     {
         $this->loginWithGrants(['reports_sales']);

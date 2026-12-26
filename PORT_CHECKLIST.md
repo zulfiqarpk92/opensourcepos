@@ -85,7 +85,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/Warranty.php` | app/Models/Warranty.php | T30 | done | Warranties model |
 | `application/models/reports/Cash_in_hand.php` | app/Models/Reports/Cash_in_hand.php | T34 | done | Balance sheet / cash in hand |
 | `application/models/reports/Detailed_installation.php` | app/Models/Reports/Detailed_installation.php | T39 | done | Installation report |
-| `application/models/reports/Detailed_receivings.php` | app/Models/Reports/Detailed_receivings.php | T40 | todo | Receiving quantity grouping |
+| `application/models/reports/Detailed_receivings.php` | app/Models/Reports/Detailed_receivings.php | T40 | done | Receiving quantity grouping |
 | `application/models/reports/Ledger_customer.php` | app/Models/Reports/Ledger_customer.php | T37 | done | Customer ledger |
 | `application/models/reports/Ledger_supplier.php` | app/Models/Reports/Ledger_supplier.php | T38 | done | Supplier ledger |
 | `application/models/reports/Specific_customer.php` | app/Models/Reports/Specific_customer.php | T35 | done | Customer statement; keep existing specific-customer report |
@@ -151,7 +151,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | commit | subject | task | status (todo/ported/dropped) | notes |
 |---|---|---|---|---|
 | `bebc4eba6` | Load the dotenv file from the correct path in CodeIgniter hooks. | T3 | dropped | dotenv hook path; CI4 uses .env |
-| `3ea10d5ed` | Prevent duplicate rows on item import and group receiving report details correctly. | T12, T40 | todo | T12 dropped: master already refuses a repeated CSV barcode. T40 grouping still open |
+| `3ea10d5ed` | Prevent duplicate rows on item import and group receiving report details correctly. | T12, T40 | done | T12 dropped: master already refuses a repeated CSV barcode. T40 details have one row per line |
 | `48d806798` | Add a receivings manage list and fix saving edits from that screen. | T20 | ported | Receivings manage list |
 | `0f287faee` | Add a cash-in-hand report and supplier installment payments so outstanding balances can be tracked. | T16, T34 | done | T16 supplier payment screens done. T34 balance sheet done. Also touched dropped config/index files |
 | `e418d3089` | Fix returning items so receiving quantities are not reduced twice. | T21 | ported | Receiving returns reduce stock once |
@@ -177,7 +177,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `5041f7c38` | Make the shop screens usable on mobile. | T41 | todo | Mobile layout and CSS |
 | `00c27a90f` | Keep temporary receiving items until the receiving is saved. | T21 | ported | Keep temporary receiving items until save |
 | `84762fbfa` | Exclude deleted expenses from the balance sheet. | T33, T34 | done | Exclude deleted expenses from balance sheet |
-| `0d87abb17` | Assign suppliers by item category. | T6, T11, T33, T40 | todo | T6 supplier lab/x-ray categories; T33 daily summary done. Remaining: receiving totals |
+| `0d87abb17` | Assign suppliers by item category. | T6, T11, T33, T40 | done | T6 supplier lab/x-ray categories; T33 daily summary done. T40 receiving totals done |
 | `6ddb2cbc2` | Fix medical item pricing. | T14 | ported | Medical item pricing calculation |
 | `6f60f6b2e` | Add customer and supplier statement reports and fix their totals. | T35, T36 | done | T35 customer statement done. T36 supplier statement done |
 | `0916796d4` | Add a labors module so the shop can record labor work and payments. | T28, T29 | done | Labors module |
