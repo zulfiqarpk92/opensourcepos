@@ -384,6 +384,52 @@ function get_customer_manage_table_headers(): string
     return transform_headers($headers);
 }
 
+function labor_headers(): array
+{
+    return [
+        ...person_headers(),
+        ['total'   => lang('Common.total'), 'sortable' => false],
+        ['paid'    => lang('Labors.paid'), 'sortable' => false],
+        ['balance' => lang('Common.balance'), 'sortable' => false],
+    ];
+}
+
+function get_labor_manage_table_headers(): string
+{
+    $headers = labor_headers();
+
+    if (model(Employee::class)->has_grant('messages', session()->get('person_id'))) {
+        $headers[] = ['messages' => '', 'sortable' => false];
+    }
+
+    $headers[] = ['add_payment' => '', 'sortable' => false, 'escape' => false];
+
+    return transform_headers($headers);
+}
+
+function get_labor_data_row(object $labor): array
+{
+    $dialogLink = static fn (string $uri, string $icon, string $title): string => anchor(
+        $uri,
+        "<span class=\"glyphicon glyphicon-{$icon}\"></span>",
+        ['class' => 'modal-dlg', 'data-btn-submit' => lang('Common.submit'), 'title' => $title]
+    );
+
+    return [
+        'people.person_id' => $labor->person_id,
+        'last_name'        => $labor->last_name,
+        'first_name'       => $labor->first_name,
+        'email'            => empty($labor->email) ? '' : mailto(esc($labor->email), esc($labor->email)),
+        'phone_number'     => $labor->phone_number,
+        'total'            => to_currency($labor->total),
+        'paid'             => to_currency($labor->paid),
+        'balance'          => to_currency($labor->balance),
+        'messages'         => empty($labor->phone_number) ? '' : $dialogLink("Messages/view/{$labor->person_id}", 'phone', lang('Messages.sms_send')),
+        'add_payment'      => $dialogLink("labors/addPayment/{$labor->person_id}", 'plus', lang('Labors.add_payment')),
+        'edit'             => $dialogLink("labors/view/{$labor->person_id}", 'edit', lang('Labors.update')),
+    ];
+}
+
 /**
  * Get the html data row for the customer
  */

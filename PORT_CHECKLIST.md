@@ -36,7 +36,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/controllers/Customers.php` | app/Controllers/Customers.php | T18, T19 | ported | Customer payments, opening balance, and closing balance |
 | `application/controllers/Expenses.php` | app/Controllers/Expenses.php | T27 | done | Monthly expense flag |
 | `application/controllers/Items.php` | app/Controllers/Items.php | T12, T13, T14, T15 | ported | T12 dropped: master already rejects a repeated CSV barcode. T13 wholesale save/import done. T14 medical pricing save done. T15 product/service filters and postRestore done |
-| `application/controllers/Labors.php` | app/Controllers/Labors.php | T29 | todo | Labors controller |
+| `application/controllers/Labors.php` | app/Controllers/Labors.php | T29 | done | Labors controller |
 | `application/controllers/Login.php` | app/Controllers/Login.php | T9 | todo | Show migration errors on login; check master first |
 | `application/controllers/Receivings.php` | app/Controllers/Receivings.php | T20, T21, T22, T23 | ported | List, search, save, edit, date, delete and payments |
 | `application/controllers/Reports.php` | app/Controllers/Reports.php | T32, T33, T34, T35, T36, T37, T38, T39 | todo | Report endpoints |
@@ -45,7 +45,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/controllers/Suppliers.php` | app/Controllers/Suppliers.php | T16, T17 | ported | Supplier payments, opening/outstanding balance, purchase history, lab/x-ray category |
 | `application/controllers/Warranties.php` | app/Controllers/Warranties.php | T31 | todo | Warranties controller |
 | `application/helpers/locale_helper.php` | app/Helpers/locale_helper.php | T11 | ported | Asia/Karachi already on master; cash-only payments added |
-| `application/helpers/tabular_helper.php` | app/Helpers/tabular_helper.php | T13, T15, T16, T17, T18, T20, T29, T31 | todo | T13 items wholesale column done. T15 hid barcode/tax/image by default. T16 supplier add-payment action done. T17 supplier purchase/payment/balance columns done. T18 customer add-payment action done. T20 receivings columns done. Remaining: labors, warranties |
+| `application/helpers/tabular_helper.php` | app/Helpers/tabular_helper.php | T13, T15, T16, T17, T18, T20, T29, T31 | todo | T13 items wholesale column done. T15 hid barcode/tax/image by default. T16 supplier add-payment action done. T17 supplier purchase/payment/balance columns done. T18 customer add-payment action done. T20 receivings columns done. T29 labors done. Remaining: warranties |
 | `application/language/en-GB/common_lang.php` | app/Language/en-GB/Common.php | T4, T16, T17 | ported | T16 total stub added. T17 starting balance and balance stubs added |
 | `application/language/en-GB/items_lang.php` | app/Language/en-GB/Items.php | T4, T13, T15 | ported | T13 wholesale stub added. T15 product/service and restore stubs added |
 | `application/language/en-GB/reports_lang.php` | app/Language/en-GB/Reports.php | T4, T32 | todo | Report date-range strings |
@@ -100,17 +100,17 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/expenses/form.php` | app/Views/expenses/form.php | T27 | done | Monthly flag |
 | `application/views/items/form.php` | app/Views/items/form.php | T13, T14 | ported | Wholesale and medical pricing fields; wholesale stays visible when medical pricing is on |
 | `application/views/items/form_bulk.php` | app/Views/items/form_bulk.php | T13 | ported | Bulk wholesale price |
-| `application/views/labors/add_payment.php` | app/Views/labors/add_payment.php | T29 | todo | Labor payment dialog |
-| `application/views/labors/form.php` | app/Views/labors/form.php | T29 | todo | Labor form |
+| `application/views/labors/add_payment.php` | app/Views/labors/add_payment.php | T29 | done | Labor payment dialog |
+| `application/views/labors/form.php` | app/Views/labors/form.php | T29 | done | Labor form |
 | `application/views/login.php` | app/Views/login.php | T41 | todo | Mobile layout |
-| `application/views/partial/bootstrap_tables_locale.php` | app/Views/partial/bootstrap_tables_locale.php | T28 | todo | Labors table locale |
+| `application/views/partial/bootstrap_tables_locale.php` | app/Views/partial/bootstrap_tables_locale.php | T28 | done | Labors table locale |
 | `application/views/partial/datepicker_locale.php` | app/Views/partial/datepicker_locale.php | T42 | todo | Sale/receiving date picker |
 | `application/views/partial/daterangepicker.php` | app/Views/partial/daterangepicker.php | T32 | todo | Current-month default |
 | `application/views/partial/footer.php` | app/Views/partial/footer.php | T41 | todo | Mobile layout |
 | `application/views/partial/header.php` | app/Views/partial/header.php | T41, T42 | todo | Sub-menu and date picker |
 | `application/views/partial/print_receipt.php` | app/Views/partial/print_receipt.php | T26 | done | Hides the table toolbar when printing |
 | `application/views/people/form_basic_info.php` | app/Views/people/form_basic_info.php | T19, T28 | todo | Shared person form fields |
-| `application/views/people/manage.php` | app/Views/people/manage.php | T16, T18, T29 | todo | T16 supplier and T18 customer add-payment actions are in tabular_helper. Remaining: labor list columns |
+| `application/views/people/manage.php` | app/Views/people/manage.php | T16, T18, T29 | done | T16 supplier and T18 customer add-payment actions are in tabular_helper. T29 labor list columns done |
 | `application/views/receivings/add_payment.php` | app/Views/receivings/add_payment.php | T23 | ported | Receiving payment dialog |
 | `application/views/receivings/form.php` | app/Views/receivings/form.php | T20, T22 | ported | Master already has the date picker; T22 payment type field done |
 | `application/views/receivings/manage.php` | app/Views/receivings/manage.php | T20 | ported | Receivings manage page; full-edit (T22) and add-payment (T23) columns done |
@@ -139,7 +139,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `public/css/ospos.css` | CSS sources used by npm run build | T41 | todo | Hand-written CSS; not public/dist |
 | `public/css/register.css` | CSS sources used by npm run build | T41 | todo | Hand-written CSS; not public/dist |
 | `public/css/reports.css` | CSS sources used by npm run build | T35, T41 | todo | Statement/report CSS; not public/dist |
-| `public/images/menubar/labors.png` | public/images/menubar/labors.svg | T29 | todo | Master loads SVG icons |
+| `public/images/menubar/labors.png` | public/images/menubar/labors.svg | T29 | done | Master loads SVG icons |
 | `public/images/menubar/warranties.png` | public/images/menubar/warranties.svg | T31 | todo | Master loads SVG icons |
 | `public/index.php` | (none) | T3 | dropped | Plan decision 8: dotenv loader, dump() helper, ENVIRONMENT=development default |
 | `public/license/LICENSE` | (none) | T3 | dropped | Plan decision 8 |
@@ -180,7 +180,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `0d87abb17` | Assign suppliers by item category. | T6, T11, T33, T40 | todo | T6 supplier lab/x-ray categories; remaining settings, daily summary, receiving totals |
 | `6ddb2cbc2` | Fix medical item pricing. | T14 | ported | Medical item pricing calculation |
 | `6f60f6b2e` | Add customer and supplier statement reports and fix their totals. | T35, T36 | todo | Customer and supplier statements |
-| `0916796d4` | Add a labors module so the shop can record labor work and payments. | T28, T29 | todo | Labors module |
+| `0916796d4` | Add a labors module so the shop can record labor work and payments. | T28, T29 | done | Labors module |
 | `00b3c80fe` | Add customer payment screens and related supplier payment changes. | T18 | ported | Customer payment screens |
 | `5aff05766` | Fix barcode generation on PHP 7.4. | T45 | dropped | EAN-8 PHP 7.4 barcode view; master uses picqer |
 | `dc835517b` | Record customer payments against sales. | T18 | ported | Record customer payments against the chosen unpaid sale |

@@ -42,6 +42,7 @@ final class TabularHelperTest extends CIUnitTestCase
     {
         yield 'customers' => ['get_customer_manage_table_headers', 'add_payment'];
         yield 'suppliers' => ['get_suppliers_manage_table_headers', 'add_payment'];
+        yield 'labors' => ['get_labor_manage_table_headers', 'add_payment'];
         yield 'receivings' => ['getReceivingsManageTableHeaders', 'addpay'];
         yield 'sales' => ['get_sales_manage_table_headers', 'addpay'];
     }

@@ -22,7 +22,7 @@
             return "<?= lang('Common.search') ?>";
         },
         formatNoMatches: function() {
-            return "<?= preg_match('(customers|suppliers|employees)', $controller_name)
+            return "<?= preg_match('(customers|suppliers|employees|labors)', $controller_name)
                         ? lang('Common.no_persons_to_display')
                         : lang(ucfirst($editable ?? $controller_name) . '.no_' . $controller_name . '_to_display') ?>";
         },

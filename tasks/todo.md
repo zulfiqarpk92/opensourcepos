@@ -671,17 +671,21 @@ person 1 only: on the production copy nobody had it, so the module was invisible
 **Description:** `rayyancctv:application/controllers/Labors.php` (extends `Persons`), `views/labors/{form,add_payment}.php`, `tabular_helper.php` labor functions.
 
 **Acceptance criteria:**
-- [ ] `app/Controllers/Labors.php` extends `Persons`: getIndex, getSearch, getView, postSave, postDelete, getAddPayment, postAddPayment, postRemovePayment
-- [ ] `public/images/menubar/labors.svg` exists, so the module shows on the home page for admin
-- [ ] A labor balance (payments sum) shows in the list
+- [x] `app/Controllers/Labors.php` extends `Persons`: getIndex, getSearch, getView, postSave, postDelete, getAddPayment, postAddPayment, postRemovePayment
+- [x] `public/images/menubar/labors.svg` exists, so the module shows on the home page for admin
+- [x] A labor balance (payments sum) shows in the list
 
 **Verification:**
-- [ ] New `tests/Controllers/LaborsControllerTest.php`, including `testPostRemovePayment_RequiresPost` and the no-grant case
-- [ ] SV
+- [x] New `tests/Controllers/LaborsControllerTest.php`, including `testPostRemovePayment_RequiresPost` and the no-grant case
+- [x] SV. Full suite 26 Dec 2026: 5804 tests, 9970 assertions, 0 failures
 
 **Dependencies:** T28
 **Files likely touched:** `app/Controllers/Labors.php`, `app/Views/labors/form.php`, `app/Views/labors/add_payment.php`, `app/Helpers/tabular_helper.php`, `public/images/menubar/labors.svg`
 **Estimated scope:** M
+
+**Notes:** The balance is earned minus paid, not a plain sum of payments. The creator and creation time come from the session and server; the fork took both from the form.
+Only the first name is required. An amount must be positive. Removing a transaction is POST only. Checked in a browser: add, credit, debit, ledger, remove.
+The browser check also showed that the add payment icon in the customer and supplier lists (T16, T18) was printed as HTML; fixed in its own commit.
 
 ## Task 30: Warranties: schema, model, language, module registration
 
