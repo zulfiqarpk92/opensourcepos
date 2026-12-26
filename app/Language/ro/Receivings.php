@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Reducere',
     'edit'                         => 'Editează',
     'edit_sale'                    => 'Editează recepția',
+    'editing_receiving'            => '',
     'employee'                     => 'Angajat',
     'error_editing_item'           => 'Editarea articolului a eșuat.',
     'error_requisition'            => 'Nu se poate muta stocul din sau în aceeași locație de stoc.',

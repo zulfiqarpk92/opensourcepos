@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Discount',
     'edit'                         => 'Edit',
     'edit_sale'                    => 'Edit Receiving',
+    'editing_receiving'            => 'You are editing {receiving}. Finish saves your changes. Cancel leaves it as it was.',
     'employee'                     => 'Employee',
     'error_editing_item'           => 'Item edit failed.',
     'error_requisition'            => 'Unable to move Inventory from or to the same Stock Location.',

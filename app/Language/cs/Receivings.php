@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Sleva %',
     'edit'                         => 'Upravit',
     'edit_sale'                    => 'Upravit příjemku',
+    'editing_receiving'            => '',
     'employee'                     => 'Uživatel',
     'error_editing_item'           => 'Nelze upravit položku.',
     'error_requisition'            => 'Nelze přesunout položku do do stejného skladu.',

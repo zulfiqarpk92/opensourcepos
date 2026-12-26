@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Kedv. %',
     'edit'                         => 'Szerkeszt',
     'edit_sale'                    => 'Átvétel szerk.',
+    'editing_receiving'            => '',
     'employee'                     => 'Dolgozó',
     'error_editing_item'           => 'Termék módositás sikertelen',
     'error_requisition'            => 'Nem sikerült a készlet mozgatása ugyan arra a raktárhelyre',

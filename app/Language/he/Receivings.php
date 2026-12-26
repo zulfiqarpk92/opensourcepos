@@ -19,6 +19,7 @@ return [
     'discount'                     => 'הנחה',
     'edit'                         => 'ערוך',
     'edit_sale'                    => 'ערוך החזרה',
+    'editing_receiving'            => '',
     'employee'                     => 'עובד',
     'error_editing_item'           => 'עריכת פריט נכשלה.',
     'error_requisition'            => 'לא ניתן להעביר מלאי מ- או אל אותו מיקום מלאי.',

@@ -19,6 +19,7 @@ return [
     'discount'                     => 'تخفیف',
     'edit'                         => 'ویرایش',
     'edit_sale'                    => 'ویرایش دریافت',
+    'editing_receiving'            => '',
     'employee'                     => 'کارمند',
     'error_editing_item'           => 'ویرایش مورد انجام نشد.',
     'error_requisition'            => 'امکان انتقال موجودی از یا در همان مکان سهام وجود ندارد.',

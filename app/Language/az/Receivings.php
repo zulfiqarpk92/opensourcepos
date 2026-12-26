@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Endirim',
     'edit'                         => 'Redaktə Et',
     'edit_sale'                    => 'Qəbulu Redaktə Et',
+    'editing_receiving'            => '',
     'employee'                     => 'Əməkdaş',
     'error_editing_item'           => 'Malın redaktəsi uğursuz oldu.',
     'error_requisition'            => 'İnventarın həmin Anbar Yerinə və ya oradan köçürülməsi mümkün olmadı.',

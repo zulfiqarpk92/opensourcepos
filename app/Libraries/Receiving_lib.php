@@ -58,6 +58,29 @@ class Receiving_lib
         $this->session->remove('recv_cart');
     }
 
+    public function getReceivingId(): int
+    {
+        return (int) ($this->session->get('recv_id') ?? NEW_ENTRY);
+    }
+
+    /**
+     * Date chosen for the receiving as Y-m-d, or an empty string when none was chosen.
+     */
+    public function getReceivingDate(): string
+    {
+        return $this->session->get('recv_date') ?? '';
+    }
+
+    public function setReceivingDate(string $receivingDate): void
+    {
+        $this->session->set('recv_date', $receivingDate);
+    }
+
+    public function getPaymentType(): string
+    {
+        return $this->session->get('recv_payment_type') ?? '';
+    }
+
     public function get_supplier(): int
     {
         if (!$this->session->get('recv_supplier')) {
@@ -231,6 +254,10 @@ class Receiving_lib
             ];
         }
 
+        if ($receivingQuantity !== null && !in_array($receivingQuantity, [0.0, 1.0, (float) $itemInfo->receiving_quantity], true)) {
+            $receivingQuantityChoices[to_quantity_decimals($receivingQuantity)] = 'x' . to_quantity_decimals($receivingQuantity);
+        }
+
         if (is_null($receivingQuantity)) {
             $receivingQuantity = $itemInfo->receiving_quantity;
         }
@@ -355,11 +382,31 @@ class Receiving_lib
         }
 
         $this->set_supplier((int) $this->receiving->get_supplier($receivingId)->person_id);
-        // $this->set_reference($this->receiving->get_info($receivingId)->getRow()->reference);
+        $this->set_reference((string) $this->receiving->get_info($receivingId)->getRow()?->reference);
+    }
+
+    public function editReceiving(int $receivingId): void
+    {
+        $this->clear_all();
+        $this->copy_entire_receiving($receivingId);
+
+        $receiving  = $this->receiving->get_info($receivingId)->getRow();
+        $quantities = array_column($this->get_cart(), 'quantity');
+
+        if ($quantities !== [] && max($quantities) < 0) {
+            $this->set_mode('return');
+        }
+
+        $this->set_reference(html_entity_decode((string) $receiving->reference, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $this->set_comment(html_entity_decode((string) $receiving->comment, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $this->setReceivingDate(date('Y-m-d', strtotime($receiving->receiving_time)));
+        $this->session->set('recv_payment_type', (string) $receiving->payment_type);
+        $this->session->set('recv_id', $receivingId);
     }
 
     public function clear_all(): void
     {
+        $this->session->remove(['recv_id', 'recv_date', 'recv_payment_type']);
         $this->clear_mode();
         $this->empty_cart();
         $this->remove_supplier();

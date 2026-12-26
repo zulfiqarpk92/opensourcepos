@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Rabatt',
     'edit'                         => 'Ändra',
     'edit_sale'                    => 'Ändra Inleverans',
+    'editing_receiving'            => '',
     'employee'                     => 'Anställd',
     'error_editing_item'           => 'Artikelredigering misslyckades.',
     'error_requisition'            => 'Det går inte att flytta lagerplats från eller till samma lagerplats.',

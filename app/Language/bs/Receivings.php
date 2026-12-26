@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Popust',
     'edit'                         => 'Uredi',
     'edit_sale'                    => 'Uređivanje ulaza',
+    'editing_receiving'            => '',
     'employee'                     => 'Zaposleni',
     'error_editing_item'           => 'Uređivanje stavke nije uspjelo.',
     'error_requisition'            => 'Nije moguće premjestiti zalihu sa ili na istu lokaciju skladišta.',

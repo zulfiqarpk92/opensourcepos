@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Rabat %',
     'edit'                         => 'Urediti',
     'edit_sale'                    => 'Uređivanje primke',
+    'editing_receiving'            => '',
     'employee'                     => 'Radnik',
     'error_editing_item'           => 'Greška kod uređenja stavke',
     'error_requisition'            => 'Nije moguće micati inventuru iz i na skaldište',

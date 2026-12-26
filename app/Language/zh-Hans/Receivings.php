@@ -19,6 +19,7 @@ return [
     'discount'                     => '折扣',
     'edit'                         => '编辑',
     'edit_sale'                    => '编辑进货',
+    'editing_receiving'            => '',
     'employee'                     => '员工',
     'error_editing_item'           => '商品编辑错误。',
     'error_requisition'            => '无法在同一个仓库下移动库存。',

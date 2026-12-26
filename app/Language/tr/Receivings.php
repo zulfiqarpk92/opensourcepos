@@ -19,6 +19,7 @@ return [
     'discount'                     => 'İndirim %',
     'edit'                         => 'Düzenle',
     'edit_sale'                    => 'Alımı Düzenle',
+    'editing_receiving'            => '',
     'employee'                     => 'Personel',
     'error_editing_item'           => 'Ürün düzenleme hatası.',
     'error_requisition'            => 'Ürün aynı yere taşınamaz.',

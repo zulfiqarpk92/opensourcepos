@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Rabatt %',
     'edit'                         => 'Ändern',
     'edit_sale'                    => 'Wareneingang ändern',
+    'editing_receiving'            => '',
     'employee'                     => 'Mitarbeiter',
     'error_editing_item'           => 'Fehler beim Ändern des Artikels',
     'error_requisition'            => 'Kann Bestand nicht von oder zum gleichen Lagerort ändern',

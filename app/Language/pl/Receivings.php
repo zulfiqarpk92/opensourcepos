@@ -19,6 +19,7 @@ return [
     'discount'                     => '',
     'edit'                         => '',
     'edit_sale'                    => '',
+    'editing_receiving'            => '',
     'employee'                     => '',
     'error_editing_item'           => '',
     'error_requisition'            => '',

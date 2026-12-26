@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Giảm giá %',
     'edit'                         => 'Sửa',
     'edit_sale'                    => 'Sửa đơn nhập hàng',
+    'editing_receiving'            => '',
     'employee'                     => 'Nhân viên',
     'error_editing_item'           => 'Gặp lỗi khi sửa hàng hóa.',
     'error_requisition'            => 'Không thể chuyển tồn kho từ hay đến một kho cùng địa điểm.',

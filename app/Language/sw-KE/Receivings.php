@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Punguzo',
     'edit'                         => 'Hariri',
     'edit_sale'                    => 'Hariri Manunuzi',
+    'editing_receiving'            => '',
     'employee'                     => 'Mfanyakazi',
     'error_editing_item'           => 'Kuhariri bidhaa kimeshindikana.',
     'error_requisition'            => 'Haiwezekani kuhamisha Hesabu kutoka au kwenda mahali pamoja.',

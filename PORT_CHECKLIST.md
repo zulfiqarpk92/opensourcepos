@@ -38,7 +38,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/controllers/Items.php` | app/Controllers/Items.php | T12, T13, T14, T15 | ported | T12 dropped: master already rejects a repeated CSV barcode. T13 wholesale save/import done. T14 medical pricing save done. T15 product/service filters and postRestore done |
 | `application/controllers/Labors.php` | app/Controllers/Labors.php | T29 | todo | Labors controller |
 | `application/controllers/Login.php` | app/Controllers/Login.php | T9 | todo | Show migration errors on login; check master first |
-| `application/controllers/Receivings.php` | app/Controllers/Receivings.php | T20, T21, T22, T23 | todo | T20 list, search and row refresh done. T21 save done. Remaining: edit, delete/payments |
+| `application/controllers/Receivings.php` | app/Controllers/Receivings.php | T20, T21, T22, T23 | todo | T20 list, search and row refresh done. T21 save, T22 edit and date done. Remaining: delete/payments |
 | `application/controllers/Reports.php` | app/Controllers/Reports.php | T32, T33, T34, T35, T36, T37, T38, T39 | todo | Report endpoints |
 | `application/controllers/Sales.php` | app/Controllers/Sales.php | T12, T24, T25, T26, T27 | todo | T12 dropped: returning a sale already keeps the original invoice number. Remaining: edit sale, discounts, receipt, payments |
 | `application/controllers/Secure_Controller.php` | app/Controllers/Secure_Controller.php | T41 | todo | List/New sub-menu |
@@ -59,7 +59,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/language/en-US/sales_lang.php` | app/Language/en/Sales.php | T25, T26 | todo | Discount and receipt labels |
 | `application/language/en-US/suppliers_lang.php` | app/Language/en/Suppliers.php | T16, T17 | ported | Supplier payment, purchase, and outstanding-balance labels |
 | `application/language/en-US/warranties_lang.php` | app/Language/en/Warranties.php | T30 | todo | Warranties catalog |
-| `application/libraries/Receiving_lib.php` | app/Libraries/Receiving_lib.php | T21, T22 | todo | T21 save done. Remaining: edit |
+| `application/libraries/Receiving_lib.php` | app/Libraries/Receiving_lib.php | T21, T22 | ported | Receiving save, edit and date |
 | `application/libraries/Sale_lib.php` | app/Libraries/Sale_lib.php | T24, T25 | todo | Sale edit and order discount |
 | `application/migrations/20200920000000_supplier_payment.php` | app/Database/Migrations/20261218000001_RayyanSupplierPayments.php | T7 | ported | CI3 version clamped by T5 |
 | `application/migrations/20201128000000_wholesale.php` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | ported | Wholesale/shared columns |
@@ -79,7 +79,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/Item.php` | app/Models/Item.php | T13, T14, T15, T21 | ported | T13 wholesale done. T14 medical fields allowed. T15 product/service search and undelete_list done. T21 receiving cost done |
 | `application/models/Labor.php` | app/Models/Labor.php | T28 | todo | Labors model |
 | `application/models/Person.php` | app/Models/Person.php | T28 | todo | Docblock-only change; port only if master still differs |
-| `application/models/Receiving.php` | app/Models/Receiving.php | T17, T20, T21, T22, T23, T40 | todo | T17 purchase-history and supplier purchase totals live here. T20 list search and T21 save done. Remaining: edit, delete |
+| `application/models/Receiving.php` | app/Models/Receiving.php | T17, T20, T21, T22, T23, T40 | todo | T17 purchase-history and supplier purchase totals live here. T20 list search and T21 save, T22 edit done. Remaining: delete, T40 |
 | `application/models/Sale.php` | app/Models/Sale.php | T12, T18, T19, T24, T25, T26 | todo | T12 dropped: master already keeps the original invoice on return. T18 customer sale payments done. T19 customer sales and applied-payment totals done. Remaining: sale edit, discounts |
 | `application/models/Supplier.php` | app/Models/Supplier.php; app/Models/Supplier_payment.php | T6, T7, T16, T17 | ported | T6 lab/x-ray category helpers; T7 payment table/model; T16 payment screens; T17 opening balance field |
 | `application/models/Warranty.php` | app/Models/Warranty.php | T30 | todo | Warranties model |
@@ -112,11 +112,11 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/people/form_basic_info.php` | app/Views/people/form_basic_info.php | T19, T28 | todo | Shared person form fields |
 | `application/views/people/manage.php` | app/Views/people/manage.php | T16, T18, T29 | todo | T16 supplier and T18 customer add-payment actions are in tabular_helper. Remaining: labor list columns |
 | `application/views/receivings/add_payment.php` | app/Views/receivings/add_payment.php | T23 | todo | Receiving payment dialog |
-| `application/views/receivings/form.php` | app/Views/receivings/form.php | T20, T22 | todo | T20 needs no change: master already has the date picker. Remaining: T22 |
-| `application/views/receivings/manage.php` | app/Views/receivings/manage.php | T20 | ported | Receivings manage page; add-payment and full-edit columns come with T23 and T22 |
+| `application/views/receivings/form.php` | app/Views/receivings/form.php | T20, T22 | ported | Master already has the date picker; T22 payment type field done |
+| `application/views/receivings/manage.php` | app/Views/receivings/manage.php | T20 | ported | Receivings manage page; full-edit column done in T22; add-payment column comes with T23 |
 | `application/views/receivings/receipt.php` | app/Views/receivings/receipt.php | T21 | ported | Link to the receivings list |
-| `application/views/receivings/receiving.php` | app/Views/receivings/receiving.php | T20, T22, T41 | todo | T20 list button done. Remaining: T22, T41 |
-| `application/views/receivings/receiving_new.php` | app/Views/receivings/receiving.php | T22 | todo | Merge into master receiving.php |
+| `application/views/receivings/receiving.php` | app/Views/receivings/receiving.php | T20, T22, T41 | todo | T20 list button and T22 date and edit notice done. Remaining: T41 |
+| `application/views/receivings/receiving_new.php` | app/Views/receivings/receiving.php | T22 | ported | Not added as a second view: its Vue draft adds nothing over receiving.php |
 | `application/views/reports/balance_sheet.php` | app/Views/reports/balance_sheet.php | T34 | todo | Balance sheet view |
 | `application/views/reports/customer_details.php` | app/Views/reports/customer_details.php | T35 | todo | Customer statement view |
 | `application/views/reports/date_input.php` | app/Views/reports/date_input.php | T32 | todo | Current-month default |
@@ -160,14 +160,14 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `0a2da8852` | Default report date ranges to the current month. | T32 | todo | Current-month default report dates |
 | `40181463a` | Commit the compiled public/dist assets used by the shop UI. | T3 | dropped | Compiled public/dist; master builds assets |
 | `f023cd56a` | Update item cost price when a receiving is saved. | T21 | ported | Update item cost price on receiving save |
-| `350ca2dc1` | Allow editing completed sales and purchases. | T22, T24 | todo | Edit completed sales and purchases |
+| `350ca2dc1` | Allow editing completed sales and purchases. | T22, T24 | todo | T22 receivings done. Remaining: sales |
 | `c293c4ad0` | Add supplier payment screens, migrations, and sale payment edits. | T7, T16, T27 | todo | T7 payment table and T16 supplier payment screens done. Remaining: sale payment edits |
 | `3bd225e80` | Fix deleting receivings so related inventory and payments stay consistent. | T20, T23 | todo | T20 view part done. Remaining: receiving delete consistency |
 | `94b2d0971` | Show supplier purchase history from the supplier record. | T17 | ported | Supplier purchase history |
 | `2b8a71890` | Record cash refunds and update the related sales and receiving reports. | T23, T34, T41 | todo | Cash refunds and related reports/header |
 | `49918ef09` | Correct cash-in-hand report totals and display. | T34 | todo | Cash-in-hand totals |
 | `41654931b` | Add a balance sheet report with net profit. | T34 | todo | Balance sheet with net profit |
-| `f763cae07` | Allow editing receivings and deleting supplier payments. | T16, T22 | todo | T16 delete supplier payment done. Remaining: edit receivings |
+| `f763cae07` | Allow editing receivings and deleting supplier payments. | T16, T22 | ported | T16 delete supplier payment and T22 edit receivings done |
 | `cc924bcd4` | Add wholesale pricing and receiving currency conversion. | T8, T13, T21, T27 | todo | T8 wholesale column and T13 item UI done. No currency conversion exists in the commit, dropped from T21. Remaining: T27 |
 | `b9a9bfc7c` | Allow restoring deleted items. | T15 | ported | Restore uses master restore POST plus feat/restore-deleted-records undelete_list; bulk undelete checkbox not ported |
 | `7bc5a475c` | Filter the items list by product or service. | T11, T15 | ported | Items product/service filter; T11 locale helper already done |
@@ -191,7 +191,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `d8099dacb` | Show sale discounts on receipts and allow receiving cost price updates. | T11, T21, T26 | todo | T21 receiving cost/new price done. Remaining: receipt discounts |
 | `135119cc7` | Add order-level discounts and fix the discount field on receipts. | T19, T25, T26 | todo | T19 closing balance subtracts discount payments with other applied payments. Remaining: order-level discounts and receipt discount field |
 | `027318aa3` | Add customer and supplier ledger reports and keep sale edits from dropping payments. | T24, T37, T38 | todo | Ledgers and sale edits keep payments |
-| `a7b0dbe2d` | Allow setting the sale and receiving date when creating or editing. | T22, T24 | todo | Sale and receiving date fields |
+| `a7b0dbe2d` | Allow setting the sale and receiving date when creating or editing. | T22, T24 | todo | T22 receiving date done. Remaining: sale date |
 | `fe2c619b3` | Add a warranties module so the shop can track items sent to vendors for repair. | T30, T31 | todo | Warranties module |
 | `f6e243b12` | Add an Installation & Maintenance report to the Reports page. | T39 | todo | Installation & Maintenance report |
 

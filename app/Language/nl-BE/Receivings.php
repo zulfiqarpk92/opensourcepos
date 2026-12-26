@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Korting %',
     'edit'                         => 'Bewerk',
     'edit_sale'                    => 'Bewerk',
+    'editing_receiving'            => '',
     'employee'                     => 'Werknemer',
     'error_editing_item'           => 'Fout tijdens updaten product.',
     'error_requisition'            => 'Kon de stock transfer niet vervolledigen.',

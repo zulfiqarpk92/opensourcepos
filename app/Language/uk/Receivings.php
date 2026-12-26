@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Знижка %',
     'edit'                         => 'Редагувати',
     'edit_sale'                    => 'Редагувати надходження',
+    'editing_receiving'            => '',
     'employee'                     => 'Працівник',
     'error_editing_item'           => 'Помилка редагування товару.',
     'error_requisition'            => 'Неможливо перемістити товар з того чи іншого складу.',

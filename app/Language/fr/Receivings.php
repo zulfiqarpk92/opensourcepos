@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Rabais',
     'edit'                         => 'Éditer',
     'edit_sale'                    => 'Éditer la réception',
+    'editing_receiving'            => '',
     'employee'                     => 'Employé(e)',
     'error_editing_item'           => 'Erreur d\'édition.',
     'error_requisition'            => 'Impossible de déplacer le stock a partir du même emplacement.',

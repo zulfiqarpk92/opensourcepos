@@ -59,6 +59,10 @@
                 return $.extend(arguments[0], table_support.query_params());
             }
         });
+
+        $('#table').on('click', '.edit-receiving', function() {
+            $('#edit_receiving_form').attr('action', '<?= esc("{$controller_name}/edit/") ?>' + $(this).data('receiving-id')).submit();
+        });
      });
 </script>
 
@@ -90,6 +94,9 @@
         ]) ?>
     </div>
 </div>
+
+<?= form_open("{$controller_name}/edit", ['id' => 'edit_receiving_form']) ?>
+<?= form_close() ?>
 
 <div id="table_holder">
     <table id="table"></table>

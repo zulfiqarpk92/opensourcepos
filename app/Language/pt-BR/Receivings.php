@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Desconto',
     'edit'                         => 'Editar',
     'edit_sale'                    => 'Editar Recebimento',
+    'editing_receiving'            => '',
     'employee'                     => 'Funcionário',
     'error_editing_item'           => 'Erro editando item.',
     'error_requisition'            => 'Não é possível mover o estoque de ou para o mesmo local de estoque.',

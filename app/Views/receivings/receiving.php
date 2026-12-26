@@ -15,6 +15,9 @@
  * @var bool $print_after_sale
  * @var string $reference
  * @var array $payment_options
+ * @var string $selected_payment_type
+ * @var int $receiving_id
+ * @var string $receiving_date
  * @var array $config
  */
 ?>
@@ -34,6 +37,10 @@ if (isset($success)) {
     echo '<div class="alert alert-dismissible alert-success">' .esc($success) . '</div>';
 }
 ?>
+
+<?php if ($receiving_id !== NEW_ENTRY) { ?>
+    <div class="alert alert-info" id="editing_receiving"><?= esc(lang('Receivings.editing_receiving', ['receiving' => 'RECV ' . $receiving_id])) ?></div>
+<?php } ?>
 
 <div id="register_wrapper">
 
@@ -175,7 +182,7 @@ if (isset($success)) {
                             <?= form_dropdown(
                                 'receiving_quantity',
                                 $item['receiving_quantity_choices'],
-                                $item['receiving_quantity'],
+                                (float) $item['receiving_quantity'] === 1.0 ? '1' : to_quantity_decimals($item['receiving_quantity']),
                                 ['class' => 'form-control input-sm']
                             ) ?>
                         </td>
@@ -359,6 +366,14 @@ if (isset($success)) {
                     <?= form_open("$controller_name/complete", ['id' => 'finish_receiving_form', 'class' => 'form-horizontal', 'data-plugin-form' => 'true']) ?>
 
                     <div class="form-group form-group-sm">
+                        <label id="receiving_date_label" for="receiving_date"><?= lang('Receivings.date') ?></label>
+                        <?= form_input([
+                            'type'  => 'date',
+                            'name'  => 'receiving_date',
+                            'id'    => 'receiving_date',
+                            'class' => 'form-control input-sm',
+                            'value' => $receiving_date,
+                        ]) ?>
                         <label id="comment_label" for="comment"><?= lang('Common.comments') ?></label>
                         <?= form_textarea([
                             'name'  => 'comment',
@@ -401,7 +416,7 @@ if (isset($success)) {
                                         <?= form_dropdown(
                                             'payment_type',
                                             $payment_options,
-                                            [],
+                                            $selected_payment_type,
                                             [
                                                 'id'         => 'payment_types',
                                                 'class'      => 'selectpicker show-menu-arrow',
@@ -471,6 +486,12 @@ if (isset($success)) {
         $('#comment').keyup(function() {
             $.post('<?= esc("$controller_name/setComment") ?>', {
                 comment: $('#comment').val()
+            });
+        });
+
+        $('#receiving_date').change(function() {
+            $.post('<?= esc("$controller_name/setReceivingDate") ?>', {
+                receiving_date: $('#receiving_date').val()
             });
         });
 

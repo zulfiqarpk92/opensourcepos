@@ -469,13 +469,17 @@ the retail price moves only when `receiving_calculate_new_price` is on (it is on
 receiving date. Merge the fork's `receiving_new.php` into master's `receiving.php` instead of adding a second register view.
 
 **Acceptance criteria:**
-- [ ] Editing a receiving re-applies stock differences correctly (old quantities reversed, new ones applied) in one transaction
-- [ ] The receiving date can be set on create and edit, and is used by reports
-- [ ] Requires the receivings permission; editing goes through POST
+- [x] Editing a receiving re-applies stock differences correctly (old quantities reversed, new ones applied) in one transaction
+- [x] The receiving date can be set on create and edit, and is used by reports
+- [x] Requires the receivings permission; editing goes through POST
 
 **Verification:**
-- [ ] `ReceivingsControllerTest`: `testPostEdit_ReappliesStockDifference`, `testPostComplete_UsesChosenDate`
-- [ ] SV
+- [x] `ReceivingsControllerTest`: `testPostEdit_ReappliesStockDifference`, `testPostComplete_UsesChosenDate`
+- [x] SV. Full suite 26 Dec 2026: 5503 tests, 9057 assertions, 0 failures.
+
+**Differences from the fork:** editing needs `reports_receivings` (like the list and delete) and access to every stock location on the
+receiving; it keeps the original employee; a line saved at its old price does not reset the item's current cost; the register stays in
+edit mode, with a notice, until Finish or Cancel (the fork dropped the ID on reload but kept the cart, so Finish then made a duplicate).
 
 **Dependencies:** T21
 **Files likely touched:** `app/Controllers/Receivings.php`, `app/Libraries/Receiving_lib.php`, `app/Models/Receiving.php`, `app/Views/receivings/receiving.php`

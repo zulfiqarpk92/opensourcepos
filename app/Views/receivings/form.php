@@ -4,6 +4,7 @@
  * @var string $selected_supplier_name
  * @var int $selected_supplier_id
  * @var array $employees
+ * @var array $payment_options
  * @var string $controller_name
  * @var bool $can_assign_employee
  */
@@ -45,6 +46,13 @@
             <?= form_label(lang('Receivings.reference'), 'reference', ['class' => 'control-label col-xs-3']) ?>
             <div class="col-xs-8">
                 <?= form_input(['name' => 'reference', 'value' => $receiving_info['reference'], 'id' => 'reference', 'class' => 'form-control input-sm']) ?>
+            </div>
+        </div>
+
+        <div class="form-group form-group-sm">
+            <?= form_label(lang('Receivings.payment_type'), 'payment_type', ['class' => 'control-label col-xs-3']) ?>
+            <div class="col-xs-8">
+                <?= form_dropdown('payment_type', $payment_options, (string) $receiving_info['payment_type'], 'id="payment_type" class="form-control"') ?>
             </div>
         </div>
 

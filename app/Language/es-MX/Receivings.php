@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Descuento',
     'edit'                         => 'Editar',
     'edit_sale'                    => 'Editar Recepción',
+    'editing_receiving'            => '',
     'employee'                     => 'Empleado',
     'error_editing_item'           => 'Fallo la edición del item.',
     'error_requisition'            => 'No se puede mover el inventario desde o hacia la misma Ubicación.',

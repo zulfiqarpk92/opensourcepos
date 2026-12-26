@@ -19,6 +19,7 @@ return [
     'discount'                     => 'ส่วนลด %',
     'edit'                         => 'แก้ไข',
     'edit_sale'                    => 'แก้ไขรายการรับ',
+    'editing_receiving'            => '',
     'employee'                     => 'พนักงาน',
     'error_editing_item'           => 'แก้ไขสินค้าล้มเหลว',
     'error_requisition'            => 'ไม่สามารถย้ายสินค้าคงคลังจากหรือไปยังที่เก็บสินค้าเดียวกัน',

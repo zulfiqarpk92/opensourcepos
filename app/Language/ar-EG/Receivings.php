@@ -19,6 +19,7 @@ return [
     'discount'                     => 'نسبة الخصم',
     'edit'                         => 'تحرير',
     'edit_sale'                    => 'تحرير إستلام',
+    'editing_receiving'            => '',
     'employee'                     => 'الموظف',
     'error_editing_item'           => 'خطاء فى تحرير الصنف.',
     'error_requisition'            => 'غير قادر على تحريك الصنف من و إلى نفس المكان.',

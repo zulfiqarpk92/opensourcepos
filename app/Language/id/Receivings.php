@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Diskon',
     'edit'                         => 'Ubah',
     'edit_sale'                    => 'Ubah Pembelian',
+    'editing_receiving'            => '',
     'employee'                     => 'Karyawan',
     'error_editing_item'           => 'Ubah Item barang gagal.',
     'error_requisition'            => 'Tidak dapat memindahkan Persediaan dari atau ke Lokasi yang Sama.',

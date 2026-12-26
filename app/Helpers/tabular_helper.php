@@ -202,6 +202,7 @@ function getReceivingsManageTableHeaders(): string
 {
     $headers   = receivingHeaders();
     $headers[] = ['receipt' => '', 'sortable' => false, 'escape' => false];
+    $headers[] = ['fulledit' => '', 'sortable' => false, 'escape' => false];
 
     return transform_headers($headers);
 }
@@ -233,6 +234,13 @@ function getReceivingDataRow(object $receiving): array
                 'title'           => lang('Receivings.update'),
             ],
         ),
+        'fulledit' => form_button([
+            'type'              => 'button',
+            'class'             => 'btn btn-link btn-xs print_hide edit-receiving',
+            'data-receiving-id' => (int) $receiving->receiving_id,
+            'title'             => lang('Receivings.edit_sale'),
+            'content'           => '<span class="glyphicon glyphicon-shopping-cart"></span>',
+        ]),
     ];
 }
 

@@ -1457,7 +1457,7 @@ class Item extends Model
 
         $totalQuantity = $oldTotalQuantity + $itemsReceived;
 
-        if ((float) $totalQuantity === 0.0) {
+        if ((float) $totalQuantity <= 0.0) {
             return true;
         }
 

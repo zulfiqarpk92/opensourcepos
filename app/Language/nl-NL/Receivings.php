@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Korting',
     'edit'                         => 'Bewerken',
     'edit_sale'                    => 'Levering bewerken',
+    'editing_receiving'            => '',
     'employee'                     => 'Werknemer',
     'error_editing_item'           => 'Artikel bewerken mislukt.',
     'error_requisition'            => 'Verplaatsen van inventaris van of naar dezelfde voorraad locatie niet mogelijk.',

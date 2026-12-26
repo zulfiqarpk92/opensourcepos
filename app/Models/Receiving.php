@@ -230,9 +230,12 @@ class Receiving extends Model
     /**
      * Writes several tables, so callers run it inside a transaction on this model's connection and roll back on NEW_ENTRY.
      *
+     * Passing an existing $receivingId replaces that receiving's lines: their stock is taken back before the new lines are added.
+     * It keeps its employee, and its time unless $receivingTime is given.
+     *
      * @throws ReflectionException
      */
-    public function save_value(array $items, int $supplier_id, int $employeeId, string $comment, string $reference, ?string $payment_type): int
+    public function save_value(array $items, int $supplier_id, int $employeeId, string $comment, string $reference, ?string $payment_type, int $receivingId = NEW_ENTRY, ?string $receivingTime = null): int
     {
         if (count($items) === 0) {
             return NEW_ENTRY;
@@ -243,19 +246,41 @@ class Receiving extends Model
         $supplier = model(Supplier::class);
 
         $receivings_data = [
-            'receiving_time' => date('Y-m-d H:i:s'),
-            'supplier_id'    => $supplier->exists($supplier_id) ? $supplier_id : null,
-            'employee_id'    => $employeeId,
-            'payment_type'   => $payment_type,
-            'comment'        => $comment,
-            'reference'      => $reference,
+            'supplier_id'  => $supplier->exists($supplier_id) ? $supplier_id : null,
+            'payment_type' => $payment_type,
+            'comment'      => $comment,
+            'reference'    => $reference,
         ];
 
-        if (!$this->db->table('receivings')->insert($receivings_data)) {
-            return NEW_ENTRY;
+        if ($receivingTime !== null) {
+            $receivings_data['receiving_time'] = $receivingTime;
         }
 
-        $receivingId = (int) $this->db->insertID();
+        $previousPrices = [];
+
+        if ($receivingId === NEW_ENTRY) {
+            $receivings_data += ['employee_id' => $employeeId, 'receiving_time' => date('Y-m-d H:i:s')];
+
+            if (!$this->db->table('receivings')->insert($receivings_data)) {
+                return NEW_ENTRY;
+            }
+
+            $receivingId = (int) $this->db->insertID();
+        } else {
+            $previousLines = $this->get_receiving_items($receivingId)->getResultArray();
+
+            foreach ($previousLines as $line) {
+                $previousPrices[(int) $line['item_id']][] = (float) $line['item_unit_price'];
+            }
+
+            if (!$this->exists($receivingId)
+                || !$this->update($receivingId, $receivings_data)
+                || !$this->revertAverageCosts($previousLines, $items)
+                || !$this->reverseStock($previousLines, $employeeId)
+                || !$this->db->table('receivings_items')->where('receiving_id', $receivingId)->delete()) {
+                return NEW_ENTRY;
+            }
+        }
 
         foreach ($items as $item_data) {
             $itemId        = (int) $item_data['item_id'];
@@ -283,14 +308,19 @@ class Receiving extends Model
             if ((int) $cur_item_info->stock_type === HAS_STOCK) {
                 $itemsReceived = $this->stockQuantity($item_data['quantity'], $item_data['receiving_quantity']);
 
+                // Re-saving a line at its old price must not undo price changes made since then
+                $priceChanged = !in_array((float) $item_data['price'], $previousPrices[$itemId] ?? [], true);
+
                 // The average cost is calculated from the stock held before this receiving is added to it
-                if (!$this->updateItemPrices($cur_item_info, $itemsReceived, (float) $item_data['price'])
+                if (($priceChanged && !$this->updateItemPrices($cur_item_info, $itemsReceived, (float) $item_data['price']))
                     || !$this->moveStock($itemId, (int) $item_data['item_location'], $itemsReceived, $receivingId, $employeeId, 'RECV ' . $receivingId)) {
                     return NEW_ENTRY;
                 }
             }
 
-            $attribute->copy_attribute_links($itemId, 'receiving_id', $receivingId);
+            if (!isset($previousPrices[$itemId])) {
+                $attribute->copy_attribute_links($itemId, 'receiving_id', $receivingId);
+            }
         }
 
         return $receivingId;
@@ -328,6 +358,59 @@ class Receiving extends Model
         }
 
         return $item->save_value($itemData, $itemId);
+    }
+
+    /**
+     * With average costing, takes lines whose price is being corrected back out of the item's average.
+     */
+    private function revertAverageCosts(array $previousLines, array $newItems): bool
+    {
+        if (!config(OSPOS::class)->settings['receiving_calculate_average_price']) {
+            return true;
+        }
+
+        $newPrices = [];
+
+        foreach ($newItems as $newItem) {
+            $newPrices[(int) $newItem['item_id']][] = (float) $newItem['price'];
+        }
+
+        foreach ($previousLines as $line) {
+            $prices = $newPrices[(int) $line['item_id']] ?? [];
+
+            if ((int) $line['stock_type'] !== HAS_STOCK || $prices === [] || in_array((float) $line['item_unit_price'], $prices, true)) {
+                continue;
+            }
+
+            $quantity = -$this->stockQuantity($line['quantity_purchased'], $line['receiving_quantity']);
+
+            if (!model(Item::class)->change_cost_price((int) $line['item_id'], $quantity, (float) $line['item_unit_price'])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    private function reverseStock(array $lines, int $employeeId): bool
+    {
+        foreach ($lines as $line) {
+            if ((int) $line['stock_type'] !== HAS_STOCK) {
+                continue;
+            }
+
+            $receivingId = (int) $line['receiving_id'];
+            $quantity    = -$this->stockQuantity($line['quantity_purchased'], $line['receiving_quantity']);
+
+            if (!$this->moveStock((int) $line['item_id'], (int) $line['item_location'], $quantity, $receivingId, $employeeId, 'Deleting receiving ' . $receivingId)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -419,7 +502,10 @@ class Receiving extends Model
     public function get_receiving_items(int $receivingId): ResultInterface
     {
         $builder = $this->db->table('receivings_items');
+        $builder->select('receivings_items.*, items.stock_type');
+        $builder->join('items', 'items.item_id = receivings_items.item_id');
         $builder->where('receiving_id', $receivingId);
+        $builder->orderBy('line');
 
         return $builder->get();
     }

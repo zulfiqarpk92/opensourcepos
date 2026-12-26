@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Sconto %',
     'edit'                         => 'Modifica',
     'edit_sale'                    => 'Modifica Ricezione',
+    'editing_receiving'            => '',
     'employee'                     => 'Impiegato',
     'error_editing_item'           => 'Modifica dell\'elemento Fallito.',
     'error_requisition'            => 'Impossibile movimentare Inventario da o per la stessa posizione di Stock.',

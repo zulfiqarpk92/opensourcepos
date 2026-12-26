@@ -11,6 +11,7 @@ use App\Models\Item_kit;
 use App\Models\Receiving;
 use App\Models\Stock_location;
 use App\Models\Supplier;
+use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
 use ReflectionException;
@@ -203,6 +204,24 @@ class Receivings extends Secure_Controller
     }
 
     /**
+     * Sets the receiving date. Used in app/Views/receivings/receiving.php
+     *
+     * @noinspection PhpUnused
+     */
+    public function postSetReceivingDate(): ResponseInterface
+    {
+        $receivingDate = (string) $this->request->getPost('receiving_date');
+
+        if (!$this->isValidDate($receivingDate)) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Receivings.date_required')]);
+        }
+
+        $this->receiving_lib->setReceivingDate($receivingDate);
+
+        return $this->response->setJSON(['success' => true]);
+    }
+
+    /**
      * Sets the print after sale flag for the receiving. Used in app/Views/receivings/receiving.php
      * @noinspection PhpUnused
      */
@@ -239,7 +258,9 @@ class Receivings extends Secure_Controller
         $discount = $this->config['default_receivings_discount'];
         $discountType = $this->config['default_receivings_discount_type'];
 
-        if ($mode == 'return' && $this->receiving->is_valid_receipt($item_id_or_number_or_item_kit_or_receipt)) {
+        $isEditing = $this->receiving_lib->getReceivingId() !== NEW_ENTRY;
+
+        if ($mode === 'return' && !$isEditing && $this->receiving->is_valid_receipt($item_id_or_number_or_item_kit_or_receipt)) {
             $this->receiving_lib->return_entire_receiving($item_id_or_number_or_item_kit_or_receipt);
         } elseif ($this->item_kit->is_valid_item_kit($item_id_or_number_or_item_kit_or_receipt)) {
             $this->receiving_lib->add_item_kit($item_id_or_number_or_item_kit_or_receipt, $item_location, $discount, $discountType, $mode === 'return');
@@ -328,7 +349,56 @@ class Receivings extends Secure_Controller
         $data['receiving_info'] = $receiving_info;
         $data['can_assign_employee'] = $can_assign_employee;
 
+        $data['payment_options'] = $this->paymentOptions((string) $receiving_info['payment_type']);
+
         return view('receivings/form', $data);
+    }
+
+    /**
+     * Loads a completed receiving into the register for editing. Used in app/Views/receivings/manage.php
+     *
+     * @noinspection PhpUnused
+     */
+    public function postEdit(int $receivingId): RedirectResponse|string
+    {
+        if (!$this->employee->has_grant('reports_receivings', $this->session->get('person_id'))) {
+            return redirect()->to('no_access/receivings/reports_receivings');
+        }
+
+        if (!$this->receiving->exists($receivingId)) {
+            return redirect()->to('receivings/manage');
+        }
+
+        if (!$this->hasLocationAccess($receivingId)) {
+            return $this->_reload(['error' => lang('Receivings.not_authorized')]);
+        }
+
+        $this->receiving_lib->editReceiving($receivingId);
+
+        return $this->_reload();
+    }
+
+    private function hasLocationAccess(int $receivingId): bool
+    {
+        $locationIds = array_unique(array_column($this->receiving->get_receiving_items($receivingId)->getResultArray(), 'item_location'));
+
+        foreach ($locationIds as $locationId) {
+            if (!$this->stock_location->is_allowed_location((int) $locationId, 'receivings')) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Payment types to choose from, including the stored one when it is no longer offered.
+     */
+    private function paymentOptions(string $storedPaymentType): array
+    {
+        $options = $this->receiving->get_payment_options();
+
+        return $storedPaymentType === '' ? $options : $options + [$storedPaymentType => $storedPaymentType];
     }
 
     /**
@@ -389,12 +459,32 @@ class Receivings extends Secure_Controller
      */
     public function postComplete(): string
     {
+        $receivingId     = $this->receiving_lib->getReceivingId();
+        $storedReceiving = null;
+
+        if ($receivingId !== NEW_ENTRY) {
+            $storedReceiving = $this->receiving->get_info($receivingId)->getRow();
+
+            if (!$this->employee->has_grant('reports_receivings', $this->session->get('person_id'))) {
+                return $this->_reload(['error' => lang('Receivings.not_authorized')]);
+            }
+
+            if ($storedReceiving === null) {
+                return $this->_reload(['error' => lang('Receivings.transaction_failed')]);
+            }
+        }
+
+        $receivingTime = $this->receivingTime($storedReceiving?->receiving_time);
+
+        if ($receivingTime === null) {
+            return $this->_reload(['error' => lang('Receivings.date_required')]);
+        }
 
         $data = [];
 
         $data['cart'] = $this->receiving_lib->get_cart();
         $data['total'] = $this->receiving_lib->get_total();
-        $data['transaction_time'] = to_datetime(time());
+        $data['transaction_time'] = to_datetime(strtotime($receivingTime));
         $data['mode'] = $this->receiving_lib->get_mode();
         $data['comment'] = $this->receiving_lib->get_comment();
         $data['reference'] = $this->receiving_lib->get_reference();
@@ -407,7 +497,7 @@ class Receivings extends Secure_Controller
         }
 
         $employee_id = $this->employee->get_logged_in_employee_info()->person_id;
-        $employee_info = $this->employee->getInfo($employee_id);
+        $employee_info = $this->employee->getInfo($storedReceiving->employee_id ?? $employee_id);
         $data['employee'] = $employee_info->first_name . ' ' . $employee_info->last_name;
 
         $supplier_id = $this->receiving_lib->get_supplier();
@@ -426,7 +516,7 @@ class Receivings extends Secure_Controller
         }
 
         // SAVE receiving to database
-        $receivingId = $this->saveReceiving($data, $supplier_id, $employee_id);
+        $receivingId = $this->saveReceiving($data, $supplier_id, $employee_id, $receivingId, $receivingTime);
 
         if ($receivingId === NEW_ENTRY) {
             return $this->_reload(['error' => lang('Receivings.transaction_failed')]);
@@ -447,10 +537,32 @@ class Receivings extends Secure_Controller
         return $view;
     }
 
+    private function isValidDate(string $date): bool
+    {
+        $parsedDate = date_create_from_format('!Y-m-d', $date);
+
+        return $parsedDate !== false && $parsedDate->format('Y-m-d') === $date;
+    }
+
+    /**
+     * Combines the chosen date with the stored or current time of day. Returns null when the chosen date is not valid.
+     */
+    private function receivingTime(?string $storedTime): ?string
+    {
+        $time = strtotime($storedTime ?? 'now');
+        $date = $this->request->getPost('receiving_date') ?? $this->receiving_lib->getReceivingDate();
+
+        if ($date === '') {
+            return date('Y-m-d H:i:s', $time);
+        }
+
+        return $this->isValidDate($date) ? $date . date(' H:i:s', $time) : null;
+    }
+
     /**
      * @throws ReflectionException
      */
-    private function saveReceiving(array $data, int $supplierId, int $employeeId): int
+    private function saveReceiving(array $data, int $supplierId, int $employeeId, int $receivingId, string $receivingTime): int
     {
         $db = $this->receiving->db;
 
@@ -458,7 +570,7 @@ class Receivings extends Secure_Controller
             return NEW_ENTRY;
         }
 
-        $receivingId = $this->receiving->save_value($data['cart'], $supplierId, $employeeId, $data['comment'], $data['reference'], $data['payment_type']);
+        $receivingId = $this->receiving->save_value($data['cart'], $supplierId, $employeeId, $data['comment'], $data['reference'], $data['payment_type'], $receivingId, $receivingTime);
 
         if ($receivingId !== NEW_ENTRY && $db->transStatus() && $db->transCommit()) {
             return $receivingId;
@@ -563,7 +675,10 @@ class Receivings extends Secure_Controller
         $data['receivings_list_allowed'] = $this->employee->has_grant('reports_receivings', $this->session->get('person_id'));
         $data['comment'] = $this->receiving_lib->get_comment();
         $data['reference'] = $this->receiving_lib->get_reference();
-        $data['payment_options'] = $this->receiving->get_payment_options();
+        $data['receiving_id'] = $this->receiving_lib->getReceivingId();
+        $data['receiving_date'] = $this->receiving_lib->getReceivingDate() ?: date('Y-m-d');
+        $data['selected_payment_type'] = $this->receiving_lib->getPaymentType();
+        $data['payment_options'] = $this->paymentOptions($data['selected_payment_type']);
 
         $supplier_id = $this->receiving_lib->get_supplier();
 
@@ -600,6 +715,11 @@ class Receivings extends Secure_Controller
         $newdate = $this->request->getPost('date', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
         $date_formatter = date_create_from_format($this->config['dateformat'] . ' ' . $this->config['timeformat'], $newdate);
+
+        if ($date_formatter === false) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Receivings.date_required'), 'id' => $receiving_id]);
+        }
+
         $receiving_time = $date_formatter->format('Y-m-d H:i:s');
 
         $current_employee_id = $this->employee->get_logged_in_employee_info()->person_id;
@@ -619,6 +739,12 @@ class Receivings extends Secure_Controller
             'comment'        => $this->request->getPost('comment', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'reference'      => $this->request->getPost('reference') != '' ? $this->request->getPost('reference', FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
         ];
+
+        $paymentType = $this->request->getPost('payment_type', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+
+        if ($paymentType !== null && $paymentType !== '') {
+            $receiving_data['payment_type'] = $paymentType;
+        }
 
         $this->inventory->update('RECV ' . $receiving_id, ['trans_date' => $receiving_time]);
         if ($this->receiving->update($receiving_id, $receiving_data)) {

@@ -19,6 +19,7 @@ return [
     'discount'                     => '折扣%',
     'edit'                         => '編輯',
     'edit_sale'                    => '編輯入庫',
+    'editing_receiving'            => '',
     'employee'                     => '僱員',
     'error_editing_item'           => '產品編輯錯誤.',
     'error_requisition'            => '庫存不能在相同地點轉移.',

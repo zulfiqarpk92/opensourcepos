@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Controllers;
 
 use App\Models\Inventory;
+use App\Models\Receiving;
 use App\Models\Stock_location;
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Config\Services;
@@ -71,6 +72,7 @@ class ReceivingsControllerTest extends CIUnitTestCase
         $this->assertSame(to_currency('60'), $row['balance']);
         $this->assertStringContainsString("receivings/receipt/{$receivingId}", $row['receipt']);
         $this->assertStringContainsString("receivings/edit/{$receivingId}", $row['edit']);
+        $this->assertStringContainsString("data-receiving-id=\"{$receivingId}\"", $row['fulledit']);
         $this->assertSame(to_currency('60'), $json['rows'][1]['balance']);
     }
 
@@ -133,6 +135,7 @@ class ReceivingsControllerTest extends CIUnitTestCase
         $response->assertStatus(200);
         $response->assertSee("uniqueId: 'receiving_id'");
         $response->assertSee('No Receivings to display.');
+        $response->assertSee('edit_receiving_form');
         $this->assertStringNotContainsString('";alert(1)', $response->getBody());
     }
 
@@ -277,6 +280,206 @@ class ReceivingsControllerTest extends CIUnitTestCase
         $this->assertSame(5.0, $this->stock($itemId));
         $this->assertCount(1, $_SESSION['recv_cart']);
         $this->assertSame(0, Database::connect()->transDepth);
+    }
+
+    public function testPostEdit_ReappliesStockDifference(): void
+    {
+        $this->loginAsReceivingsManager();
+        $this->setReceivingSettings(['receiving_calculate_new_price' => '1']);
+        [$supplierId] = $this->createSupplier();
+        $edited  = $this->createItem(['cost_price' => '10.00', 'unit_price' => '15.00', 'receiving_quantity' => '10'], '5');
+        $removed = $this->createItem([], '5');
+        $added   = $this->createItem([], '5');
+
+        $receivingId = $this->createReceiving($supplierId, '2026-02-03 09:15:00', lang('Sales.due'), []);
+        $db = Database::connect();
+        $db->table('receivings')->where('receiving_id', $receivingId)->update(['comment' => 'Bob&#39;s van', 'reference' => 'INV-7']);
+        $line = ['receiving_id' => $receivingId, 'item_cost_price' => '10.00', 'item_location' => 1, 'discount' => '0', 'discount_type' => FIXED];
+        $db->table('receivings_items')->insertBatch([
+            $line + ['item_id' => $edited, 'line' => 1, 'quantity_purchased' => '1.500', 'receiving_quantity' => '2.000', 'item_unit_price' => '9.00'],
+            $line + ['item_id' => $removed, 'line' => 2, 'quantity_purchased' => '4.000', 'receiving_quantity' => '1.000', 'item_unit_price' => '0.00'],
+        ]);
+
+        $form = $this->step("/receivings/edit/{$receivingId}");
+        $form->assertSee('editing_receiving');
+        $form->assertSee("RECV {$receivingId}");
+        $form->assertSee('value="2026-02-03"');
+        $this->assertMatchesRegularExpression('/<option value="' . preg_quote(lang('Sales.due'), '/') . '"\s+selected/', $form->getBody());
+        $this->assertMatchesRegularExpression('/<option value="2[^"]*"\s+selected[^>]*>x2/', $form->getBody());
+        $this->assertSame([1.5, 4.0], array_map('floatval', array_column($_SESSION['recv_cart'], 'quantity')));
+        $this->assertSame(0.0, (float) $_SESSION['recv_cart'][2]['price']);
+        $this->assertSame([5.0, 5.0], [$this->stock($edited), $this->stock($removed)]);
+
+        $this->step('/receivings/editItem/1', ['price' => '9.00', 'quantity' => '3', 'discount' => '0', 'discount_type' => (string) FIXED, 'receiving_quantity' => '2', 'description' => '']);
+        unset($_SESSION['recv_cart'][2]);
+        $this->withSession($_SESSION);
+        $this->step('/receivings/add', ['item' => (string) $added]);
+        $this->assertSame($receivingId, $this->complete(['payment_type' => lang('Sales.due'), 'receiving_date' => '2026-02-03']));
+
+        $this->assertSame([8.0, 1.0, 6.0], [$this->stock($edited), $this->stock($removed), $this->stock($added)]);
+        $this->assertSame([
+            ['-3.000', "Deleting receiving {$receivingId}", 'receiving', $receivingId],
+            ['6.000', "RECV {$receivingId}", 'receiving', $receivingId],
+        ], $this->inventoryRows($edited));
+        $this->assertSame(['10.00', '15.00'], $this->itemPrices($edited));
+        $lines = $db->table('receivings_items')->where('receiving_id', $receivingId)->orderBy('line')->get()->getResultArray();
+        $this->assertSame([$edited, $added], array_map('intval', array_column($lines, 'item_id')));
+        $receiving = $db->table('receivings')->where('receiving_id', $receivingId)->get()->getRowArray();
+        $this->assertSame(['2026-02-03 09:15:00', '1', lang('Sales.due'), "Bob's van", 'INV-7', (string) $supplierId], [
+            $receiving['receiving_time'], $receiving['employee_id'], $receiving['payment_type'], $receiving['comment'], $receiving['reference'], $receiving['supplier_id'],
+        ]);
+        $this->assertArrayNotHasKey('recv_id', $_SESSION);
+    }
+
+    public function testPostEdit_UpdatesCostWhenLinePriceChanges(): void
+    {
+        $this->loginAsReceivingsManager();
+        $this->setReceivingSettings(['receiving_calculate_new_price' => '1']);
+        $itemId      = $this->createItem(['cost_price' => '10.00', 'unit_price' => '15.00'], '5');
+        $receivingId = $this->receive($itemId, '5', '12.00');
+        $this->assertSame(['12.00', '17.00'], $this->itemPrices($itemId));
+
+        $this->editPrice($receivingId, '13.00');
+        $this->assertSame(['13.00', '18.00'], $this->itemPrices($itemId));
+
+        $this->setReceivingSettings(['receiving_calculate_average_price' => '1']);
+        $averaged    = $this->createItem(['cost_price' => '10.00', 'unit_price' => '15.00'], '5');
+        $receivingId = $this->receive($averaged, '5', '20.00');
+        $this->assertSame(['15.00', '15.00'], $this->itemPrices($averaged));
+
+        $this->editPrice($receivingId, '12.00');
+        $this->assertSame(['11.00', '15.00'], $this->itemPrices($averaged));
+        $this->assertSame(10.0, $this->stock($averaged));
+    }
+
+    public function testPostEdit_CancelLeavesReceivingUnchanged(): void
+    {
+        $this->loginAsReceivingsManager();
+        $itemId      = $this->createItem([], '5');
+        $receivingId = $this->receive($itemId, '2', '10.00');
+
+        $this->step("/receivings/edit/{$receivingId}");
+        $this->step('/receivings/cancelReceiving');
+
+        $this->assertArrayNotHasKey('recv_id', $_SESSION);
+        $this->assertSame(7.0, $this->stock($itemId));
+        $this->assertSame(1, Database::connect()->table('receivings_items')->where('receiving_id', $receivingId)->countAllResults());
+    }
+
+    public function testPostEdit_RollsBackWhenSaveFails(): void
+    {
+        $this->loginAsReceivingsManager();
+        $itemId      = $this->createItem([], '5');
+        $receivingId = $this->receive($itemId, '2', '10.00');
+        $this->step("/receivings/edit/{$receivingId}");
+
+        // The first insert takes the old stock back, the second one adds the new stock
+        Factories::injectMock('models', Inventory::class, new class () extends Inventory {
+            private int $inserts = 0;
+
+            public function insert($row = null, bool $returnID = true)
+            {
+                return ++$this->inserts > 1 ? false : parent::insert($row, $returnID);
+            }
+        });
+        $this->step('/receivings/complete', ['payment_type' => lang('Sales.cash')])->assertSee(lang('Receivings.transaction_failed'));
+
+        $this->assertSame(7.0, $this->stock($itemId));
+        $this->assertCount(1, $this->inventoryRows($itemId));
+        $this->assertSame(1, Database::connect()->table('receivings_items')->where('receiving_id', $receivingId)->countAllResults());
+        $this->assertSame($receivingId, $_SESSION['recv_id']);
+    }
+
+    public function testPostEdit_RejectsUnauthorizedEmployee(): void
+    {
+        $this->loginAsReceivingsManager();
+        $receivingId = $this->receive($this->createItem([], '5'), '2', '10.00');
+        $_SESSION    = [];
+
+        $this->loginAsReceivingsEmployee($this->createEmployee(grants: [
+            ['permission_id' => 'receivings', 'menu_group' => 'home'],
+            ['permission_id' => 'receivings_stock', 'menu_group' => '--'],
+        ]));
+        $this->post("/receivings/edit/{$receivingId}")->assertRedirect();
+
+        $location = ['location_name' => 'RecvOther_' . bin2hex(random_bytes(8)), 'deleted' => 0];
+        $this->assertTrue($this->stock_location->saveValue($location, NEW_ENTRY));
+        $this->loginAsReceivingsEmployee($this->createEmployee(grants: [
+            ['permission_id' => 'receivings', 'menu_group' => 'home'],
+            ['permission_id' => 'receivings_' . $location['location_name'], 'menu_group' => '--'],
+            ['permission_id' => 'reports_receivings', 'menu_group' => '--'],
+        ]));
+        $this->step("/receivings/edit/{$receivingId}")->assertSee(lang('Receivings.not_authorized'));
+        $this->assertArrayNotHasKey('recv_id', $_SESSION);
+    }
+
+    public function testPostComplete_UsesChosenDate(): void
+    {
+        $this->loginAsReceivingsManager();
+        [$supplierId, $company] = $this->createSupplier();
+        $itemId = $this->createItem([], '5');
+
+        $this->step('/receivings/selectSupplier', ['supplier' => (string) $supplierId]);
+        $this->step('/receivings/setReceivingDate', ['receiving_date' => '2026-01-20']);
+        $this->step('/receivings/add', ['item' => (string) $itemId])->assertSee('value="2026-01-20"');
+        $receivingId = $this->complete();
+
+        $this->assertSame([$receivingId], $this->searchIds(['search' => $company, 'start_date' => '2026-01-20', 'end_date' => '2026-01-20']));
+        $this->assertSame(['2026-01-20'], $this->reportDates($receivingId, '2026-01-20'));
+
+        $this->step("/receivings/edit/{$receivingId}");
+        $this->complete(['receiving_date' => '2026-01-22']);
+
+        $this->assertSame([], $this->searchIds(['search' => $company, 'start_date' => '2026-01-20', 'end_date' => '2026-01-20']));
+        $this->assertSame([$receivingId], $this->searchIds(['search' => $company, 'start_date' => '2026-01-22', 'end_date' => '2026-01-22']));
+        $this->assertSame(['2026-01-22'], $this->reportDates($receivingId, '2026-01-22'));
+    }
+
+    public function testPostComplete_RejectsInvalidDate(): void
+    {
+        $this->loginAsReceivingsManager();
+        $itemId = $this->createItem([], '5');
+        $this->step('/receivings/add', ['item' => (string) $itemId]);
+
+        $this->step('/receivings/complete', ['payment_type' => lang('Sales.cash'), 'receiving_date' => '2026-02-31'])->assertSee(lang('Receivings.date_required'));
+
+        $this->assertSame(5.0, $this->stock($itemId));
+    }
+
+    public function testPostSave_UpdatesPaymentTypeAndRejectsInvalidDate(): void
+    {
+        $this->loginAsReceivingsManager();
+        [$supplierId] = $this->createSupplier();
+        $receivingId  = $this->createReceiving($supplierId, '2026-02-03 09:15:00', lang('Sales.due'), []);
+        $this->get("/receivings/edit/{$receivingId}")->assertSee('payment_type');
+
+        $fields   = ['supplier_id' => (string) $supplierId, 'payment_type' => lang('Sales.cash'), 'comment' => '', 'reference' => ''];
+        $rejected = $this->post("/receivings/save/{$receivingId}", $fields + ['date' => 'not a date']);
+        $this->assertFalse(json_decode($rejected->getJSON(), true)['success']);
+
+        $saved = $this->post("/receivings/save/{$receivingId}", $fields + ['date' => to_datetime(strtotime('2026-02-04 10:00:00'))]);
+        $this->assertTrue(json_decode($saved->getJSON(), true)['success']);
+        $receiving = Database::connect()->table('receivings')->where('receiving_id', $receivingId)->get()->getRowArray();
+        $this->assertSame([lang('Sales.cash'), '2026-02-04 10:00:00'], [$receiving['payment_type'], $receiving['receiving_time']]);
+    }
+
+    private function editPrice(int $receivingId, string $price): void
+    {
+        $this->step("/receivings/edit/{$receivingId}");
+        $this->step('/receivings/editItem/1', ['price' => $price, 'quantity' => '5', 'discount' => '0', 'discount_type' => (string) FIXED, 'receiving_quantity' => '1', 'description' => '']);
+        $this->complete();
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function reportDates(int $receivingId, string $date): array
+    {
+        $db = Database::connect();
+        $db->query('DROP TEMPORARY TABLE IF EXISTS ' . $db->prefixTable('receivings_items_temp'));
+        model(Receiving::class)->create_temp_table(['start_date' => $date, 'end_date' => $date]);
+
+        return array_column($db->table('receivings_items_temp')->where('receiving_id', $receivingId)->get()->getResultArray(), 'receiving_date');
     }
 
     private function step(string $uri, array $params = []): TestResponse

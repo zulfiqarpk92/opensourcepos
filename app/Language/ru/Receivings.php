@@ -19,6 +19,7 @@ return [
     'discount'                     => 'Скидка',
     'edit'                         => 'Правка',
     'edit_sale'                    => 'Изменить закупку',
+    'editing_receiving'            => '',
     'employee'                     => 'Сотрудник',
     'error_editing_item'           => 'Ошибка при редактировании.',
     'error_requisition'            => 'Невозможно переместить запасы в одно и то же расположение.',
