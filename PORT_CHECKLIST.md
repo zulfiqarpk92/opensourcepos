@@ -26,7 +26,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `.gitignore` | (none) | T3 | dropped | Fork un-ignored public/dist; master builds assets with npm run build |
 | `.vscode/launch.json` | (none) | T3 | dropped | Plan decision 8: .vscode/ is not ported |
 | `application/config/app.php` | (none) | T3 | dropped | Plan decision 8: empty file |
-| `application/config/autoload.php` | app/Controllers/Labors.php; app/Controllers/Warranties.php | T28, T30 | todo | CI4 loads models with model(); Labor/Warranty autoload maps to module tasks |
+| `application/config/autoload.php` | app/Controllers/Labors.php; app/Controllers/Warranties.php | T28, T30 | done | CI4 loads models with model(); Labor/Warranty autoload maps to module tasks |
 | `application/config/config.php` | (none) | T3 | dropped | Plan decision 8: hard-coded encryption key; never commit |
 | `application/config/database.php` | (none) | T3 | dropped | Plan decision 8 |
 | `application/config/hooks.php` | (none) | T3 | dropped | Plan decision 8 |
@@ -43,9 +43,9 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/controllers/Sales.php` | app/Controllers/Sales.php | T12, T24, T25, T26, T27 | done | T12 dropped: returning a sale already keeps the original invoice number. T24 edit sale and sale date done. T25 bill discount done. T26 receipt balance done. T27 payment dialog and wholesale done |
 | `application/controllers/Secure_Controller.php` | app/Controllers/Secure_Controller.php | T41 | todo | List/New sub-menu |
 | `application/controllers/Suppliers.php` | app/Controllers/Suppliers.php | T16, T17 | ported | Supplier payments, opening/outstanding balance, purchase history, lab/x-ray category |
-| `application/controllers/Warranties.php` | app/Controllers/Warranties.php | T31 | todo | Warranties controller |
+| `application/controllers/Warranties.php` | app/Controllers/Warranties.php | T31 | done | Warranties controller |
 | `application/helpers/locale_helper.php` | app/Helpers/locale_helper.php | T11 | ported | Asia/Karachi already on master; cash-only payments added |
-| `application/helpers/tabular_helper.php` | app/Helpers/tabular_helper.php | T13, T15, T16, T17, T18, T20, T29, T31 | todo | T13 items wholesale column done. T15 hid barcode/tax/image by default. T16 supplier add-payment action done. T17 supplier purchase/payment/balance columns done. T18 customer add-payment action done. T20 receivings columns done. T29 labors done. Remaining: warranties |
+| `application/helpers/tabular_helper.php` | app/Helpers/tabular_helper.php | T13, T15, T16, T17, T18, T20, T29, T31 | done | T13 items wholesale column done. T15 hid barcode/tax/image by default. T16 supplier add-payment action done. T17 supplier purchase/payment/balance columns done. T18 customer add-payment action done. T20 receivings columns done. T29 labors done. T31 warranties done |
 | `application/language/en-GB/common_lang.php` | app/Language/en-GB/Common.php | T4, T16, T17 | ported | T16 total stub added. T17 starting balance and balance stubs added |
 | `application/language/en-GB/items_lang.php` | app/Language/en-GB/Items.php | T4, T13, T15 | ported | T13 wholesale stub added. T15 product/service and restore stubs added |
 | `application/language/en-GB/reports_lang.php` | app/Language/en-GB/Reports.php | T4, T32 | todo | Report date-range strings |
@@ -131,8 +131,8 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/sales/register.php` | app/Views/sales/register.php | T24, T25, T27, T41 | todo | T24 edit sale and date, T25 bill discount done. T27 wholesale is in `Sales.php`. Remaining: mobile |
 | `application/views/suppliers/add_payment.php` | app/Views/suppliers/add_payment.php | T16 | ported | Supplier payment dialog |
 | `application/views/suppliers/form.php` | app/Views/suppliers/form.php | T16, T17 | ported | Payments, opening/outstanding balance, purchase history, lab/x-ray category |
-| `application/views/warranties/form.php` | app/Views/warranties/form.php | T31 | todo | Warranty form |
-| `application/views/warranties/manage.php` | app/Views/warranties/manage.php | T31 | todo | Warranty list |
+| `application/views/warranties/form.php` | app/Views/warranties/form.php | T31 | done | Warranty form |
+| `application/views/warranties/manage.php` | app/Views/warranties/manage.php | T31 | done | Warranty list |
 | `bower.json` | (none) | T3 | dropped | Plan decision 8 |
 | `database/AddSupplierPaymentTable.sql` | (none) | T7 | dropped | Plan decision 8; table created by T7 migration |
 | `public/css/login.css` | CSS sources used by npm run build | T41 | todo | Hand-written CSS; not public/dist |
@@ -140,7 +140,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `public/css/register.css` | CSS sources used by npm run build | T41 | todo | Hand-written CSS; not public/dist |
 | `public/css/reports.css` | CSS sources used by npm run build | T35, T41 | todo | Statement/report CSS; not public/dist |
 | `public/images/menubar/labors.png` | public/images/menubar/labors.svg | T29 | done | Master loads SVG icons |
-| `public/images/menubar/warranties.png` | public/images/menubar/warranties.svg | T31 | todo | Master loads SVG icons |
+| `public/images/menubar/warranties.png` | public/images/menubar/warranties.svg | T31 | done | Master loads SVG icons |
 | `public/index.php` | (none) | T3 | dropped | Plan decision 8: dotenv loader, dump() helper, ENVIRONMENT=development default |
 | `public/license/LICENSE` | (none) | T3 | dropped | Plan decision 8 |
 
@@ -192,7 +192,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `135119cc7` | Add order-level discounts and fix the discount field on receipts. | T19, T25, T26 | done | T19 closing balance subtracts discount payments with other applied payments. T25 order-level discounts done. T26 receipt discount field done |
 | `027318aa3` | Add customer and supplier ledger reports and keep sale edits from dropping payments. | T24, T37, T38 | todo | T24 sale edits keep payments. Remaining: ledgers |
 | `a7b0dbe2d` | Allow setting the sale and receiving date when creating or editing. | T22, T24 | ported | Receiving date (T22) and sale date (T24) |
-| `fe2c619b3` | Add a warranties module so the shop can track items sent to vendors for repair. | T30, T31 | todo | Warranties module |
+| `fe2c619b3` | Add a warranties module so the shop can track items sent to vendors for repair. | T30, T31 | done | Warranties module |
 | `f6e243b12` | Add an Installation & Maintenance report to the Reports page. | T39 | todo | Installation & Maintenance report |
 
 ## Dropped items (plan decision 8)

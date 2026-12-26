@@ -712,16 +712,23 @@ A serial lookup skips canceled sales and returns; the fork offered them.
 **Description:** `rayyancctv:application/controllers/Warranties.php`, `views/warranties/{manage,form}.php`, `tabular_helper.php` warranty functions.
 
 **Acceptance criteria:**
-- [ ] Full lifecycle in the UI: create (sent) → mark received with notes and cost → filter by status → delete
-- [ ] `public/images/menubar/warranties.svg` exists; the module shows for granted employees only
+- [x] Full lifecycle in the UI: create (sent) → mark received with notes and cost → filter by status → delete
+- [x] `public/images/menubar/warranties.svg` exists; the module shows for granted employees only
 
 **Verification:**
-- [ ] New `tests/Controllers/WarrantiesControllerTest.php`
-- [ ] SV
+- [x] New `tests/Controllers/WarrantiesControllerTest.php`
+- [x] SV. Full suite 26 Dec 2026: 6009 tests, 10328 assertions, 0 failures
 
 **Dependencies:** T30
 **Files likely touched:** `app/Controllers/Warranties.php`, `app/Views/warranties/manage.php`, `app/Views/warranties/form.php`, `app/Helpers/tabular_helper.php`, `public/images/menubar/warranties.svg`
 **Estimated scope:** M
+
+**Notes:** "Mark received" is the same form: choosing a closed status stamps the received date and the employee; reopening clears both.
+Two open claims for one serial are refused. Required fields and the cost are checked on the server; the fork checked them only in the browser.
+The list opens on all dates so that old open claims show.
+Supplier suggestions returned one match at most (upstream bug, also in receivings and expenses); fixed here because a claim needs a supplier.
+An employee with only the Warranties grant gets no item, customer or supplier suggestions, as in the fork.
+Checked in a browser: scan, create, receive, filter, second scan, delete.
 
 ## Checkpoint 6
 - [ ] All tests pass; both modules work for admin and are hidden from an employee without grants

@@ -78,7 +78,7 @@ class Suppliers extends Persons
     public function getSuggest(): ResponseInterface
     {
         $search = $this->request->getGet('term');
-        $suggestions = $this->supplier->get_search_suggestions($search, true);
+        $suggestions = $this->supplier->get_search_suggestions((string) $search, unique: true);
 
         return $this->response->setJSON($suggestions);
     }

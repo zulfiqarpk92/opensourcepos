@@ -2,6 +2,7 @@
 
 use App\Models\Attribute;
 use App\Models\Employee;
+use App\Models\Warranty;
 use CodeIgniter\Database\ResultInterface;
 use CodeIgniter\HTTP\IncomingRequest;
 use Config\OSPOS;
@@ -1167,4 +1168,59 @@ function restoreTableFilters(IncomingRequest $request): array
     ], function ($value) {
         return $value !== null && $value !== [];
     });
+}
+
+function warrantyHeaders(): array
+{
+    return [
+        ['warranty_id'       => lang('Warranties.warranty_id')],
+        ['serial_number'     => lang('Warranties.serial_number')],
+        ['item_name'         => lang('Warranties.item')],
+        ['customer_name'     => lang('Warranties.customer')],
+        ['supplier_name'     => lang('Warranties.supplier')],
+        ['sent_date'         => lang('Warranties.sent_date')],
+        ['received_date'     => lang('Warranties.received_date')],
+        ['status'            => lang('Warranties.status'), 'escape' => false],
+        ['additional_cost'   => lang('Warranties.additional_cost')],
+        ['issue_description' => lang('Warranties.issue_description')],
+        ['created_by'        => lang('Warranties.employee')],
+    ];
+}
+
+function getWarrantiesManageTableHeaders(): string
+{
+    return transform_headers([...warrantyHeaders(), ['receive' => '', 'sortable' => false, 'escape' => false]]);
+}
+
+function getWarrantyDataRow(object $claim): array
+{
+    $labels = [
+        Warranty::STATUS_SENT      => 'info',
+        Warranty::STATUS_FULFILLED => 'success',
+        Warranty::STATUS_REJECTED  => 'danger',
+        Warranty::STATUS_PARTIAL   => 'warning',
+    ];
+    $status = model(Warranty::class)->getStatuses()[$claim->status] ?? $claim->status;
+    $name = static fn (?string ...$parts): string => html_entity_decode(trim(implode(' ', $parts)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $dialogLink = static fn (string $icon, string $title): string => anchor(
+        "warranties/view/{$claim->warranty_id}",
+        "<span class=\"glyphicon glyphicon-{$icon}\"></span>",
+        ['class' => 'modal-dlg modal-dlg-wide', 'data-btn-submit' => lang('Common.submit'), 'title' => $title]
+    );
+
+    return [
+        'warranty_id'       => $claim->warranty_id,
+        'serial_number'     => $claim->serial_number,
+        'item_name'         => $claim->item_name,
+        'customer_name'     => $name($claim->customer_first_name, $claim->customer_last_name),
+        'supplier_name'     => $name($claim->supplier_name),
+        'sent_date'         => to_datetime(strtotime($claim->sent_date)),
+        'received_date'     => empty($claim->received_date) ? '' : to_datetime(strtotime($claim->received_date)),
+        'status'            => '<span class="label label-' . ($labels[$claim->status] ?? 'default') . '">' . esc($status) . '</span>',
+        'additional_cost'   => to_currency($claim->additional_cost),
+        'issue_description' => $claim->issue_description,
+        'created_by'        => $name($claim->employee_first_name, $claim->employee_last_name),
+        'receive'           => $claim->status === Warranty::STATUS_SENT ? $dialogLink('log-in', lang('Warranties.receive')) : '',
+        'edit'              => $dialogLink('edit', lang('Warranties.update')),
+    ];
 }

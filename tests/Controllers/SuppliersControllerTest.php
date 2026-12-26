@@ -40,6 +40,18 @@ class SuppliersControllerTest extends CIUnitTestCase
         config(OSPOS::class)->update_settings();
     }
 
+    public function testGetSuggest_ReturnsAllMatches(): void
+    {
+        $this->loginAsSuppliersEmployee($this->createSuppliersEmployee());
+        $supplierIds = [$this->createSupplier(), $this->createSupplier()];
+        $companyName = 'Suggest' . uniqid();
+        Database::connect()->table('suppliers')->whereIn('person_id', $supplierIds)->update(['company_name' => $companyName]);
+
+        $suggestions = json_decode((string) $this->get('/suppliers/suggest', ['term' => $companyName])->getJSON(), true);
+
+        $this->assertEqualsCanonicalizing($supplierIds, array_map('intval', array_column($suggestions, 'value')));
+    }
+
     public function testPostAddPayment_SavesPayment(): void
     {
         $this->loginAsSuppliersEmployee($this->createSuppliersEmployee());

@@ -66,6 +66,18 @@ class Supplier extends Person
     }
 
     /**
+     * Company names of all suppliers, of every category, by supplier id.
+     *
+     * @return array<int, string>
+     */
+    public function getCompanyNames(): array
+    {
+        $rows = $this->db->table('suppliers')->select('person_id, company_name')->where('deleted', 0)->orderBy('company_name')->get()->getResultArray();
+
+        return array_column($rows, 'company_name', 'person_id');
+    }
+
+    /**
      * Gets information about a particular supplier
      */
     public function getInfo(?int $person_id): object

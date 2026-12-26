@@ -173,7 +173,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 - [x] T28 Labors: schema, models, language, module registration
 - [x] T29 Labors: controller, views, payments, icon
 - [x] T30 Warranties: schema, model, language, module registration
-- [ ] T31 Warranties: controller, views, icon
+- [x] T31 Warranties: controller, views, icon
 ### Checkpoint 6
 
 ### Phase 7: Reports
