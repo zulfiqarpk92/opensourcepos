@@ -611,16 +611,25 @@ committed separately.
 
 **Acceptance criteria:**
 - [x] Payments of a completed sale can be added/removed from a dialog (POST)
-- [ ] The register can price a line at the wholesale price
+- [x] The register can price a line at the wholesale price
 - [x] An expense can be flagged monthly; the flag persists
 
 **Verification:**
-- [ ] One test each in `SalesControllerTest` and `tests/Controllers/ExpensesControllerTest.php`
-- [ ] SV
+- [x] One test each in `SalesControllerTest` and `tests/Controllers/ExpensesControllerTest.php`
+- [x] SV. Full suite 26 Dec 2026: 5587 tests, 9572 assertions, 0 failures.
 
 **Dependencies:** T13, T24
 **Files likely touched:** `app/Views/sales/add_payment.php`, `app/Controllers/Sales.php`, `app/Controllers/Expenses.php`, `app/Models/Expense.php`, `app/Views/expenses/form.php`
 **Estimated scope:** M
+
+**Notes:** three commits. The payment dialog opens from every sale in the list and takes Cash or Bill Discount. The amount comes off Due, also when
+a sale has two Due rows (4 sales in the production copy). A removed payment becomes Due again; in the fork the sale was left short. Removing needs a customer.
+Gift card and reward payments are removed by editing the sale. Wholesale follows the fork (a second suggestion, or `w` after the item), except
+that an item without a wholesale price is refused; the fork sold it for 0. Lines of one item with different prices or fixed discounts stay separate, so
+suspended sales and reprinted receipts keep their total.
+
+Existing upstream bug, not fixed: an employee with the `expenses` right but not `expenses_categories` cannot open Expenses
+(`Employee::has_module_grant()` takes the second for a sub-right of the first).
 
 ## Checkpoint 5
 - [ ] All tests pass. Manual: sale with line and order discount, partial payment, edit after completion, receipt correct, return keeps the invoice number

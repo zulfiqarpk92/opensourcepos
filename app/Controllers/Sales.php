@@ -190,6 +190,39 @@ class Sales extends Secure_Controller
     }
 
     /**
+     * Follows each item that has a wholesale price with a suggestion that sells it at that price.
+     */
+    private function addWholesaleSuggestions(array $suggestions): array
+    {
+        $prices = $this->item->getWholesalePrices(array_map('intval', array_column($suggestions, 'value')));
+        $extended = [];
+
+        foreach ($suggestions as $suggestion) {
+            $extended[] = $suggestion;
+
+            if (isset($suggestion['value'], $prices[(int) $suggestion['value']])) {
+                $extended[] = [
+                    'value' => $suggestion['value'] . WHOLESALE_SUFFIX,
+                    'label' => lang('Sales.wholesale_item', ['item' => $suggestion['label']]),
+                ];
+            }
+        }
+
+        return $extended;
+    }
+
+    /**
+     * True for an item id or number followed by the wholesale suffix, unless an item or kit has that exact number.
+     */
+    private function isWholesaleEntry(string $entry): bool
+    {
+        return strlen($entry) > strlen(WHOLESALE_SUFFIX)
+            && str_ends_with($entry, WHOLESALE_SUFFIX)
+            && $this->item->get_info_by_id_or_number($entry, false) === ''
+            && !$this->item_kit->is_valid_item_kit($entry);
+    }
+
+    /**
      * Gets search suggestions for an item or item kit. Used in app/Views/sales/register.php.
      *
      * @noinspection PhpUnused
@@ -211,7 +244,8 @@ class Sales extends Secure_Controller
                 $suggestions[] = $receipt;
             }
         }
-        $suggestions = array_merge($suggestions, $this->item->get_search_suggestions($search, ['search_custom' => false, 'is_deleted' => false], true));
+        $itemSuggestions = $this->item->get_search_suggestions($search, ['search_custom' => false, 'is_deleted' => false], true);
+        $suggestions = array_merge($suggestions, $this->addWholesaleSuggestions($itemSuggestions));
         $suggestions = array_merge($suggestions, $this->item_kit->get_search_suggestions($search));
 
         return $this->response->setJSON($suggestions);
@@ -620,23 +654,39 @@ class Sales extends Secure_Controller
         }
 
         $item_id_or_number_or_item_kit_or_receipt = $this->request->getPost('item', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $isWholesale = $this->isWholesaleEntry((string) $item_id_or_number_or_item_kit_or_receipt);
+
+        if ($isWholesale) {
+            $item_id_or_number_or_item_kit_or_receipt = substr($item_id_or_number_or_item_kit_or_receipt, 0, -strlen(WHOLESALE_SUFFIX));
+        }
+
         $this->token_lib->parse_barcode($quantity, $price, $item_id_or_number_or_item_kit_or_receipt);
+
+        if ($isWholesale) {
+            $item = $this->item->get_info_by_id_or_number($item_id_or_number_or_item_kit_or_receipt, false);
+            $price = $item === '' ? null : $item->wsale_price;
+
+            if ((float) $price <= 0.0) {
+                return $this->reload(['error' => lang($item === '' ? 'Sales.unable_to_add_item' : 'Sales.no_wholesale_price')]);
+            }
+        }
+
         $mode = $this->sale_lib->get_mode();
         $quantity = ($mode == 'return') ? -$quantity : $quantity;
         $item_location = $this->sale_lib->get_sale_location();
 
-        if ($mode == 'return' && !$this->sale_lib->isEditingCompletedSale() && ctype_digit(trim($item_id_or_number_or_item_kit_or_receipt))) {
+        if (!$isWholesale && $mode == 'return' && !$this->sale_lib->isEditingCompletedSale() && ctype_digit(trim($item_id_or_number_or_item_kit_or_receipt))) {
             $item_id_or_number_or_item_kit_or_receipt = 'POS ' . trim($item_id_or_number_or_item_kit_or_receipt);
         }
 
-        if ($mode == 'return' && !$this->sale_lib->isEditingCompletedSale() && $this->sale->isValidReceipt($item_id_or_number_or_item_kit_or_receipt)) {
+        if (!$isWholesale && $mode == 'return' && !$this->sale_lib->isEditingCompletedSale() && $this->sale->isValidReceipt($item_id_or_number_or_item_kit_or_receipt)) {
             $this->sale_lib->return_entire_sale($item_id_or_number_or_item_kit_or_receipt);
             $orderDiscount = $this->sale->getOrderDiscountTotal((int) $this->session->get('return_original_sale_id'));
 
             if ($orderDiscount > 0.0) {
                 $data['warning'] = lang('Sales.return_has_bill_discount', ['amount' => to_currency((string) $orderDiscount)]);
             }
-        } elseif ($this->item_kit->is_valid_item_kit($item_id_or_number_or_item_kit_or_receipt)) {
+        } elseif (!$isWholesale && $this->item_kit->is_valid_item_kit($item_id_or_number_or_item_kit_or_receipt)) {
             // Add kit item to order if one is assigned
             $pieces = explode(' ', $item_id_or_number_or_item_kit_or_receipt);
 

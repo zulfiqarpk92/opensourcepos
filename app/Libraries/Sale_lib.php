@@ -662,6 +662,25 @@ class Sale_lib
     }
 
     /**
+     * Whether more of an item can be counted on an existing line without changing what that line costs per unit.
+     */
+    private function canJoinLine(array $line, object $itemInfo, ?string $price, string $discount, int $discountType): bool
+    {
+        if ($price === null) {
+            // A normal sale of the item must not pick up the wholesale price of an earlier line
+            return (float) $itemInfo->wsale_price <= 0.0
+                || bccomp((string) $line['price'], $itemInfo->wsale_price) !== 0
+                || bccomp($itemInfo->unit_price, $itemInfo->wsale_price) === 0;
+        }
+
+        $hasDiscount = (float) $discount !== 0.0 || (float) $line['discount'] !== 0.0;
+        // A fixed discount counts once per line, so two of them cannot share a line
+        $isSameDiscount = !$hasDiscount || ($discountType === PERCENT && (int) $line['discount_type'] === PERCENT && bccomp($discount, (string) $line['discount']) === 0);
+
+        return $isSameDiscount && bccomp($price, (string) $line['price']) === 0;
+    }
+
+    /**
      * Multiple Payments
      */
     public function get_amount_due(): string
@@ -892,7 +911,8 @@ class Sale_lib
                 $maxkey = $item['line'];
             }
 
-            if ($item['item_id'] == $item_id && $item['item_location'] == $itemLocation) {
+            if (!$itemalreadyinsale && $item['item_id'] == $item_id && $item['item_location'] == $itemLocation
+                && ($price_mode === PRICE_MODE_KIT || $this->canJoinLine($item, $item_info, $price_override, (string) $applied_discount, $discountType))) {
                 $itemalreadyinsale = true;
                 $updatekey = $item['line'];
                 if (!$item_info->is_serialized) {

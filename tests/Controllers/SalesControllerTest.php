@@ -2323,6 +2323,97 @@ class SalesControllerTest extends CIUnitTestCase
         return array_map('floatval', array_column($this->salePayments($saleId), 'payment_amount'));
     }
 
+    public function testGetItemSearch_OffersWholesaleOnlyWhenPriced(): void
+    {
+        [$wholesaleId, $retailId] = [$this->createPricedItem('10.00', '8.00'), $this->createPricedItem('10.00', '0.00')];
+        $db = Database::connect();
+        $name = 'Search' . uniqid();
+        $db->table('items')->whereIn('item_id', [$wholesaleId, $retailId])->update(['name' => $name]);
+        $this->loginAs($this->createReportsSalesEmployee());
+
+        $suggestions = json_decode((string) $this->get('/sales/itemSearch', ['term' => $name])->getJSON(), true);
+
+        $this->assertEqualsCanonicalizing([(string) $wholesaleId, $wholesaleId . 'w', (string) $retailId], array_map('strval', array_column($suggestions, 'value')));
+        $this->assertContains($name . ' Wholesale', array_column($suggestions, 'label'));
+    }
+
+    public function testPostAdd_KeepsRetailAndWholesaleLinesSeparate(): void
+    {
+        $itemId = $this->createPricedItem('10.00', '8.00');
+        $this->loginAs($this->createReportsSalesEmployee());
+        $this->withSession(array_merge($this->session, ['sales_mode' => 'sale']));
+
+        foreach (['w', '', 'w', ''] as $suffix) {
+            $this->post('/sales/add', ['item' => $itemId . $suffix])->assertStatus(200);
+            $this->withSession();
+        }
+
+        $lines = array_values(Services::session()->get('sales_cart'));
+        $this->assertSame([[8.0, 2.0], [10.0, 2.0]], array_map(static fn (array $line): array => [(float) $line['price'], (float) $line['quantity']], $lines));
+    }
+
+    public function testPostAdd_RejectsMissingWholesalePrice(): void
+    {
+        $itemId = $this->createPricedItem('10.00', '0.00');
+        $this->loginAs($this->createReportsSalesEmployee());
+
+        $this->post('/sales/add', ['item' => $itemId . 'w'])->assertSee(lang('Sales.no_wholesale_price'));
+        $this->withSession();
+        $this->post('/sales/add', ['item' => '99999999w'])->assertSee(lang('Sales.unable_to_add_item'));
+
+        $this->assertEmpty(Services::session()->get('sales_cart'));
+    }
+
+    public function testPostAdd_ReturnsItemAtWholesalePrice(): void
+    {
+        $itemId = $this->createPricedItem('10.00', '8.00');
+        $this->loginAs($this->createReportsSalesEmployee());
+        $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
+
+        $this->post('/sales/add', ['item' => $itemId . 'w'])->assertStatus(200);
+
+        $line = array_values(Services::session()->get('sales_cart'))[0];
+        $this->assertSame([$itemId, 8.0, -1.0], [(int) $line['item_id'], (float) $line['price'], (float) $line['quantity']]);
+    }
+
+    public function testPostAdd_SellsItemWhoseNumberEndsWithSuffix(): void
+    {
+        $itemId = $this->createPricedItem('10.00', '8.00');
+        $number = 'N' . uniqid() . 'w';
+        Database::connect()->table('items')->where('item_id', $itemId)->update(['item_number' => $number]);
+        $this->loginAs($this->createReportsSalesEmployee());
+
+        $this->post('/sales/add', ['item' => $number])->assertStatus(200);
+
+        $this->assertSame(10.0, (float) array_values(Services::session()->get('sales_cart'))[0]['price']);
+    }
+
+    public function testGetReceipt_KeepsLinesOfOneItemWithDifferentTerms(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $db = Database::connect();
+        $line = ['sale_id' => $sale['saleId'], 'item_id' => $sale['itemId'], 'quantity_purchased' => 1, 'item_cost_price' => '0.75', 'item_location' => 1];
+        $db->table('sales_items')->insertBatch([
+            $line + ['line' => 4, 'item_unit_price' => '4.00', 'discount' => '0.00', 'discount_type' => FIXED],
+            $line + ['line' => 5, 'item_unit_price' => '5.00', 'discount' => '1.00', 'discount_type' => FIXED],
+            $line + ['line' => 6, 'item_unit_price' => '5.00', 'discount' => '1.00', 'discount_type' => FIXED],
+        ]);
+        $this->loginAs($supervisorId);
+
+        $cells = $this->receiptCells($this->get("/sales/receipt/{$sale['saleId']}")->getBody());
+
+        $this->assertContains([lang('Sales.total'), to_currency('22.00')], $cells);
+    }
+
+    private function createPricedItem(string $unitPrice, string $wholesalePrice): int
+    {
+        $itemId = $this->createTestItem();
+        Database::connect()->table('items')->where('item_id', $itemId)->update(['unit_price' => $unitPrice, 'wsale_price' => $wholesalePrice]);
+
+        return $itemId;
+    }
+
     public function testGetEdit_KeepsOrderDiscountPaymentType(): void
     {
         $supervisorId = $this->createReportsSalesEmployee();

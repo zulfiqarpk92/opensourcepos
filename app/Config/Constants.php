@@ -156,6 +156,11 @@ const PRICE_MODE_KIT = 1;
 const PAYMENT_TYPE_UNASSIGNED = '--';
 
 /**
+ * Typed or scanned after an item to sell it at its wholesale price.
+ */
+const WHOLESALE_SUFFIX = 'w';
+
+/**
  * Stored payment type of a discount on the whole sale. Not translated, because it is matched in stored data.
  */
 const PAYMENT_TYPE_ORDER_DISCOUNT = 'Discount';

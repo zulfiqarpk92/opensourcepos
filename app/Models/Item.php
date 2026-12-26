@@ -696,6 +696,28 @@ class Item extends Model
     }
 
     /**
+     * Wholesale prices of the given items, for those that have one.
+     *
+     * @param list<int> $itemIds
+     *
+     * @return array<int, string>
+     */
+    public function getWholesalePrices(array $itemIds): array
+    {
+        if ($itemIds === []) {
+            return [];
+        }
+
+        $rows = $this->db->table('items')
+            ->select('item_id, wsale_price')
+            ->whereIn('item_id', $itemIds)
+            ->where('wsale_price >', 0)
+            ->get()->getResultArray();
+
+        return array_column($rows, 'wsale_price', 'item_id');
+    }
+
+    /**
      * Gets information about a particular item by item id or number
      */
     public function get_info_by_id_or_number(string $itemId, bool $include_deleted = true): stdClass|string
