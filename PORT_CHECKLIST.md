@@ -91,7 +91,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/reports/Specific_customer.php` | app/Models/Reports/Specific_customer.php | T35 | todo | Customer statement; keep existing specific-customer report |
 | `application/models/reports/Specific_supplier.php` | app/Models/Reports/Specific_supplier.php | T36 | todo | Supplier statement; keep existing specific-supplier report |
 | `application/models/reports/Summary_daily.php` | app/Models/Reports/Summary_daily.php | T33 | todo | Daily summary store/lab/x-ray |
-| `application/models/reports/Summary_report.php` | app/Models/Reports/Summary_report.php | T15, T32 | todo | stock_type filter; check master first |
+| `application/models/reports/Summary_report.php` | app/Models/Reports/Summary_report.php | T15, T32 | done | stock_type filter on the item and category summaries |
 | `application/views/barcodes/Ean8.php` | (none) | T45 | dropped | Plan decision 8: master uses picqer; EAN-8 checked in T45 |
 | `application/views/configs/general_config.php` | app/Views/configs/general_config.php | T11 | ported | Medical pricing and lab/x-ray settings |
 | `application/views/configs/locale_config.php` | app/Views/configs/locale_config.php | T11 | ported | Cash-only payments; Asia/Karachi already on master |

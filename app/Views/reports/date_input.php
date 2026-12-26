@@ -73,6 +73,15 @@ if (isset($error)) {
         </div>
     <?php } ?>
 
+    <?php if (isset($stockTypeOptions)) { ?>
+        <div class="form-group form-group-sm">
+            <?= form_label(lang('Reports.stock_type'), 'stock_type_id', ['class' => 'control-label col-xs-2 text-danger required']) ?>
+            <div class="col-xs-3">
+                <?= form_dropdown('stock_type', $stockTypeOptions, 'all', ['id' => 'stock_type_id', 'class' => 'form-control']) ?>
+            </div>
+        </div>
+    <?php } ?>
+
     <?php
     echo form_button(
         [
@@ -93,7 +102,7 @@ if (isset($error)) {
         <?= view('partial/daterangepicker') ?>
 
         $("#generate_report").click(function() {
-            window.location = [window.location, start_date, end_date, $("#input_type").val() || 0, $("#location_id").val() || 'all', $("#discount_type_id").val() || 0].join("/");
+            window.location = [window.location, start_date, end_date, $("#input_type").val() || 0, $("#location_id").val() || 'all', $("#discount_type_id").val() || 0<?= isset($stockTypeOptions) ? ', $("#stock_type_id").val()' : '' ?>].join("/");
         });
     });
 </script>

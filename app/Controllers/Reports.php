@@ -174,7 +174,7 @@ class Reports extends Secure_Controller
     /**
      * Summary Categories report.
      */
-    public function summary_categories(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
+    public function summary_categories(string $start_date, string $end_date, string $sale_type, string $location_id = 'all', string $discountType = '0', string $stockType = 'all'): string
     {
         $this->clearCache();
 
@@ -183,6 +183,7 @@ class Reports extends Secure_Controller
             'end_date'    => $end_date,
             'sale_type'   => $sale_type,
             'location_id' => $location_id,
+            'stock_type'  => $stockType,
         ];
 
         $report_data = $this->summary_categories->getData($inputs);
@@ -332,7 +333,7 @@ class Reports extends Secure_Controller
     /**
      * Summary Items report.
      */
-    public function summary_items(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
+    public function summary_items(string $start_date, string $end_date, string $sale_type, string $location_id = 'all', string $discountType = '0', string $stockType = 'all'): string
     {
         $this->clearCache();
 
@@ -341,6 +342,7 @@ class Reports extends Secure_Controller
             'end_date'    => $end_date,
             'sale_type'   => $sale_type,
             'location_id' => $location_id,
+            'stock_type'  => $stockType,
         ];
 
         $report_data = $this->summary_items->getData($inputs);
@@ -626,6 +628,14 @@ class Reports extends Secure_Controller
         $data['stock_locations'] = array_reverse($stock_locations, true);
         $data['mode'] = 'sale';
         $data['sale_type_options'] = $this->get_sale_type_options();
+
+        if (in_array($this->request->getUri()->getSegment(2), ['summary_items', 'summary_categories'], true)) {
+            $data['stockTypeOptions'] = [
+                'all'       => lang('Reports.all'),
+                'stock'     => lang('Reports.stock_type_stock'),
+                'non_stock' => lang('Reports.stock_type_non_stock'),
+            ];
+        }
 
         return view('reports/date_input', $data);
     }

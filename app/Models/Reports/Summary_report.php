@@ -112,6 +112,11 @@ abstract class Summary_report extends Report
             $builder->where('sales_items.item_location', $inputs['location_id']);
         }
 
+        if (in_array($inputs['stock_type'] ?? 'all', ['stock', 'non_stock'], true)) {
+            $stockType = $inputs['stock_type'] === 'stock' ? HAS_STOCK : HAS_NO_STOCK;
+            $builder->whereIn('sales_items.item_id', $this->db->table('items')->select('item_id')->where('stock_type', $stockType));
+        }
+
         if ($inputs['sale_type'] == 'complete') {
             $builder->where('sales.sale_status', COMPLETED);
             $builder->groupStart();

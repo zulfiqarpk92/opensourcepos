@@ -8,8 +8,11 @@ use App\Models\Employee;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
+use Config\Database;
 use Config\OSPOS;
+use Config\Services;
 use Tests\Support\DatabaseBootstrapTrait;
+use Tests\Support\ItemFixtureTrait;
 
 /**
  * Regression tests for the reports permission bypass
@@ -27,6 +30,7 @@ class ReportsControllerTest extends CIUnitTestCase
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
     use FeatureTestTrait;
+    use ItemFixtureTrait;
 
     protected $migrate     = true;
     protected $migrateOnce = true;
@@ -530,6 +534,50 @@ class ReportsControllerTest extends CIUnitTestCase
 
         $this->assertStringContainsString('let start_date = "' . date('Y-m-01 00:00:00') . '"', $body);
         $this->assertStringContainsString('"startDate": "' . date($settings['dateformat'] . ' ' . $settings['timeformat'], strtotime(date('Y-m-01'))) . '"', $body);
+    }
+
+    public function testSummaryItems_FiltersByStockType(): void
+    {
+        $this->loginWithGrants(['reports_items', 'reports_categories', 'reports_sales']);
+        $category = 'Stock' . uniqid();
+        $this->createSoldItem(['name' => 'Kept in stock', 'category' => $category, 'stock_type' => HAS_STOCK], '2031-01-05 10:00:00', '40');
+        $this->createSoldItem(['name' => 'Only a service', 'category' => $category . 'N', 'stock_type' => HAS_NO_STOCK], '2031-01-05 11:00:00', '25');
+
+        foreach (['summary_items' => ['Kept in stock', 'Only a service'], 'summary_categories' => [$category . '"', $category . 'N"']] as $report => [$stock, $nonStock]) {
+            $url = "/reports/{$report}/2031-01-01/2031-01-31/complete/all/0";
+
+            $this->assertReportShows($url, [$stock, $nonStock, to_currency('65')], []);
+            $this->assertReportShows("{$url}/stock", [$stock, to_currency('40')], [$nonStock]);
+            $this->assertReportShows("{$url}/non_stock", [$nonStock, to_currency('25')], [$stock]);
+            $this->assertStringContainsString('stock_type_id', $this->get("/reports/{$report}")->getBody());
+        }
+
+        // View data stays in the shared renderer between two test requests
+        Services::resetSingle('renderer');
+        $this->assertStringNotContainsString('stock_type_id', $this->get('/reports/summary_sales')->getBody());
+    }
+
+    private function assertReportShows(string $url, array $shown, array $hidden): void
+    {
+        $response = $this->get($url);
+        $response->assertStatus(200);
+
+        foreach ($shown as $text) {
+            $this->assertStringContainsString($text, $response->getBody());
+        }
+
+        foreach ($hidden as $text) {
+            $this->assertStringNotContainsString($text, $response->getBody());
+        }
+    }
+
+    private function createSoldItem(array $itemData, string $saleTime, string $price): void
+    {
+        $db = Database::connect();
+        $itemId = $this->createTestItem();
+        $db->table('items')->where('item_id', $itemId)->update($itemData);
+        $db->table('sales')->insert(['sale_time' => $saleTime, 'employee_id' => 1, 'comment' => '', 'sale_status' => COMPLETED, 'sale_type' => SALE_TYPE_POS]);
+        $db->table('sales_items')->insert(['sale_id' => $db->insertID(), 'item_id' => $itemId, 'line' => 1, 'quantity_purchased' => 1, 'item_cost_price' => 0, 'item_unit_price' => $price, 'item_location' => 1]);
     }
 
     private function loginWithGrants(array $reportGrants): void
