@@ -183,6 +183,70 @@ function getSalesManagePaymentsSummary(array $payments): string
     return $table;
 }
 
+function receivingHeaders(): array
+{
+    return [
+        ['receiving_id' => lang('Receivings.id')],
+        ['receiving_time' => lang('Receivings.date')],
+        ['supplier' => lang('Receivings.supplier')],
+        ['quantity' => lang('Receivings.quantity')],
+        ['total_amount' => lang('Receivings.total')],
+        ['balance' => lang('Common.balance')],
+        ['payment_type' => lang('Receivings.payment_type')],
+        ['comments' => lang('Receivings.comments')],
+        ['reference' => lang('Receivings.reference')],
+    ];
+}
+
+function getReceivingsManageTableHeaders(): string
+{
+    $headers   = receivingHeaders();
+    $headers[] = ['receipt' => '', 'sortable' => false, 'escape' => false];
+
+    return transform_headers($headers);
+}
+
+function getReceivingDataRow(object $receiving): array
+{
+    return [
+        'receiving_id'   => $receiving->receiving_id,
+        'receiving_time' => to_datetime(strtotime($receiving->receiving_time)),
+        'supplier'       => $receiving->supplier,
+        'quantity'       => to_quantity_decimals($receiving->quantity),
+        'total_amount'   => to_currency($receiving->total_amount),
+        'balance'        => to_currency($receiving->balance),
+        'payment_type'   => $receiving->payment_type,
+        'comments'       => $receiving->comments,
+        'reference'      => $receiving->reference,
+        'receipt'        => anchor(
+            "receivings/receipt/{$receiving->receiving_id}",
+            '<span class="glyphicon glyphicon-usd"></span>',
+            ['title' => lang('Sales.show_receipt')],
+        ),
+        'edit' => anchor(
+            "receivings/edit/{$receiving->receiving_id}",
+            '<span class="glyphicon glyphicon-edit"></span>',
+            [
+                'class'           => 'modal-dlg print_hide',
+                'data-btn-delete' => lang('Common.delete'),
+                'data-btn-submit' => lang('Common.submit'),
+                'title'           => lang('Receivings.update'),
+            ],
+        ),
+    ];
+}
+
+function getReceivingDataLastRow(array $receivings): array
+{
+    return [
+        'receiving_id'   => '-',
+        'receiving_time' => lang('Receivings.total'),
+        'quantity'       => to_quantity_decimals(array_sum(array_column($receivings, 'quantity'))),
+        'total_amount'   => to_currency(array_sum(array_column($receivings, 'total_amount'))),
+        'balance'        => to_currency(array_sum(array_column($receivings, 'balance'))),
+    ];
+}
+
 function person_headers(): array
 {
     return [

@@ -1,7 +1,7 @@
 # Task List: Port `rayyancctv` to `rayyancctv-ci4`
 
 Read [`tasks/plan.md`](plan.md) first (decisions, risks, CI3→CI4 translation, source-reading commands) and
-`AGENTS.md` on master. Work in the worktree `../opensourcepos-ci4` unless a task says otherwise.
+`AGENTS.md` on master. Work directly in the main checkout on `rayyancctv-ci4` (owner's decision 26 Dec 2026: no worktree).
 
 ## Rules for every task
 
@@ -427,12 +427,13 @@ field and a closing-balance calculation used by the receipt (T26) and statements
 **Description:** Commits `48d806798`, `3bd225e80` (view). A receivings manage page with search and a date filter.
 
 **Acceptance criteria:**
-- [ ] `Receivings::getManage()` + `getSearch()` show receivings with a bootstrap-table (sort column allowlisted)
-- [ ] Rows link to the receipt and to edit (edit works after T22)
+- [x] `Receivings::getManage()` + `getSearch()` show receivings with a bootstrap-table (sort column allowlisted)
+- [x] Rows link to the receipt and to edit (edit works after T22)
 
 **Verification:**
-- [ ] `ReceivingsControllerTest`: `testGetSearch_ReturnsReceivingRows`, `testGetSearch_RejectsUnknownSortColumn`
-- [ ] SV
+- [x] `ReceivingsControllerTest`: `testGetSearch_ReturnsReceivingRows`, `testGetSearch_RejectsUnknownSortColumn`
+- [x] SV. Full suite 26 Dec 2026: 5488 tests, 8850 assertions, 0 failures. On `ospos_rehearsal` all 1116 receivings match the fork's
+      list query for supplier, quantity, total and balance.
 
 **Dependencies:** Checkpoint 1
 **Files likely touched:** `app/Controllers/Receivings.php`, `app/Models/Receiving.php`, `app/Helpers/tabular_helper.php`, `app/Views/receivings/manage.php`, `app/Language/en/Receivings.php`

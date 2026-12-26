@@ -9,6 +9,7 @@
  * @var string $stock_destination
  * @var array $cart
  * @var bool $items_module_allowed
+ * @var bool $receivings_list_allowed
  * @var float $total
  * @var string $comment
  * @var bool $print_after_sale
@@ -68,6 +69,16 @@ if (isset($success)) {
                 }
             }
             ?>
+
+            <?php if ($receivings_list_allowed) { ?>
+                <li class="pull-right">
+                    <?= anchor(
+                        "{$controller_name}/manage",
+                        '<span class="glyphicon glyphicon-list-alt">&nbsp;</span>' . esc(lang('Receivings.takings')),
+                        ['class' => 'btn btn-primary btn-sm', 'id' => 'receivings_takings_button', 'title' => lang('Receivings.takings')],
+                    ) ?>
+                </li>
+            <?php } ?>
         </ul>
     </div>
 

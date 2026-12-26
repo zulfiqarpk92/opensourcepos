@@ -50,6 +50,76 @@ class Receivings extends Secure_Controller
         return $this->_reload();
     }
 
+    public function getManage(): ResponseInterface|string
+    {
+        if (!$this->employee->has_grant('reports_receivings', $this->session->get('person_id'))) {
+            return redirect()->to('no_access/receivings/reports_receivings');
+        }
+
+        $filters = restoreTableFilters($this->request);
+
+        return view('receivings/manage', [
+            'table_headers' => getReceivingsManageTableHeaders(),
+            'filters'       => [
+                'only_cash'  => lang('Sales.cash_filter'),
+                'only_due'   => lang('Sales.due_filter'),
+                'only_check' => lang('Sales.check_filter'),
+            ],
+            'selected_filters' => (array) ($filters['selected_filters'] ?? []),
+            'start_date'       => $filters['start_date'] ?? null,
+            'end_date'         => $filters['end_date'] ?? null,
+        ]);
+    }
+
+    public function getRow(int $receivingId): ResponseInterface
+    {
+        if (!$this->employee->has_grant('reports_receivings', $this->session->get('person_id'))) {
+            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Receivings.not_authorized')]);
+        }
+
+        $receiving = $this->receiving->getListRow($receivingId);
+        if ($receiving === null) {
+            return $this->response->setStatusCode(404)->setJSON([]);
+        }
+
+        return $this->response->setJSON(getReceivingDataRow($receiving));
+    }
+
+    public function getSearch(): ResponseInterface
+    {
+        if (!$this->employee->has_grant('reports_receivings', $this->session->get('person_id'))) {
+            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Receivings.not_authorized')]);
+        }
+
+        $search = (string) $this->request->getGet('search', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $limit  = (int) $this->request->getGet('limit', FILTER_SANITIZE_NUMBER_INT);
+        $offset = (int) $this->request->getGet('offset', FILTER_SANITIZE_NUMBER_INT);
+        $sort   = $this->sanitizeSortColumn(receivingHeaders(), $this->request->getGet('sort', FILTER_SANITIZE_FULL_SPECIAL_CHARS), 'receiving_time');
+        $order  = (string) $this->request->getGet('order', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+
+        $paymentTypes = [
+            'only_cash'  => lang('Sales.cash'),
+            'only_due'   => lang('Sales.due'),
+            'only_check' => lang('Sales.check'),
+        ];
+        $selected = (array) ($this->request->getGet('filters', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? []);
+        $filters  = [
+            'start_date'    => (string) $this->request->getGet('start_date', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
+            'end_date'      => (string) $this->request->getGet('end_date', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
+            'payment_types' => array_values(array_intersect_key($paymentTypes, array_flip($selected))),
+        ];
+
+        $receivings = $this->receiving->search($search, $filters, $limit, $offset, $sort, $order)->getResult();
+        $totalRows  = $this->receiving->getFoundRows($search, $filters);
+
+        $dataRows = array_map('getReceivingDataRow', $receivings);
+        if ($receivings !== []) {
+            $dataRows[] = getReceivingDataLastRow($receivings);
+        }
+
+        return $this->response->setJSON(['total' => $totalRows, 'rows' => $dataRows]);
+    }
+
     /**
      * Returns search suggestions for an item. Used in app/Views/sales/register.php
      *
@@ -464,6 +534,7 @@ class Receivings extends Secure_Controller
 
         $data['total'] = $this->receiving_lib->get_total();
         $data['items_module_allowed'] = $this->employee->has_grant('items', $this->employee->get_logged_in_employee_info()->person_id);
+        $data['receivings_list_allowed'] = $this->employee->has_grant('reports_receivings', $this->session->get('person_id'));
         $data['comment'] = $this->receiving_lib->get_comment();
         $data['reference'] = $this->receiving_lib->get_reference();
         $data['payment_options'] = $this->receiving->get_payment_options();

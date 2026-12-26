@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Database\ResultInterface;
 use CodeIgniter\Model;
 use Config\OSPOS;
@@ -106,6 +107,92 @@ class Receiving extends Model
         }
 
         return $totals;
+    }
+
+    public function getFoundRows(string $search, array $filters): int
+    {
+        return $this->listBuilder($search, $filters)->countAllResults();
+    }
+
+    public function search(string $search, array $filters, int $rows = 0, int $limitFrom = 0, string $sort = 'receiving_time', string $order = 'desc'): ResultInterface
+    {
+        $builder = $this->selectListColumns($this->listBuilder($search, $filters))
+            ->orderBy($sort, strtolower($order) === 'asc' ? 'ASC' : 'DESC');
+
+        if ($sort !== 'receiving_id') {
+            $builder->orderBy('receiving_id', 'DESC');
+        }
+
+        if ($rows > 0) {
+            $builder->limit($rows, $limitFrom);
+        }
+
+        return $builder->get();
+    }
+
+    public function getListRow(int $receivingId): ?object
+    {
+        return $this->selectListColumns($this->listBuilder('', []))
+            ->where('receivings.receiving_id', $receivingId)
+            ->get()
+            ->getRow();
+    }
+
+    private function selectListColumns(BaseBuilder $builder): BaseBuilder
+    {
+        return $builder
+            ->select('receivings.receiving_id, receivings.receiving_time, receivings.payment_type, receivings.reference')
+            ->select('receivings.comment AS comments, suppliers.company_name AS supplier')
+            ->select('item_totals.quantity, item_totals.total_amount', false)
+            ->select('ROUND(item_totals.total_amount - IFNULL(payment_totals.total_payment, 0), ' . totals_decimals() . ') AS balance', false);
+    }
+
+    /**
+     * Items and payments are summed per receiving before joining so their rows cannot multiply each other.
+     */
+    private function listBuilder(string $search, array $filters): BaseBuilder
+    {
+        $lineTotal  = 'item_unit_price * quantity_purchased * receiving_quantity';
+        $itemTotals = $this->db->table('receivings_items')
+            ->select('receiving_id, SUM(quantity_purchased) AS quantity')
+            ->select('ROUND(SUM(CASE WHEN discount_type = ' . PERCENT . " THEN {$lineTotal} * (1 - discount / 100) ELSE {$lineTotal} - discount END), " . totals_decimals() . ') AS total_amount', false)
+            ->groupBy('receiving_id')
+            ->getCompiledSelect();
+        $paymentTotals = $this->db->table('suppliers_payments')
+            ->select('receiving_id, SUM(amount_tendered) AS total_payment')
+            ->groupBy('receiving_id')
+            ->getCompiledSelect();
+        $receivingId = $this->db->prefixTable('receivings') . '.receiving_id';
+
+        $builder = $this->db->table('receivings')
+            ->join("({$itemTotals}) AS item_totals", "item_totals.receiving_id = {$receivingId}", 'inner', false)
+            ->join("({$paymentTotals}) AS payment_totals", "payment_totals.receiving_id = {$receivingId}", 'left', false)
+            ->join('people', 'people.person_id = receivings.supplier_id', 'left')
+            ->join('suppliers', 'suppliers.person_id = receivings.supplier_id', 'left');
+
+        if (!empty($filters['start_date']) && !empty($filters['end_date'])) {
+            $timeColumn = empty(config(OSPOS::class)->settings['date_or_time_format']) ? 'DATE(receiving_time)' : 'receiving_time';
+            $builder->where("{$timeColumn} >=", rawurldecode($filters['start_date']))
+                ->where("{$timeColumn} <=", rawurldecode($filters['end_date']));
+        }
+
+        if (!empty($filters['payment_types'])) {
+            $builder->whereIn('receivings.payment_type', $filters['payment_types']);
+        }
+
+        if (preg_match('/^RECV\s+(\d+)$/i', trim($search), $matches) === 1) {
+            $builder->where('receivings.receiving_id', (int) $matches[1]);
+        } elseif ($search !== '') {
+            $builder->groupStart()
+                ->like('last_name', $search)
+                ->orLike('first_name', $search)
+                ->orLike('CONCAT(first_name, " ", last_name)', $search)
+                ->orLike('company_name', $search)
+                ->orLike('reference', $search)
+                ->groupEnd();
+        }
+
+        return $builder;
     }
 
     public function is_valid_receipt(string $receipt_receiving_id): bool
