@@ -256,6 +256,20 @@ class Reports extends Secure_Controller
         return $this->customerAccount('specific_customer_statement', 'reports/statement', $startDate, $endDate, (int) $customerId);
     }
 
+    public function supplierStatementInput(): string
+    {
+        $this->clearCache();
+
+        $people = array_map(static fn (string $name): string => html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8'), $this->supplier->getCompanyNames());
+
+        return view('reports/statement_input', ['personLabel' => lang('Reports.supplier'), 'people' => $people]);
+    }
+
+    public function supplierStatement(string $startDate, string $endDate, string $supplierId): string
+    {
+        return $this->supplierAccount('specific_supplier_statement', 'reports/statement', $startDate, $endDate, (int) $supplierId);
+    }
+
     private function customerAccount(string $route, string $view, string $startDate, string $endDate, int $customerId): string
     {
         return $this->accountReport($route, $view, $startDate, $endDate, $this->customer, model(Ledger_customer::class), ['customer_id' => $customerId]);

@@ -89,7 +89,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/reports/Ledger_customer.php` | app/Models/Reports/Ledger_customer.php | T37 | done | Customer ledger |
 | `application/models/reports/Ledger_supplier.php` | app/Models/Reports/Ledger_supplier.php | T38 | done | Supplier ledger |
 | `application/models/reports/Specific_customer.php` | app/Models/Reports/Specific_customer.php | T35 | done | Customer statement; keep existing specific-customer report |
-| `application/models/reports/Specific_supplier.php` | app/Models/Reports/Specific_supplier.php | T36 | todo | Supplier statement; keep existing specific-supplier report |
+| `application/models/reports/Specific_supplier.php` | app/Models/Reports/Specific_supplier.php | T36 | done | Supplier statement; keep existing specific-supplier report |
 | `application/models/reports/Summary_daily.php` | app/Models/Reports/Summary_daily.php | T33 | done | Daily summary store/lab/x-ray |
 | `application/models/reports/Summary_report.php` | app/Models/Reports/Summary_report.php | T15, T32 | done | stock_type filter on the item and category summaries |
 | `application/views/barcodes/Ean8.php` | (none) | T45 | dropped | Plan decision 8: master uses picqer; EAN-8 checked in T45 |
@@ -122,7 +122,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/reports/date_input.php` | app/Views/reports/date_input.php | T32 | done | Current-month default |
 | `application/views/reports/ledger.php` | app/Views/reports/ledger.php | T37, T38 | done | Shared ledger view |
 | `application/views/reports/listing.php` | app/Views/reports/listing.php | T32, T33, T34, T35, T36, T37, T38, T39 | todo | Report menu links |
-| `application/views/reports/supplier_details.php` | app/Views/reports/supplier_details.php | T36 | todo | Supplier statement view |
+| `application/views/reports/supplier_details.php` | app/Views/reports/supplier_details.php | T36 | done | Supplier statement view |
 | `application/views/reports/tabular.php` | app/Views/reports/tabular.php | T33, T39 | todo | Tabular report rendering |
 | `application/views/sales/add_payment.php` | app/Views/sales/add_payment.php | T27 | done | Add and remove payments of a completed sale |
 | `application/views/sales/form.php` | app/Views/sales/form.php | T25 | done | Bill discount offered as payment type (from `Sales::getEdit()`) |
@@ -179,7 +179,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `84762fbfa` | Exclude deleted expenses from the balance sheet. | T33, T34 | done | Exclude deleted expenses from balance sheet |
 | `0d87abb17` | Assign suppliers by item category. | T6, T11, T33, T40 | todo | T6 supplier lab/x-ray categories; T33 daily summary done. Remaining: receiving totals |
 | `6ddb2cbc2` | Fix medical item pricing. | T14 | ported | Medical item pricing calculation |
-| `6f60f6b2e` | Add customer and supplier statement reports and fix their totals. | T35, T36 | todo | T35 customer statement done. Remaining: supplier statement |
+| `6f60f6b2e` | Add customer and supplier statement reports and fix their totals. | T35, T36 | done | T35 customer statement done. T36 supplier statement done |
 | `0916796d4` | Add a labors module so the shop can record labor work and payments. | T28, T29 | done | Labors module |
 | `00b3c80fe` | Add customer payment screens and related supplier payment changes. | T18 | ported | Customer payment screens |
 | `5aff05766` | Fix barcode generation on PHP 7.4. | T45 | dropped | EAN-8 PHP 7.4 barcode view; master uses picqer |

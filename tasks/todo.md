@@ -836,16 +836,19 @@ One view, `app/Views/reports/statement.php`, serves T35 and T36. The fork's sale
 **Description:** Same as T35 for suppliers: `Reports::specific_supplier_statement`, `Specific_supplier.php`, `views/reports/supplier_details.php`.
 
 **Acceptance criteria:**
-- [ ] Statement lists receivings and payments with a running balance from the supplier opening balance
-- [ ] The existing "specific supplier" report output is unchanged
+- [x] Statement lists receivings and payments with a running balance from the supplier opening balance
+- [x] The existing "specific supplier" report output is unchanged
 
 **Verification:**
-- [ ] Tests; totals compared on the rehearsal DB
-- [ ] SV
+- [x] Tests; totals compared on the rehearsal DB
+- [x] SV. Full suite 26 Dec 2026: 6052 tests, 10569 assertions, 0 failures
 
 **Dependencies:** T17, T23, T32
 **Files likely touched:** `app/Models/Reports/Specific_supplier.php` (or a new `Supplier_statement.php`), `app/Views/reports/supplier_details.php`, `app/Controllers/Reports.php`, `app/Config/Routes.php`
 **Estimated scope:** M
+
+**Notes:** Uses the data of the supplier ledger (T38), so its balance is the supplier form's. Payments count on their own date. `Specific_supplier` (sales of a supplier's items) is untouched and a test guards its report.
+The supplier picker lists every supplier category.
 
 ## Task 37: Customer ledger
 

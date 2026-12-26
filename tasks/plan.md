@@ -181,7 +181,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 - [x] T33 Daily summary (store / lab / x-ray)
 - [x] T34 Balance sheet / cash in hand
 - [x] T35 Customer statement
-- [ ] T36 Supplier statement
+- [x] T36 Supplier statement
 - [x] T37 Customer ledger
 - [x] T38 Supplier ledger
 - [ ] T39 Installation & maintenance report

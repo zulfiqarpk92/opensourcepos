@@ -635,11 +635,51 @@ class ReportsControllerTest extends CIUnitTestCase
 
     public function testSpecificCustomers_KeepsExistingReport(): void
     {
+        $this->dropReportTables();
         $this->loginWithGrants(['reports_customers']);
         $customerId = $this->createAccount('customers');
         $this->createSoldItem(['name' => 'Report item'], '2033-03-10 10:00:00', '40', ['customer_id' => $customerId]);
 
         $this->assertReportShows("/reports/specific_customers/2033-03-01/2033-03-31/{$customerId}/complete/all", ['details_data', 'Report item', lang('Reports.subtotal') . ': ' . to_currency('40')], ['account-report']);
+    }
+
+    public function testSupplierStatement_ListsPaymentsOnTheirOwnDate(): void
+    {
+        $this->loginWithGrants(['reports_suppliers']);
+        $db = Database::connect();
+        $supplierId = $this->createAccount('suppliers');
+        $db->table('receivings')->insert(['receiving_time' => '2033-01-10 10:00:00', 'supplier_id' => $supplierId, 'employee_id' => 1, 'comment' => 'Second delivery', 'reference' => 'INV-9']);
+        $receivingId = (int) $db->insertID();
+        $db->table('receivings_items')->insert(['receiving_id' => $receivingId, 'item_id' => $this->createTestItem(), 'line' => 1, 'quantity_purchased' => 2, 'receiving_quantity' => 1, 'item_unit_price' => 50, 'item_cost_price' => 0, 'item_location' => 1]);
+
+        foreach (['2033-01-12 10:00:00' => '30', '2033-02-03 10:00:00' => '45'] as $time => $amount) {
+            $db->table('suppliers_payments')->insert(['supplier_id' => $supplierId, 'receiving_id' => $receivingId, 'amount_tendered' => $amount, 'payment_date' => $time]);
+        }
+
+        $url = '/reports/specific_supplier_statement';
+
+        $this->assertReportShows("{$url}/2033-01-01/2033-01-31/{$supplierId}", [
+            lang('Reports.receiving_total', ['id' => (string) $receivingId]),
+            "RECV {$receivingId} / INV-9",
+            'Second delivery',
+            to_currency('175.50'),
+            to_currency('145.50'),
+        ], [to_currency('100.50')]);
+        $this->assertReportShows("{$url}/2033-02-01/2033-02-28/{$supplierId}", [to_currency('145.50'), to_currency('100.50')], ['Second delivery']);
+        $this->assertReportShows($url, ['selectpicker'], []);
+
+        $this->loginWithGrants(['reports_customers']);
+        $this->assertStringContainsString('no_access', $this->get($url)->getRedirectUrl());
+    }
+
+    public function testSpecificSuppliers_KeepsExistingReport(): void
+    {
+        $this->dropReportTables();
+        $this->loginWithGrants(['reports_suppliers']);
+        $supplierId = $this->createAccount('suppliers');
+        $this->createSoldItem(['name' => 'Supplied item', 'supplier_id' => $supplierId], '2033-03-10 10:00:00', '40');
+
+        $this->assertReportShows("/reports/specific_suppliers/2033-03-01/2033-03-31/{$supplierId}/complete", ['Supplied item', lang('Reports.subtotal') . ': ' . to_currency('40')], ['account-report']);
     }
 
     #[DataProvider('provideInvalidAccountRequests')]
@@ -658,6 +698,16 @@ class ReportsControllerTest extends CIUnitTestCase
         yield 'impossible date' => ['2033-02-30', '2033-03-31', true];
         yield 'no date' => ['all', '2033-03-31', true];
         yield 'end before start' => ['2033-02-01', '2033-01-31', true];
+    }
+
+    /**
+     * The older reports fill temporary tables that stay on the connection shared by all test requests.
+     */
+    private function dropReportTables(): void
+    {
+        foreach (['sales_items_taxes_temp', 'sales_payments_temp', 'sales_items_temp'] as $table) {
+            Database::connect()->query('DROP TEMPORARY TABLE IF EXISTS ' . Database::connect()->prefixTable($table));
+        }
     }
 
     private function createAccount(string $table): int
