@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'حذف عملية البيع بالكامل',
     'discount'                     => 'نسبة الخصم',
     'edit'                         => 'تحرير',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'تحرير إستلام',
     'editing_receiving'            => '',
     'employee'                     => 'الموظف',

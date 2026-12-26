@@ -89,24 +89,25 @@ class Inventory extends Model
      * @param int $itemId ID number for the item to have quantity reset.
      * @return bool|int|string The row id of the inventory table on insert or false on failure
      */
-    public function reset_quantity(int $itemId): bool|int|string
+    public function reset_quantity(int $itemId): bool
     {
+        $isReset = true;
         $inventorySums = $this->get_inventory_sum($itemId);
         foreach ($inventorySums as $inventorySum) {
             if ($inventorySum['sum'] > 0) {
                 $employee = model(Employee::class);
 
-                return $this->insert([
+                $isReset = $isReset && $this->insert([
                     'trans_inventory' => -1 * $inventorySum['sum'],
                     'trans_items'     => $itemId,
                     'trans_location'  => $inventorySum['location_id'],
                     'trans_comment'   => lang('Items.is_deleted'),
                     'trans_user'      => $employee->get_logged_in_employee_info()->person_id,
-                ]);
+                ], false);
             }
         }
 
-        return true;
+        return $isReset;
     }
 
     public function get_inventory_sum(int $itemId): array

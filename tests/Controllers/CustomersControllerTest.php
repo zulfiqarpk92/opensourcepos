@@ -104,6 +104,10 @@ class CustomersControllerTest extends CIUnitTestCase
         $this->assertSame(['50.00', '20.00', '30.00'], $dueAmounts());
         $this->assertSame(0, Database::connect()->table('sales_payments')->where('reference_code', 'SPREAD')->countAllResults());
 
+        $longReference = ['reference' => str_repeat('R', 41), 'amount_tendered' => '5.00'] + $payment;
+        $this->assertFalse(json_decode($this->post('/customers/addPayment/' . $customerId, $longReference)->getJSON(), true)['success']);
+        $this->assertSame(['50.00', '20.00', '30.00'], $dueAmounts());
+
         $result = json_decode($this->post('/customers/addPayment/' . $customerId, $payment + ['amount_tendered' => '75.00'])->getJSON(), true);
         $this->assertTrue($result['success']);
         $this->assertStringContainsString("POS {$middle}", $result['message']);
@@ -194,6 +198,28 @@ class CustomersControllerTest extends CIUnitTestCase
         $saved = Database::connect()->table('customers')->where('person_id', $result['id'])->get()->getRowArray();
         $this->assertNotNull($saved);
         $this->assertSame('100.00', number_format((float) $saved['init_balance'], 2, '.', ''));
+    }
+
+    public function testPostSave_RejectsUnreadableInitBalance(): void
+    {
+        $this->loginAsCustomersEmployee($this->createCustomersEmployee());
+        $personId = $this->createCustomer();
+        $table = Database::connect()->table('customers');
+        $table->where('person_id', $personId)->update(['init_balance' => '5000.00']);
+
+        $result = json_decode($this->post("/customers/save/{$personId}", ['init_balance' => 'Rs 500'])->getJSON(), true);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame(lang('Common.init_balance_number'), $result['message']);
+        $this->assertSame('5000.00', $table->where('person_id', $personId)->get()->getRow()->init_balance);
+    }
+
+    public function testGetView_PreselectsGenderForNewRecord(): void
+    {
+        $this->loginAsCustomersEmployee($this->createCustomersEmployee());
+
+        $this->assertMatchesRegularExpression('/name="gender" value="1" checked/', (string) $this->get('/customers/view')->getBody());
+        $this->assertDoesNotMatchRegularExpression('/name="gender" value="\d" checked/', (string) $this->get('/customers/view/' . $this->createCustomer())->getBody());
     }
 
     protected function createCustomersEmployee(): int

@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'هەموو فرۆشتنەکە بسڕەوە',
     'discount'                     => 'داشکاندن',
     'edit'                         => 'دەستکاری',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'دەستکاری وەرگرتن',
     'editing_receiving'            => '',
     'employee'                     => 'فەرمانبەر',

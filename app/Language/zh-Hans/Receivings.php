@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => '删除整个销售记录',
     'discount'                     => '折扣',
     'edit'                         => '编辑',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => '编辑进货',
     'editing_receiving'            => '',
     'employee'                     => '员工',

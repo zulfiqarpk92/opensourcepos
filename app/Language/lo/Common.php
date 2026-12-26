@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'ລຶບ',
     'import_select_file'             => 'ເລືອກແຟ້ມ',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'ໃບແຈ້ງໜີ້',
     'last_name'                      => 'ນາມສະກຸນ',
     'last_name_required'             => 'ຕ້ອງໄດ້ລະບຸນາມສະກຸນ.',

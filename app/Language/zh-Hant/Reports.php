@@ -39,7 +39,7 @@ return [
     'confirm_delete'                          => '您確定要刪除選定的條目嗎？',
     'confirm_restore'                         => '您確定要恢復選定的條目嗎？',
     'cost'                                    => '',
-    'cost_price'                              => '成本價',
+    'cost_price'                              => '',
     'count'                                   => '計',
     'credit'                                  => '',
     'customer'                                => '客戶',

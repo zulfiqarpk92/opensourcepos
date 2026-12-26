@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Futa Mauzo Yote',
     'discount'                     => 'Punguzo',
     'edit'                         => 'Hariri',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Hariri Manunuzi',
     'editing_receiving'            => '',
     'employee'                     => 'Mfanyakazi',

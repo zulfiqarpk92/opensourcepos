@@ -54,9 +54,10 @@ $outstandingSales = 0.0;
             <?= form_label(lang('Customers.reference'), 'reference', ['class' => 'required control-label col-xs-3']) ?>
             <div class="col-xs-8">
                 <?= form_input([
-                    'name'  => 'reference',
-                    'id'    => 'reference',
-                    'class' => 'form-control input-sm',
+                    'name'      => 'reference',
+                    'id'        => 'reference',
+                    'class'     => 'form-control input-sm',
+                    'maxlength' => '40',
                     'value' => '',
                 ]) ?>
             </div>

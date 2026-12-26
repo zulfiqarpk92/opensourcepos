@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Remove',
     'import_select_file'             => 'Select file',
     'init_balance'                   => 'Starting Balance',
+    'init_balance_number'            => 'Starting Balance must be a number.',
     'inv'                            => 'inv',
     'last_name'                      => 'Last Name',
     'last_name_required'             => 'Last Name is a required field.',

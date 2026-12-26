@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Vyjmout',
     'import_select_file'             => 'Vybrat soubor',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => '',
     'last_name'                      => 'Příjmení',
     'last_name_required'             => 'Příjmení je vyžadováno.',

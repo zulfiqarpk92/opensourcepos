@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Quitar',
     'import_select_file'             => 'Selecciona archivo',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'Inv',
     'last_name'                      => 'Apellidos',
     'last_name_required'             => 'Apellidos es un campo requerido.',

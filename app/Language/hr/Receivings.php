@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Obrisati cijelu prodaju',
     'discount'                     => 'Rabat %',
     'edit'                         => 'Urediti',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Uređivanje primke',
     'editing_receiving'            => '',
     'employee'                     => 'Radnik',

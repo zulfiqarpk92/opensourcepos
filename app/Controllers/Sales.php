@@ -1610,15 +1610,24 @@ class Sales extends Secure_Controller
             return redirect()->to('sales/manage');
         }
 
-        foreach (array_unique(array_column($this->sale->getSaleItems($saleId)->getResultArray(), 'item_location')) as $locationId) {
-            if (!$this->stock_location->is_allowed_location((int) $locationId, 'sales')) {
-                return $this->reload(['error' => lang('Sales.not_authorized')]);
-            }
+        if (!$this->hasLocationAccess($saleId)) {
+            return $this->reload(['error' => lang('Sales.not_authorized')]);
         }
 
         $this->sale_lib->editCompletedSale($saleId);
 
         return $this->reload();
+    }
+
+    private function hasLocationAccess(int $saleId): bool
+    {
+        foreach (array_unique(array_column($this->sale->getSaleItems($saleId)->getResultArray(), 'item_location')) as $locationId) {
+            if (!$this->stock_location->is_allowed_location((int) $locationId, 'sales')) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function completeSaleEdit(): string
@@ -1871,7 +1880,7 @@ class Sales extends Secure_Controller
      */
     public function getPayments(int $saleId): ResponseInterface|string
     {
-        if (!$this->employee->has_grant('reports_sales', $this->session->get('person_id'))) {
+        if (!$this->employee->has_grant('reports_sales', $this->session->get('person_id')) || !$this->hasLocationAccess($saleId)) {
             return redirect()->to('no_access/sales/reports_sales');
         }
 
@@ -1907,7 +1916,7 @@ class Sales extends Secure_Controller
     {
         $employeeId = (int) $this->session->get('person_id');
 
-        if (!$this->employee->has_grant('reports_sales', $employeeId)) {
+        if (!$this->employee->has_grant('reports_sales', $employeeId) || !$this->hasLocationAccess($saleId)) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
         }
 
@@ -1946,7 +1955,7 @@ class Sales extends Secure_Controller
     {
         $employeeId = (int) $this->session->get('person_id');
 
-        if (!$this->employee->has_grant('reports_sales', $employeeId)) {
+        if (!$this->employee->has_grant('reports_sales', $employeeId) || !$this->hasLocationAccess($saleId)) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
         }
 
@@ -1978,7 +1987,7 @@ class Sales extends Secure_Controller
     {
         $personId = $this->session->get('person_id');
 
-        if (!$this->employee->has_grant('reports_sales', $personId)) {
+        if (!$this->employee->has_grant('reports_sales', $personId) || !$this->hasLocationAccess($saleId)) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
         }
 

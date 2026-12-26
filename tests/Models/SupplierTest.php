@@ -8,6 +8,7 @@ use App\Models\Supplier;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use Config\Database;
+use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\ItemFixtureTrait;
 
@@ -75,5 +76,19 @@ final class SupplierTest extends CIUnitTestCase
 
             $this->assertSame($balance, $supplier->getOutstandingBalance($supplierId));
         }
+    }
+
+    public function testGetCategories_OffersOnlyNamedDepartments(): void
+    {
+        $settings = config(OSPOS::class)->settings;
+
+        foreach ([['Lab', '', [LAB_SUPPLIER => 'Lab']], ['', 'X-Ray', [XRAY_SUPPLIER => 'X-Ray']], ['', '', []]] as [$lab, $xray, $departments]) {
+            config(OSPOS::class)->settings = ['lab_category' => $lab, 'xray_category' => $xray] + $settings;
+            $categories = model(Supplier::class)->get_categories();
+            unset($categories[GOODS_SUPPLIER], $categories[COST_SUPPLIER]);
+            $this->assertSame($departments, $categories);
+        }
+
+        config(OSPOS::class)->settings = $settings;
     }
 }

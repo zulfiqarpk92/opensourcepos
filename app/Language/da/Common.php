@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Fjern',
     'import_select_file'             => 'Vælg fil',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => '',
     'last_name'                      => 'Efternavn',
     'last_name_required'             => 'Efternavn er et obligatorisk felt.',

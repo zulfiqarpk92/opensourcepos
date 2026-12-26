@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Usuń',
     'import_select_file'             => 'Wybierz plik',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'faktura',
     'last_name'                      => 'Nazwisko',
     'last_name_required'             => 'Nazwisko jest wymaganym polem.',

@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => '',
     'import_select_file'             => '',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => '',
     'last_name'                      => '',
     'last_name_required'             => '',

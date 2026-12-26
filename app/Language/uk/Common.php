@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Видалити',
     'import_select_file'             => 'Оберіть файл',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'inv (фактура)',
     'last_name'                      => 'Прізвище',
     'last_name_required'             => 'Прізвище - обов\'язкове поле.',

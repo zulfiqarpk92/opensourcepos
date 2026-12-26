@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Hapus Semua Penjualan',
     'discount'                     => 'Diskon',
     'edit'                         => 'Ubah',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Ubah Pembelian',
     'editing_receiving'            => '',
     'employee'                     => 'Karyawan',

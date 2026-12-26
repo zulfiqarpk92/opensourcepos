@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => '刪除整個銷售',
     'discount'                     => '折扣%',
     'edit'                         => '編輯',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => '編輯入庫',
     'editing_receiving'            => '',
     'employee'                     => '僱員',

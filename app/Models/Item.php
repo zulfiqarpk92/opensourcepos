@@ -1099,7 +1099,7 @@ class Item extends Model
         $builder = $this->db->table('items');
         $builder->select($this->get_search_suggestion_format('item_id, name, pack_name'));
         $builder->where('deleted', $filters['is_deleted']);
-        $builder->whereIn('item_type', $nonKit); // Standard, exclude kit items since kits will be picked up later
+        $builder->whereIn('item_type', [...$nonKit, ITEM_TEMP]); // Standard, exclude kit items since kits will be picked up later
         $builder->like('name', $search);
         $builder->orderBy('name', 'asc');
 
@@ -1196,8 +1196,13 @@ class Item extends Model
         $builder = $this->db->table('items');
         $builder->select($this->get_search_suggestion_format('item_id, name, pack_name'));
         $builder->where('deleted', $filters['is_deleted']);
+        $builder->groupStart();
+        $builder->where('item_type', ITEM_TEMP);
+        $builder->orGroupStart();
         $builder->whereIn('item_type', $nonKit); // Standard, exclude kit items since kits will be picked up later
         $builder->where('stock_type', '0'); // Stocked items only
+        $builder->groupEnd();
+        $builder->groupEnd();
         $builder->like('name', $search);
         $builder->orderBy('name', 'asc');
 

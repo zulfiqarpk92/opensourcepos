@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => '',
     'discount'                     => 'Sleva %',
     'edit'                         => 'Upravit',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Upravit příjemku',
     'editing_receiving'            => '',
     'employee'                     => 'Uživatel',

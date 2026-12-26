@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Remover',
     'import_select_file'             => 'Selecionar o arquivo',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'fat',
     'last_name'                      => 'Sobrenome',
     'last_name_required'             => 'O sobrenome é requerido.',

@@ -1012,6 +1012,10 @@ class Items extends Secure_Controller
             }
 
             $success = $success && $this->saveItemAttributes($itemId);
+
+            if ($itemData['deleted']) {
+                $success = $success && $this->item_quantity->reset_quantity($itemId) && $this->inventory->reset_quantity($itemId);
+            }
         }
 
         // Check all success conditions before committing

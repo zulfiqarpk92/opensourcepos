@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Ukloni',
     'import_select_file'             => 'Odaberite datoteku',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'Zaliha',
     'last_name'                      => 'Prezime',
     'last_name_required'             => 'Prezime je obavezno polje.',

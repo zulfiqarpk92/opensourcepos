@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Sil',
     'import_select_file'             => 'Fayl Seç',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => '',
     'last_name'                      => 'Soyad',
     'last_name_required'             => 'Soyad tələb olunan sahədir.',

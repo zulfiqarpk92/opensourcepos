@@ -309,14 +309,13 @@ class Supplier extends Person
             COST_SUPPLIER  => lang('Suppliers.cost'),
         ];
 
-        $settings    = config(OSPOS::class)->settings;
-        $labCategory = trim((string) ($settings['lab_category'] ?? ''));
-        if ($labCategory !== '') {
-            $categories[LAB_SUPPLIER]  = $labCategory;
-            $categories[XRAY_SUPPLIER] = trim((string) ($settings['xray_category'] ?? ''));
-        }
+        $settings = config(OSPOS::class)->settings;
+        $optional = [
+            LAB_SUPPLIER  => trim((string) ($settings['lab_category'] ?? '')),
+            XRAY_SUPPLIER => trim((string) ($settings['xray_category'] ?? '')),
+        ];
 
-        return $categories;
+        return $categories + array_filter($optional, static fn (string $name): bool => $name !== '');
     }
 
     /**

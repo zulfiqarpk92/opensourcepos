@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Delete Entire Sale',
     'discount'                     => 'Discount',
     'edit'                         => 'Edit',
+    'edit_no_requisition'          => 'Finish or cancel this edit before making a requisition.',
     'edit_sale'                    => 'Edit Receiving',
     'editing_receiving'            => 'You are editing {receiving} (already paid: {paid}). Finish saves your changes. Cancel leaves it as it was.',
     'employee'                     => 'Employee',

@@ -113,6 +113,10 @@ class Customers extends Persons
         }
         $data['person_info'] = $info;
 
+        if ($customerId === NEW_ENTRY) {
+            $info->gender = '1';
+        }
+
         if (empty($info->person_id) || empty($info->date) || empty($info->employee_id)) {
             $data['person_info']->date = date('Y-m-d H:i:s');
             $data['person_info']->employee_id = $this->employee->get_logged_in_employee_info()->person_id;
@@ -196,6 +200,7 @@ class Customers extends Persons
             || $amount === false
             || (float) $amount <= 0.0
             || $reference === ''
+            || mb_strlen($reference) > 40
             || $paymentDate === false
         ) {
             return $this->response->setJSON([
@@ -249,18 +254,6 @@ class Customers extends Persons
         }
     }
 
-    private function parsedInitBalance(): string
-    {
-        $raw = $this->request->getPost('init_balance');
-        if ($raw === null || $raw === '') {
-            return '0.00';
-        }
-
-        $parsed = parse_decimals((string) $raw);
-
-        return $parsed === false ? '0.00' : number_format((float) $parsed, 2, '.', '');
-    }
-
     private function formatCustomerPayments(int $customerId): array
     {
         $payments      = [];
@@ -292,6 +285,12 @@ class Customers extends Persons
      */
     public function postSave(int $customerId = NEW_ENTRY): ResponseInterface
     {
+        $initBalance = $this->parsedInitBalance();
+
+        if ($initBalance === null) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Common.init_balance_number'), 'id' => $customerId]);
+        }
+
         $firstName = $this->request->getPost('first_name');
         $lastName = $this->request->getPost('last_name');
         $email = strtolower($this->request->getPost('email', FILTER_SANITIZE_EMAIL));
@@ -329,7 +328,7 @@ class Customers extends Persons
             'date'              => $dateFormatter->format('Y-m-d H:i:s'),
             'employee_id'       => $this->request->getPost('employee_id', FILTER_SANITIZE_NUMBER_INT),
             'sales_tax_code_id' => $this->request->getPost('sales_tax_code_id') == '' ? null : $this->request->getPost('sales_tax_code_id', FILTER_SANITIZE_NUMBER_INT),
-            'init_balance'      => $this->parsedInitBalance(),
+            'init_balance'      => $initBalance,
         ];
 
         if ($this->customer->saveCustomer($personData, $customerData, $customerId)) {

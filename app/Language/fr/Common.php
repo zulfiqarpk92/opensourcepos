@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Supprimer',
     'import_select_file'             => 'Sélectionner le fichier',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'fact.',
     'last_name'                      => 'Nom de famille',
     'last_name_required'             => 'Le nom de famille est un champ obligatoire.',

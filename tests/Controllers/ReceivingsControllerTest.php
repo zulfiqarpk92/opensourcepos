@@ -368,6 +368,21 @@ class ReceivingsControllerTest extends CIUnitTestCase
         $this->assertSame(1, Database::connect()->table('receivings_items')->where('receiving_id', $receivingId)->countAllResults());
     }
 
+    public function testPostRequisitionComplete_RejectsReceivingBeingEdited(): void
+    {
+        $this->loginAsReceivingsManager();
+        $itemId      = $this->createItem([], '5');
+        $receivingId = $this->receive($itemId, '2', '10.00');
+        $this->step("/receivings/edit/{$receivingId}");
+
+        $this->step('/receivings/changeMode', ['mode' => 'requisition'])->assertSee(lang('Receivings.edit_no_requisition'));
+        $this->assertNotSame('requisition', $_SESSION['recv_mode'] ?? 'receive');
+        $this->step('/receivings/requisitionComplete')->assertSee(lang('Receivings.edit_no_requisition'));
+
+        $this->assertSame(7.0, $this->stock($itemId));
+        $this->assertSame($receivingId, $_SESSION['recv_id']);
+    }
+
     public function testPostEdit_RollsBackWhenSaveFails(): void
     {
         $this->loginAsReceivingsManager();
@@ -560,6 +575,9 @@ class ReceivingsControllerTest extends CIUnitTestCase
         ]));
 
         $this->post("/receivings/delete/{$receivingId}")->assertStatus(403);
+        $this->get("/receivings/addPayment/{$receivingId}")->assertRedirect();
+        $this->post("/receivings/addPayment/{$receivingId}")->assertStatus(403);
+        $this->post("/receivings/save/{$receivingId}")->assertStatus(403);
         $this->assertSame(1, Database::connect()->table('receivings')->where('receiving_id', $receivingId)->countAllResults());
     }
 

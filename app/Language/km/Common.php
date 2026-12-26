@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'យកចេញ',
     'import_select_file'             => 'ជ្រើសរើសឯកសារ',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'វ.ក',
     'last_name'                      => 'នាមត្រកូល',
     'last_name_required'             => 'នាមត្រកូលត្រូវការបំពេញ',

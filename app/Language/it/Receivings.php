@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Cancellare intera vendita',
     'discount'                     => 'Sconto %',
     'edit'                         => 'Modifica',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Modifica Ricezione',
     'editing_receiving'            => '',
     'employee'                     => 'Impiegato',

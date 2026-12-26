@@ -46,6 +46,17 @@ abstract class Persons extends Secure_Controller
     }
 
     /**
+     * The posted starting balance for the database, or null when it is not a number.
+     */
+    protected function parsedInitBalance(): ?string
+    {
+        $raw = trim((string) $this->request->getPost('init_balance'));
+        $parsed = $raw === '' ? 0.0 : parse_decimals($raw);
+
+        return $parsed === false ? null : number_format((float) $parsed, 2, '.', '');
+    }
+
+    /**
      * Sorts rows by an amount the database cannot sort by, and returns the requested page.
      */
     protected function pageSortedByAmount(array $rows, string $column, ?string $order, int $limit, int $offset): array

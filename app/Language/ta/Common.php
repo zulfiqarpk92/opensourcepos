@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'அகற்று',
     'import_select_file'             => 'கோப்பைத் தேர்ந்தெடுக்கவும்',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'அழைப்பிதழ்',
     'last_name'                      => 'குடும்ப பெயர்',
     'last_name_required'             => 'குடும்ப பெயர் அத்தியாவசியம்.',

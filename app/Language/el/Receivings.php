@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Διαγραφή Ολόκληρης Πώλησης',
     'discount'                     => 'Έκπτωση',
     'edit'                         => 'Τροποποίηση',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Τροποποίηση Παραλαβής',
     'editing_receiving'            => '',
     'employee'                     => 'Υπάλληλος',

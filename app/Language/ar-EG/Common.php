@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'إزالة',
     'import_select_file'             => 'اختار ملف',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'المخزن',
     'last_name'                      => 'الاسم الأخير',
     'last_name_required'             => 'الاسم الأخير مطلوب.',

@@ -2556,6 +2556,19 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->assertNotContains($productName, $serviceNames);
     }
 
+    public function testPostSave_EmptiesStockOfDeletedItem(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $form = ['quantity_1' => '10'] + $this->baseItemPostData();
+        $itemId = (int) json_decode($this->post('/items/save', $form)->getJSON(), true)['id'];
+
+        $this->assertTrue(json_decode($this->post("/items/save/{$itemId}", $form + ['is_deleted' => '1'])->getJSON(), true)['success']);
+
+        $db = Database::connect();
+        $this->assertSame(0.0, (float) $db->table('item_quantities')->where(['item_id' => $itemId, 'location_id' => 1])->get()->getRow()->quantity);
+        $this->assertSame([10.0, -10.0], array_map('floatval', array_column($db->table('inventory')->where('trans_items', $itemId)->orderBy('trans_id')->get()->getResultArray(), 'trans_inventory')));
+    }
+
     public function testPostRestore_RestoresDeletedItem(): void
     {
         $this->loginAsItemsEmployee($this->createItemsEmployee());

@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Rimuovi',
     'import_select_file'             => 'Seleziona file',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'fatt',
     'last_name'                      => 'Cognome',
     'last_name_required'             => 'Il campo Cognome è richiesto.',

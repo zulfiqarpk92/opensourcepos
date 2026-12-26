@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Премахване',
     'import_select_file'             => 'Изберете файл',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'Покана',
     'last_name'                      => 'Фамилия',
     'last_name_required'             => 'Фамилия е задължително поле.',

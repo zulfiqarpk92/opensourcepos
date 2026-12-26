@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Șterge întreaga vânzare',
     'discount'                     => 'Reducere',
     'edit'                         => 'Editează',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Editează recepția',
     'editing_receiving'            => '',
     'employee'                     => 'Angajat',

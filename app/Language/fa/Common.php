@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'برداشتن',
     'import_select_file'             => 'فایل را انتخاب کنید',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'دعوت',
     'last_name'                      => 'نام خانوادگی',
     'last_name_required'             => 'نام خانوادگی یک فیلد ضروری است.',

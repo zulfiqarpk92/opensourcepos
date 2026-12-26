@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Xóa toàn bộ lần bán hàng',
     'discount'                     => 'Giảm giá %',
     'edit'                         => 'Sửa',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Sửa đơn nhập hàng',
     'editing_receiving'            => '',
     'employee'                     => 'Nhân viên',

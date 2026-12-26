@@ -185,6 +185,11 @@ class Receivings extends Secure_Controller
         ) {
             $this->receiving_lib->clear_reference();
             $mode = $this->request->getPost('mode', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+
+            if ($mode === 'requisition' && $this->receiving_lib->getReceivingId() !== NEW_ENTRY) {
+                return $this->_reload(['error' => lang('Receivings.edit_no_requisition')]);
+            }
+
             $this->receiving_lib->set_mode($mode);
         } elseif ($this->stock_location->is_allowed_location($stockSource, 'receivings') &&
             ($stockDestination === null ||
@@ -498,7 +503,7 @@ class Receivings extends Secure_Controller
      */
     public function getAddPayment(int $receivingId): RedirectResponse|string
     {
-        if (!$this->employee->has_grant('reports_receivings', $this->session->get('person_id'))) {
+        if (!$this->employee->has_grant('reports_receivings', $this->session->get('person_id')) || !$this->hasLocationAccess($receivingId)) {
             return redirect()->to('no_access/receivings/reports_receivings');
         }
 
@@ -512,7 +517,7 @@ class Receivings extends Secure_Controller
      */
     public function postAddPayment(int $receivingId): ResponseInterface
     {
-        if (!$this->employee->has_grant('reports_receivings', $this->session->get('person_id'))) {
+        if (!$this->employee->has_grant('reports_receivings', $this->session->get('person_id')) || !$this->hasLocationAccess($receivingId)) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Receivings.not_authorized')]);
         }
 
@@ -523,6 +528,7 @@ class Receivings extends Secure_Controller
         }
 
         $error       = null;
+        $reference   = (string) $this->request->getPost('reference', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $amount      = parse_decimals((string) $this->request->getPost('amount_tendered'));
         $paymentDate = date_create_from_format(
             $this->config['dateformat'] . ' ' . $this->config['timeformat'],
@@ -531,7 +537,7 @@ class Receivings extends Secure_Controller
 
         if ((int) $receiving->supplier_id <= 0) {
             $error = lang('Receivings.payment_needs_supplier');
-        } elseif ($amount === false || round((float) $amount, 2) <= 0.0 || $paymentDate === false) {
+        } elseif (mb_strlen($reference) > 32 || $amount === false || round((float) $amount, 2) <= 0.0 || $paymentDate === false) {
             $error = lang('Receivings.payment_failed', ['receiving' => "RECV {$receivingId}"]);
         } elseif (round((float) $amount, 2) > round((float) $receiving->balance, 2)) {
             $error = lang('Receivings.payment_exceeds_balance', ['balance' => to_currency($receiving->balance)]);
@@ -546,7 +552,7 @@ class Receivings extends Secure_Controller
             'receiving_id'    => $receivingId,
             'amount_tendered' => number_format((float) $amount, 2, '.', ''),
             'payment_date'    => $paymentDate->format('Y-m-d H:i:s'),
-            'reference'       => $this->request->getPost('reference', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
+            'reference'       => $reference,
         ];
         $isSettled = $receiving->payment_type === lang('Sales.due') && round((float) $amount, 2) === round((float) $receiving->balance, 2);
 
@@ -721,6 +727,10 @@ class Receivings extends Secure_Controller
      */
     public function postRequisitionComplete(): string
     {
+        if ($this->receiving_lib->getReceivingId() !== NEW_ENTRY) {
+            return $this->_reload(['error' => lang('Receivings.edit_no_requisition')]);
+        }
+
         if ($this->receiving_lib->get_stock_source() != $this->receiving_lib->get_stock_destination()) {
             foreach ($this->receiving_lib->get_cart() as $item) {
                 $this->receiving_lib->delete_item($item['line']);
@@ -797,7 +807,10 @@ class Receivings extends Secure_Controller
         $data['stock_locations'] = $this->stock_location->get_allowed_locations('receivings');
         $data['show_stock_locations'] = count($data['stock_locations']) > 1;
         if ($data['show_stock_locations']) {
-            $data['modes']['requisition'] = lang('Receivings.requisition');
+            if ($this->receiving_lib->getReceivingId() === NEW_ENTRY) {
+                $data['modes']['requisition'] = lang('Receivings.requisition');
+            }
+
             $data['stock_source'] = $this->receiving_lib->get_stock_source();
             $data['stock_destination'] = $this->receiving_lib->get_stock_destination();
         }
@@ -841,7 +854,7 @@ class Receivings extends Secure_Controller
     {
         $personId = $this->session->get('person_id');
 
-        if (!$this->employee->has_grant('reports_receivings', $personId)) {
+        if (!$this->employee->has_grant('reports_receivings', $personId) || !$this->hasLocationAccess($receiving_id)) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Receivings.not_authorized')]);
         }
 

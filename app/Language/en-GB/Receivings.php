@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => '',
     'discount'                     => '',
     'edit'                         => '',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => '',
     'editing_receiving'            => '',
     'employee'                     => '',

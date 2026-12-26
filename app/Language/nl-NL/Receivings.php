@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Volledige verkoop verwijderen',
     'discount'                     => 'Korting',
     'edit'                         => 'Bewerken',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Levering bewerken',
     'editing_receiving'            => '',
     'employee'                     => 'Werknemer',

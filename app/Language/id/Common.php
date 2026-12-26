@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Hapus',
     'import_select_file'             => 'Pilih file',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'Persediaan',
     'last_name'                      => 'Nama Belakang',
     'last_name_required'             => 'Nama belakang harus diisi.',

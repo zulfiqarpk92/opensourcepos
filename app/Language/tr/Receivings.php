@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Satışın tamamını sil',
     'discount'                     => 'İndirim %',
     'edit'                         => 'Düzenle',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Alımı Düzenle',
     'editing_receiving'            => '',
     'employee'                     => 'Personel',

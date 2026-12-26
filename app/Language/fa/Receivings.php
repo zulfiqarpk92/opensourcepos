@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'حذف فروش کل',
     'discount'                     => 'تخفیف',
     'edit'                         => 'ویرایش',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'ویرایش دریافت',
     'editing_receiving'            => '',
     'employee'                     => 'کارمند',

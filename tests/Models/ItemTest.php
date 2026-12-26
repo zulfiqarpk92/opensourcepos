@@ -102,4 +102,17 @@ class ItemTest extends CIUnitTestCase
 
         $this->assertSame(1, $result->getNumRows());
     }
+
+    public function testGetSearchSuggestions_FindsActiveTemporaryItems(): void
+    {
+        [$active, $deleted, $service] = [$this->createTestItem(), $this->createTestItem(), $this->createTestItem()];
+        $name = 'Temporary' . uniqid();
+        $items = \Config\Database::connect()->table('items');
+        $items->whereIn('item_id', [$active, $deleted, $service])->update(['name' => $name, 'item_type' => ITEM_TEMP, 'stock_type' => HAS_NO_STOCK]);
+        $items->where('item_id', $deleted)->update(['deleted' => 1]);
+        $items->where('item_id', $service)->update(['item_type' => ITEM]);
+
+        $this->assertEqualsCanonicalizing([$active, $service], array_map('intval', array_column(model(Item::class)->get_search_suggestions($name, unique: true), 'value')));
+        $this->assertSame([$active], array_map('intval', array_column(model(Item::class)->get_stock_search_suggestions($name, unique: true), 'value')));
+    }
 }

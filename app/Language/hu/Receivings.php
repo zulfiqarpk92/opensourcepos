@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Teljes értékesités törlése',
     'discount'                     => 'Kedv. %',
     'edit'                         => 'Szerkeszt',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Átvétel szerk.',
     'editing_receiving'            => '',
     'employee'                     => 'Dolgozó',

@@ -38,9 +38,10 @@
             <?= form_label(lang('Suppliers.reference'), 'reference', ['class' => 'control-label col-xs-3']) ?>
             <div class="col-xs-8">
                 <?= form_input([
-                    'name'  => 'reference',
-                    'id'    => 'reference',
-                    'class' => 'form-control input-sm',
+                    'name'      => 'reference',
+                    'id'        => 'reference',
+                    'class'     => 'form-control input-sm',
+                    'maxlength' => '32',
                     'value' => '',
                 ]) ?>
             </div>

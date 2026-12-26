@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Αφαίρεση',
     'import_select_file'             => 'Επιλογή αρχείου',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'αποθ',
     'last_name'                      => 'Επίθετο',
     'last_name_required'             => 'Το Επίθετο απαιτείται.',

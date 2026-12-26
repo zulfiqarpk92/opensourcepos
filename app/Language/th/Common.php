@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'ลบออก',
     'import_select_file'             => 'เลือกไฟล์',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'ยอด inv',
     'last_name'                      => 'นามสกุล',
     'last_name_required'             => 'นามสกุล จำเป็นต้องป้อน',

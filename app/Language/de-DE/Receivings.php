@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Wareneingang löschen',
     'discount'                     => 'Rabatt %',
     'edit'                         => 'Ändern',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Wareneingang ändern',
     'editing_receiving'            => '',
     'employee'                     => 'Mitarbeiter',

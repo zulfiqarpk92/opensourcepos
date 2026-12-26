@@ -2573,6 +2573,10 @@ class SalesControllerTest extends CIUnitTestCase
         $this->post('/sales/edit/' . $sale['saleId'])->assertSee(lang('Sales.not_authorized'));
 
         $this->assertNull(Services::session()->get('sales_edit_completed'));
+        $this->get('/sales/payments/' . $sale['saleId'])->assertRedirect();
+        $this->post('/sales/savePayment/' . $sale['saleId'])->assertStatus(403);
+        $this->post('/sales/removePayment/' . $sale['saleId'] . '/1')->assertStatus(403);
+        $this->post('/sales/save/' . $sale['saleId'])->assertStatus(403);
     }
 
     public function testPostCancel_LeavesEditedSaleUnchanged(): void

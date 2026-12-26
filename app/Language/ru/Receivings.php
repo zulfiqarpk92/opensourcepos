@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Удалить все продажи',
     'discount'                     => 'Скидка',
     'edit'                         => 'Правка',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Изменить закупку',
     'editing_receiving'            => '',
     'employee'                     => 'Сотрудник',

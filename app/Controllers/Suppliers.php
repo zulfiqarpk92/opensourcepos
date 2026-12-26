@@ -107,6 +107,11 @@ class Suppliers extends Persons
             $info->{$property} = $value;
         }
         $data['person_info']     = $info;
+
+        if ($supplier_id === NEW_ENTRY) {
+            $info->gender = '1';
+        }
+
         $data['categories']      = $this->supplier->get_categories();
         $data['payment_headers'] = [
             'payment_time'    => lang('Suppliers.payment_time'),
@@ -152,7 +157,9 @@ class Suppliers extends Persons
             (string) $this->request->getPost('payment_date', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
         );
 
-        if (!$this->supplier->exists($supplierId) || $amount === false || (float) $amount <= 0.0 || $paymentDate === false) {
+        $reference = (string) $this->request->getPost('reference', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+
+        if (!$this->supplier->exists($supplierId) || mb_strlen($reference) > 32 || $amount === false || (float) $amount <= 0.0 || $paymentDate === false) {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Suppliers.error_adding_payment') . ' ' . $companyName,
@@ -165,7 +172,7 @@ class Suppliers extends Persons
             'receiving_id'    => 0,
             'amount_tendered' => number_format((float) $amount, 2, '.', ''),
             'payment_date'    => $paymentDate->format('Y-m-d H:i:s'),
-            'reference'       => $this->request->getPost('reference', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
+            'reference'       => $reference,
             'comments'        => $this->request->getPost('comments', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
         ]);
 
@@ -276,23 +283,17 @@ class Suppliers extends Persons
         }
     }
 
-    private function parsedInitBalance(): string
-    {
-        $raw = $this->request->getPost('init_balance');
-        if ($raw === null || $raw === '') {
-            return '0.00';
-        }
-
-        $parsed = parse_decimals((string) $raw);
-
-        return $parsed === false ? '0.00' : number_format((float) $parsed, 2, '.', '');
-    }
-
     /**
      * Inserts/updates a supplier
      */
     public function postSave(int $supplier_id = NEW_ENTRY): ResponseInterface
     {
+        $initBalance = $this->parsedInitBalance();
+
+        if ($initBalance === null) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Common.init_balance_number'), 'id' => $supplier_id]);
+        }
+
         $first_name = $this->request->getPost('first_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $last_name = $this->request->getPost('last_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $email = strtolower($this->request->getPost('email', FILTER_SANITIZE_EMAIL));
@@ -322,7 +323,7 @@ class Suppliers extends Persons
             'category'       => $this->request->getPost('category', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'account_number' => $this->request->getPost('account_number') == '' ? null : $this->request->getPost('account_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'tax_id'         => $this->request->getPost('tax_id', FILTER_SANITIZE_NUMBER_INT),
-            'init_balance'   => $this->parsedInitBalance(),
+            'init_balance'   => $initBalance,
         ];
 
         if ($this->supplier->save_supplier($person_data, $supplier_data, $supplier_id)) {

@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Eltávolít',
     'import_select_file'             => 'Fájl kiválasztása',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'lelt.',
     'last_name'                      => 'Keresztnév',
     'last_name_required'             => 'A keresztnév kötelező mező',

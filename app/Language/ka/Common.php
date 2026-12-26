@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'წაშლა',
     'import_select_file'             => 'აირჩიეთ ფაილი',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'ინვ',
     'last_name'                      => 'გვარი',
     'last_name_required'             => '',

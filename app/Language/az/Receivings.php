@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Bütün Satışı Sil',
     'discount'                     => 'Endirim',
     'edit'                         => 'Redaktə Et',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Qəbulu Redaktə Et',
     'editing_receiving'            => '',
     'employee'                     => 'Əməkdaş',

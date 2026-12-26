@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'מחק את כל המכירה',
     'discount'                     => 'הנחה',
     'edit'                         => 'ערוך',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'ערוך החזרה',
     'editing_receiving'            => '',
     'employee'                     => 'עובד',

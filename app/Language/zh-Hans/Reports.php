@@ -39,7 +39,7 @@ return [
     'confirm_delete'                          => '',
     'confirm_restore'                         => '',
     'cost'                                    => '',
-    'cost_price'                              => '成本價',
+    'cost_price'                              => '',
     'count'                                   => '計',
     'credit'                                  => '',
     'customer'                                => '客戶',

@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Verwijderen',
     'import_select_file'             => 'Bestand selecteren',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'ftr',
     'last_name'                      => 'Achternaam',
     'last_name_required'             => 'Achternaam is een vereist veld.',

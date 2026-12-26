@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Radera',
     'import_select_file'             => 'Välj fil',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'Fakt',
     'last_name'                      => 'Efternamn',
     'last_name_required'             => 'Efternamn är ett obligatoriskt fält.',

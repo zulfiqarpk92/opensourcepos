@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Verwijder',
     'import_select_file'             => 'Selecteer bestand',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'stock',
     'last_name'                      => 'Achternaam',
     'last_name_required'             => 'De achternaam moet ingevuld worden.',

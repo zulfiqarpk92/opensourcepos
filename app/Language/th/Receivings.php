@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'ลบรายการขายทั้งหมด',
     'discount'                     => 'ส่วนลด %',
     'edit'                         => 'แก้ไข',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'แก้ไขรายการรับ',
     'editing_receiving'            => '',
     'employee'                     => 'พนักงาน',

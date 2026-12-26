@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Elimină',
     'import_select_file'             => 'Selectează fișier',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'stoc',
     'last_name'                      => 'Nume',
     'last_name_required'             => 'Numele este un câmp obligatoriu.',

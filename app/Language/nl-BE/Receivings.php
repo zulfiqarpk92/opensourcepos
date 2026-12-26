@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Verwijder',
     'discount'                     => 'Korting %',
     'edit'                         => 'Bewerk',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Bewerk',
     'editing_receiving'            => '',
     'employee'                     => 'Werknemer',

@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'لابردن',
     'import_select_file'             => 'فایلێک هەڵبژێرە',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'ئای ئێن ڤی',
     'last_name'                      => 'ناوی کۆتایی',
     'last_name_required'             => 'ناوی کۆتایی بوارێکی پێویستە.',

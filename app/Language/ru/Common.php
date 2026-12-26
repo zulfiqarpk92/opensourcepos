@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Удалить',
     'import_select_file'             => 'Выберите файл',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'счет',
     'last_name'                      => 'Фамилия',
     'last_name_required'             => 'Фамилия - обязательное поле для заполнения.',

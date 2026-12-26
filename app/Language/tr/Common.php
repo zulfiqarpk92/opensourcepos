@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Kaldır',
     'import_select_file'             => 'Dosya seç',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'Stok',
     'last_name'                      => 'Soyad',
     'last_name_required'             => 'Soyad zorunlu alandır.',

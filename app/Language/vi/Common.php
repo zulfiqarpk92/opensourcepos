@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Gỡ bỏ',
     'import_select_file'             => 'Chọn tập tin',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => '',
     'last_name'                      => 'Họ',
     'last_name_required'             => 'Trường Họ là bắt buộc.',

@@ -19,6 +19,7 @@ return [
     'delete_entire_sale'           => 'Ta bort hela försäljningen',
     'discount'                     => 'Rabatt',
     'edit'                         => 'Ändra',
+    'edit_no_requisition'          => '',
     'edit_sale'                    => 'Ändra Inleverans',
     'editing_receiving'            => '',
     'employee'                     => 'Anställd',

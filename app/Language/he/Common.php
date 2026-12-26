@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'הסר',
     'import_select_file'             => 'בחר קובץ',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'מלאי',
     'last_name'                      => 'שם משפחה',
     'last_name_required'             => 'שם משפחה הוא שדה חובה.',

@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Löschen',
     'import_select_file'             => 'Datei auswählen',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'Lag',
     'last_name'                      => 'Nachname',
     'last_name_required'             => 'Nachname ist erforderlich.',

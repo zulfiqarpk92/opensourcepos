@@ -206,6 +206,17 @@ class SuppliersControllerTest extends CIUnitTestCase
         $response->assertSee(lang('Suppliers.purchases'));
     }
 
+    public function testPostAddPayment_RejectsLongReference(): void
+    {
+        $this->loginAsSuppliersEmployee($this->createSuppliersEmployee());
+        $supplierId = $this->createSupplier();
+
+        $result = json_decode($this->post('/suppliers/addPayment/' . $supplierId, ['amount_tendered' => '5', 'payment_date' => to_datetime(time()), 'reference' => str_repeat('R', 33)])->getJSON(), true);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame(0, Database::connect()->table('suppliers_payments')->where('supplier_id', $supplierId)->countAllResults());
+    }
+
     public function testGetView_ShowsLabAndXrayCategoriesWhenConfigured(): void
     {
         $this->loginAsSuppliersEmployee($this->createSuppliersEmployee());
@@ -224,6 +235,28 @@ class SuppliersControllerTest extends CIUnitTestCase
         Database::connect()->table('app_config')->where('key', 'lab_category')->update(['value' => '']);
         Database::connect()->table('app_config')->where('key', 'xray_category')->update(['value' => '']);
         config(OSPOS::class)->update_settings();
+    }
+
+    public function testPostSave_RejectsUnreadableInitBalance(): void
+    {
+        $this->loginAsSuppliersEmployee($this->createSuppliersEmployee());
+        $personId = $this->createSupplier();
+        $table = Database::connect()->table('suppliers');
+        $table->where('person_id', $personId)->update(['init_balance' => '5000.00']);
+
+        $result = json_decode($this->post("/suppliers/save/{$personId}", ['init_balance' => 'Rs 500'])->getJSON(), true);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame(lang('Common.init_balance_number'), $result['message']);
+        $this->assertSame('5000.00', $table->where('person_id', $personId)->get()->getRow()->init_balance);
+    }
+
+    public function testGetView_PreselectsGenderForNewRecord(): void
+    {
+        $this->loginAsSuppliersEmployee($this->createSuppliersEmployee());
+
+        $this->assertMatchesRegularExpression('/name="gender" value="1" checked/', (string) $this->get('/suppliers/view')->getBody());
+        $this->assertDoesNotMatchRegularExpression('/name="gender" value="\d" checked/', (string) $this->get('/suppliers/view/' . $this->createSupplier())->getBody());
     }
 
     protected function createSuppliersEmployee(): int

@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => 'Ondoa',
     'import_select_file'             => 'Chagua faili',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => 'Ankara',
     'last_name'                      => 'Jina la Mwisho',
     'last_name_required'             => 'Jina la mwisho ni kiashiria kinachohitajika.',

@@ -44,6 +44,7 @@ return [
     'import_remove_file'             => '移除',
     'import_select_file'             => '選擇檔案',
     'init_balance'                   => '',
+    'init_balance_number'            => '',
     'inv'                            => '庫存',
     'last_name'                      => '姓氏',
     'last_name_required'             => '姓氏為必填。',
