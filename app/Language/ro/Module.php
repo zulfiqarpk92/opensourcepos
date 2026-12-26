@@ -26,6 +26,8 @@ return [
     'item_kits_desc'             => 'Adaugă, actualizează, șterge și caută kituri de articole.',
     'items'                      => 'Articole',
     'items_desc'                 => 'Adaugă, actualizează, șterge și caută articole.',
+    'labors'                     => '',
+    'labors_desc'                => '',
     'messages'                   => 'Mesaje',
     'messages_desc'              => 'Trimite mesaje către clienți, furnizori și angajați.',
     'migrate'                    => 'Migrare',

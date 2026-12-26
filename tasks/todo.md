@@ -650,18 +650,21 @@ Known limitation: with customer rewards on, a discount added in the payment dial
 **Description:** Commit `0916796d4`. Source SQL `3.3.2_labors.sql` (no grants, amount `DOUBLE(22,0)`, zero-date default).
 
 **Acceptance criteria:**
-- [ ] Migration `20261218000003_RayyanLabors.php`: `ospos_labors`, `ospos_labors_payments` (amount `DECIMAL(15,2)`, `payment_date DATETIME`), module `labors`,
+- [x] Migration `20261218000003_RayyanLabors.php`: `ospos_labors`, `ospos_labors_payments` (amount `DECIMAL(15,2)`, `payment_date DATETIME`), module `labors`,
       permission `labors`, grant to person 1, all idempotent, corrective on production; `down()` reverses
-- [ ] `app/Models/Labor.php` (people join, search, get_info, save, delete) and `app/Models/Labor_payment.php` (insert, delete, sum)
-- [ ] `app/Language/en/Labors.php` + `Module.labors`, `Module.labors_desc`; stubs added with the T4 tool
+- [x] `app/Models/Labor.php` (people join, search, get_info, save, delete) and `app/Models/Labor_payment.php` (insert, delete, sum)
+- [x] `app/Language/en/Labors.php` + `Module.labors`, `Module.labors_desc`; stubs added with the T4 tool
 
 **Verification:**
-- [ ] Model tests `tests/Models/LaborTest.php`, `tests/Models/Labor_paymentTest.php`
-- [ ] SV
+- [x] Model tests `tests/Models/LaborTest.php`, `tests/Models/Labor_paymentTest.php`
+- [x] SV. Full suite 26 Dec 2026: 5789 tests, 9878 assertions, 0 failures
 
 **Dependencies:** Checkpoint 1
 **Files likely touched:** migration, `app/Models/Labor.php`, `app/Models/Labor_payment.php`, `app/Language/en/Labors.php`, `app/Language/en/Module.php`
 **Estimated scope:** M
+
+**Notes:** `labors.person_id` became the primary key (the fork had a plain index); the migration stops with a message if a labor exists twice. The grant is added for
+person 1 only: on the production copy nobody had it, so the module was invisible. The icon comes from `MENUBAR_ICONS` in `gulpfile.js`, because the folder is git-ignored.
 
 ## Task 29: Labors: controller, views, payments, icon
 

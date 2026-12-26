@@ -26,6 +26,8 @@ return [
     'item_kits_desc'             => 'Aggiungi, Aggiorna, Modifica, e Ricerca Kits.',
     'items'                      => 'Articoli',
     'items_desc'                 => 'Aggiungi, Aggiorna, Modifica, e Ricerca Articoli.',
+    'labors'                     => '',
+    'labors_desc'                => '',
     'messages'                   => 'Messaggi',
     'messages_desc'              => 'Invia Messaggia ai Clienti Fornitori e Impiegati.',
     'migrate'                    => 'Migra',

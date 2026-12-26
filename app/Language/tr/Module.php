@@ -26,6 +26,8 @@ return [
     'item_kits_desc'             => 'Ekleme, değiştirme, silme ve arama.',
     'items'                      => 'Ürünler',
     'items_desc'                 => 'Ekleme, değiştirme, silme ve arama.',
+    'labors'                     => '',
+    'labors_desc'                => '',
     'messages'                   => '',
     'messages_desc'              => '',
     'migrate'                    => 'Göç',

@@ -26,6 +26,8 @@ return [
     'item_kits_desc'             => 'Hinzufügen, Ändern, Löschen und Suchen',
     'items'                      => 'Artikel',
     'items_desc'                 => 'Hinzufügen, Ändern, Löschen und Suchen',
+    'labors'                     => '',
+    'labors_desc'                => '',
     'messages'                   => '',
     'messages_desc'              => '',
     'migrate'                    => '',

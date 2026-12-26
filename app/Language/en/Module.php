@@ -26,6 +26,8 @@ return [
     'item_kits_desc'             => 'Add, Update, Delete and Search Item Kits.',
     'items'                      => 'Items',
     'items_desc'                 => 'Add, Update, Delete, and Search Items.',
+    'labors'                     => 'Labors',
+    'labors_desc'                => 'Add, Update, Delete, and Search Labors.',
     'messages'                   => 'Messages',
     'messages_desc'              => 'Send Messages to Customers, Suppliers and Employees.',
     'migrate'                    => 'Migrate',

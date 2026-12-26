@@ -26,6 +26,8 @@ return [
     'item_kits_desc'             => '添加，更新，刪除，搜索產品套件',
     'items'                      => '產品',
     'items_desc'                 => '添加，更新，刪除，搜索產品',
+    'labors'                     => '',
+    'labors_desc'                => '',
     'messages'                   => '',
     'messages_desc'              => '',
     'migrate'                    => '',

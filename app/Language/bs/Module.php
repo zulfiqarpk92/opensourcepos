@@ -26,6 +26,8 @@ return [
     'item_kits_desc'             => 'Dodavanje, ažuriranje, brisanje i pretraživanje kompleta artikala.',
     'items'                      => 'Artikli',
     'items_desc'                 => 'Dodavanje, ažuriranje, brisanje i pretraživanje artikala.',
+    'labors'                     => '',
+    'labors_desc'                => '',
     'messages'                   => 'Poruke',
     'messages_desc'              => 'Slanje poruka kupcima, dobavljačima i zaposlenima.',
     'migrate'                    => 'Migracija',

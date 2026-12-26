@@ -170,7 +170,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 ### Checkpoint 5: end-to-end money flows correct
 
 ### Phase 6: New modules (can run in parallel with Phases 2–5 after Checkpoint 1)
-- [ ] T28 Labors: schema, models, language, module registration
+- [x] T28 Labors: schema, models, language, module registration
 - [ ] T29 Labors: controller, views, payments, icon
 - [ ] T30 Warranties: schema, model, language, module registration
 - [ ] T31 Warranties: controller, views, icon

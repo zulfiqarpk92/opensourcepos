@@ -26,6 +26,8 @@ return [
     'item_kits_desc'             => 'Ajouter, Éditer, Supprimer, et Chercher des articles vendus en kits.',
     'items'                      => 'Articles vendus',
     'items_desc'                 => 'Ajouter, Éditer, Supprimer, et Chercher des articles en vente.',
+    'labors'                     => '',
+    'labors_desc'                => '',
     'messages'                   => '',
     'messages_desc'              => 'Envoyer un message aux Client, Fournisseurs, Employés et al.',
     'migrate'                    => 'Émigrer',

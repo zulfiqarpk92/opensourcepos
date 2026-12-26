@@ -40,6 +40,7 @@ const MENUBAR_ICONS = [
     { source: 'door.svg', renamed: 'office.svg' },
     { source: 'stack.svg', renamed: 'item_kits.svg' },
     { source: 'shop.svg', renamed: 'items.svg' },
+    { source: 'toolbox.svg', renamed: 'labors.svg' },
     { source: 'smartphone.svg', renamed: 'messages.svg' },
     { source: 'tools.svg', renamed: 'migrate.svg' },
     { source: 'plugin.svg', renamed: 'plugins.svg' },

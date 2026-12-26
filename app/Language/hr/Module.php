@@ -26,6 +26,8 @@ return [
     'item_kits_desc'             => 'Dodaj, ažuriraj, obriši ili traži normative',
     'items'                      => 'Artikli',
     'items_desc'                 => 'Dodaj, ažuriraj, obriši ili traži artikle',
+    'labors'                     => '',
+    'labors_desc'                => '',
     'messages'                   => '',
     'messages_desc'              => 'Send Messages to Customers, Suppliers, Employees et al.',
     'migrate'                    => '',

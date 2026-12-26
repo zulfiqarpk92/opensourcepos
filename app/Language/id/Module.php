@@ -26,6 +26,8 @@ return [
     'item_kits_desc'             => 'Tambah, ubah, hapus, dan cari Item Paket.',
     'items'                      => 'Item Barang',
     'items_desc'                 => 'Tambah, ubah, hapus, dan cari Item.',
+    'labors'                     => '',
+    'labors_desc'                => '',
     'messages'                   => 'Pesan',
     'messages_desc'              => 'Kirim pesan pada Pelanggan, Pemasok, dan Karyawan.',
     'migrate'                    => 'Migrasi',

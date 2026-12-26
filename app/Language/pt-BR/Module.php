@@ -26,6 +26,8 @@ return [
     'item_kits_desc'             => 'Adicionar, atualizar, excluir e pesquisar conjunto de itens.',
     'items'                      => 'Itens',
     'items_desc'                 => 'Adicionar,  atualizar,  excluir e Pesquisar itens.',
+    'labors'                     => '',
+    'labors_desc'                => '',
     'messages'                   => 'Mensagens',
     'messages_desc'              => 'Enviar mensagens para os clientes, fornecedores, colaboradores etc.',
     'migrate'                    => 'Migrar',

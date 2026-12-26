@@ -26,6 +26,8 @@ return [
     'item_kits_desc'             => '',
     'items'                      => '',
     'items_desc'                 => '',
+    'labors'                     => '',
+    'labors_desc'                => '',
     'messages'                   => '',
     'messages_desc'              => '',
     'migrate'                    => '',

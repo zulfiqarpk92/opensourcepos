@@ -52,8 +52,8 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/language/en-US/common_lang.php` | app/Language/en/Common.php | T16, T17, T19 | ported | T16 total label added. T17 starting balance and balance labels added. T19 reuses those labels on the customer form |
 | `application/language/en-US/config_lang.php` | app/Language/en/Config.php | T11 | ported | Settings labels |
 | `application/language/en-US/items_lang.php` | app/Language/en/Items.php | T13, T14, T15 | ported | T13 wholesale labels done. T14 medical pricing labels done. T15 product/service and restore labels done |
-| `application/language/en-US/labors_lang.php` | app/Language/en/Labors.php | T28 | todo | Labors catalog |
-| `application/language/en-US/module_lang.php` | app/Language/en/Module.php | T28, T30 | todo | Labors and Warranties module names |
+| `application/language/en-US/labors_lang.php` | app/Language/en/Labors.php | T28 | done | Labors catalog |
+| `application/language/en-US/module_lang.php` | app/Language/en/Module.php | T28, T30 | todo | T28 Labors done. Remaining: Warranties module names |
 | `application/language/en-US/receivings_lang.php` | app/Language/en/Receivings.php | T20, T23 | ported | List and payment labels |
 | `application/language/en-US/reports_lang.php` | app/Language/en/Reports.php | T32, T33, T34, T35, T36, T39 | todo | New report titles |
 | `application/language/en-US/sales_lang.php` | app/Language/en/Sales.php | T25, T26 | done | Discount and receipt labels; upstream labels kept |
@@ -65,10 +65,10 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/migrations/20201128000000_wholesale.php` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | ported | Wholesale/shared columns |
 | `application/migrations/20201206000000_montly_expense.php` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | ported | Monthly expense column |
 | `application/migrations/20201212000000_init_balance.php` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | ported | Opening balance columns |
-| `application/migrations/20210130000000_labors.php` | app/Database/Migrations/20261218000003_RayyanLabors.php | T28 | todo | Labors schema |
+| `application/migrations/20210130000000_labors.php` | app/Database/Migrations/20261218000003_RayyanLabors.php | T28 | done | Labors schema |
 | `application/migrations/20260831000000_warranties.php` | app/Database/Migrations/20261218000004_RayyanWarranties.php | T30 | todo | Production CI3 version clamped by T5 |
 | `application/migrations/sqlscripts/3.3.2_init_balance.sql` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | ported | Opening balances |
-| `application/migrations/sqlscripts/3.3.2_labors.sql` | app/Database/Migrations/20261218000003_RayyanLabors.php | T28 | todo | Labors tables |
+| `application/migrations/sqlscripts/3.3.2_labors.sql` | app/Database/Migrations/20261218000003_RayyanLabors.php | T28 | done | Labors tables |
 | `application/migrations/sqlscripts/3.3.2_montly_expense.sql` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | ported | is_monthly column |
 | `application/migrations/sqlscripts/3.3.2_supplierpayment.sql` | app/Database/Migrations/20261218000001_RayyanSupplierPayments.php | T7 | ported | Source SQL missing comma between KEY lines; CI4 migration adds both keys |
 | `application/migrations/sqlscripts/3.3.2_warranties.sql` | app/Database/Migrations/20261218000004_RayyanWarranties.php | T30 | todo | Warranties table |
@@ -77,7 +77,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/Expense.php` | app/Models/Expense.php | T27 | done | Monthly flag |
 | `application/models/Inventory.php` | app/Models/Inventory.php | T21 | ported | source/source_id |
 | `application/models/Item.php` | app/Models/Item.php | T13, T14, T15, T21 | ported | T13 wholesale done. T14 medical fields allowed. T15 product/service search and undelete_list done. T21 receiving cost done |
-| `application/models/Labor.php` | app/Models/Labor.php | T28 | todo | Labors model |
+| `application/models/Labor.php` | app/Models/Labor.php | T28 | done | Labors model |
 | `application/models/Person.php` | app/Models/Person.php | T28 | todo | Docblock-only change; port only if master still differs |
 | `application/models/Receiving.php` | app/Models/Receiving.php | T17, T20, T21, T22, T23, T40 | todo | T17 purchase-history and supplier purchase totals live here. T20 list search and T21 save, T22 edit, T23 delete done. Remaining: T40 |
 | `application/models/Sale.php` | app/Models/Sale.php | T12, T18, T19, T24, T25, T26 | done | T12 dropped: master already keeps the original invoice on return. T18 customer sale payments done. T19 customer sales and applied-payment totals done. T24 sale edit done. T25 discount payments counted. T26 receipt balance done. T27 payment dialog done |

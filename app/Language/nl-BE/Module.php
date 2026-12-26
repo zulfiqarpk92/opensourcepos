@@ -26,6 +26,8 @@ return [
     'item_kits_desc'             => 'Zoek, bewerk, verwijder en voeg productsets toe.',
     'items'                      => 'Producten',
     'items_desc'                 => 'Zoek, bewerk, verwijder en voeg producten toe.',
+    'labors'                     => '',
+    'labors_desc'                => '',
     'messages'                   => '',
     'messages_desc'              => '',
     'migrate'                    => 'Migreer',

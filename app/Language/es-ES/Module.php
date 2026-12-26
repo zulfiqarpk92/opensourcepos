@@ -26,6 +26,8 @@ return [
     'item_kits_desc'             => 'Agregar, Actualizar, Borrar y Buscar Kits de Artículos.',
     'items'                      => 'Artículos',
     'items_desc'                 => 'Agregar, Actualizar, Borrar y Buscar artículos.',
+    'labors'                     => '',
+    'labors_desc'                => '',
     'messages'                   => 'Mensajes',
     'messages_desc'              => 'Enviar mensajes a Clientes, Proveedores, Empleados.',
     'migrate'                    => 'Migrar',
