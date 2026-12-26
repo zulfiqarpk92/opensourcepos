@@ -4,6 +4,7 @@ use Config\OSPOS;
 
 ?>
 
+                </div>
             </div>
         </div>
 
@@ -19,5 +20,6 @@ use Config\OSPOS;
                 </strong>
             </div>
         </div>
+    </div>
     </body>
 </html>

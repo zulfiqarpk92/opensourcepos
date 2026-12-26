@@ -10,12 +10,56 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Router\AutoRouterImproved;
 use CodeIgniter\Test\CIUnitTestCase;
+use CodeIgniter\Test\DatabaseTestTrait;
+use Config\Database;
 use Config\Routing;
 use ReflectionMethod;
 use ReflectionNamedType;
+use Tests\Support\DatabaseBootstrapTrait;
 
 class SecureControllerTest extends CIUnitTestCase
 {
+    use DatabaseTestTrait;
+    use DatabaseBootstrapTrait;
+
+    protected $migrate     = true;
+    protected $migrateOnce = true;
+    protected $seedOnce    = true;
+    protected $refresh     = false;
+    protected $namespace   = 'App';
+
+    protected function setUp(): void
+    {
+        $this->resetDatabaseOnce();
+
+        parent::setUp();
+    }
+
+    public function testConstruct_AddsListAndNewSubMenuForSalesAndReceivings(): void
+    {
+        $subMenus = $this->subMenusFor(['sales', 'receivings', 'items', 'reports_sales', 'reports_receivings']);
+
+        $this->assertSame(['sales/manage', 'sales'], array_column($subMenus['sales'], 'url'));
+        $this->assertSame(['receivings/manage', 'receivings'], array_column($subMenus['receivings'], 'url'));
+        $this->assertSame([lang('Common.module_list', ['module' => lang('Module.sales')]), lang('Common.create_new')], array_column($subMenus['sales'], 'label'));
+        $this->assertSame([], $subMenus['items']);
+    }
+
+    public function testConstruct_OmitsSubMenuWithoutListGrant(): void
+    {
+        $subMenus = $this->subMenusFor(['sales', 'receivings', 'reports_receivings']);
+
+        $this->assertSame([], $subMenus['sales']);
+        $this->assertCount(2, $subMenus['receivings']);
+    }
+
+    public function testConstruct_RendersSubMenuInHeader(): void
+    {
+        $this->subMenusFor(['sales', 'reports_sales']);
+
+        $this->assertMatchesRegularExpression('~class="menu-icon dropdown-toggle" data-toggle="dropdown".*<ul class="dropdown-menu">.*/sales/manage"~s', view('partial/header'));
+    }
+
     public function testGetConfig_IsNotDefinedOnSecureController(): void
     {
         $this->assertFalse(method_exists(Secure_Controller::class, 'getConfig'));
@@ -46,6 +90,26 @@ class SecureControllerTest extends CIUnitTestCase
         $this->assertSame('\\' . Plugins::class, $controller);
         $this->assertSame('getConfig', $methodName);
         $this->assertSame(['mailchimp'], $params);
+    }
+
+    /**
+     * @return array<string, array> the sub-menu of each module in the menu of an employee with these grants
+     */
+    private function subMenusFor(array $permissionIds): array
+    {
+        $db = Database::connect();
+        $db->table('people')->insert(['first_name' => 'Menu', 'last_name' => 'Tester', 'phone_number' => '', 'email' => '', 'address_1' => '', 'address_2' => '', 'city' => '', 'state' => '', 'zip' => '', 'country' => '', 'comments' => '']);
+        $personId = (int) $db->insertID();
+        $db->table('employees')->insert(['person_id' => $personId, 'username' => uniqid('menu'), 'password' => '', 'hash_version' => '2', 'deleted' => 0]);
+
+        foreach (['home', ...$permissionIds] as $permissionId) {
+            $db->table('grants')->insert(['permission_id' => $permissionId, 'person_id' => $personId, 'menu_group' => 'home']);
+        }
+
+        session()->set(['person_id' => $personId, 'menu_group' => 'home']);
+        $controller = new class ('home') extends Secure_Controller {};
+
+        return array_column($controller->global_view_data['allowed_modules'], 'sub_menu', 'module_id');
     }
 
     private function createAutoRouter(): AutoRouterImproved

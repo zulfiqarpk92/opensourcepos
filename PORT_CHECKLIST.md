@@ -41,7 +41,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/controllers/Receivings.php` | app/Controllers/Receivings.php | T20, T21, T22, T23 | ported | List, search, save, edit, date, delete and payments |
 | `application/controllers/Reports.php` | app/Controllers/Reports.php | T32, T33, T34, T35, T36, T37, T38, T39 | done | Report endpoints |
 | `application/controllers/Sales.php` | app/Controllers/Sales.php | T12, T24, T25, T26, T27 | done | T12 dropped: returning a sale already keeps the original invoice number. T24 edit sale and sale date done. T25 bill discount done. T26 receipt balance done. T27 payment dialog and wholesale done |
-| `application/controllers/Secure_Controller.php` | app/Controllers/Secure_Controller.php | T41 | todo | List/New sub-menu |
+| `application/controllers/Secure_Controller.php` | app/Controllers/Secure_Controller.php | T41 | done | List/New sub-menu |
 | `application/controllers/Suppliers.php` | app/Controllers/Suppliers.php | T16, T17 | ported | Supplier payments, opening/outstanding balance, purchase history, lab/x-ray category |
 | `application/controllers/Warranties.php` | app/Controllers/Warranties.php | T31 | done | Warranties controller |
 | `application/helpers/locale_helper.php` | app/Helpers/locale_helper.php | T11 | ported | Asia/Karachi already on master; cash-only payments added |
@@ -102,12 +102,12 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/items/form_bulk.php` | app/Views/items/form_bulk.php | T13 | ported | Bulk wholesale price |
 | `application/views/labors/add_payment.php` | app/Views/labors/add_payment.php | T29 | done | Labor payment dialog |
 | `application/views/labors/form.php` | app/Views/labors/form.php | T29 | done | Labor form |
-| `application/views/login.php` | app/Views/login.php | T41 | todo | Mobile layout |
+| `application/views/login.php` | app/Views/login.php | T41 | dropped | Login page already works on phones |
 | `application/views/partial/bootstrap_tables_locale.php` | app/Views/partial/bootstrap_tables_locale.php | T28 | done | Labors table locale |
 | `application/views/partial/datepicker_locale.php` | app/Views/partial/datepicker_locale.php | T42 | todo | Sale/receiving date picker |
 | `application/views/partial/daterangepicker.php` | app/Views/partial/daterangepicker.php | T32 | done | Current-month default |
-| `application/views/partial/footer.php` | app/Views/partial/footer.php | T41 | todo | Mobile layout |
-| `application/views/partial/header.php` | app/Views/partial/header.php | T41, T42 | todo | Sub-menu and date picker |
+| `application/views/partial/footer.php` | app/Views/partial/footer.php | T41 | done | Mobile layout |
+| `application/views/partial/header.php` | app/Views/partial/header.php | T41, T42 | todo | T41 sub-menu and viewport done. Remaining: date picker |
 | `application/views/partial/print_receipt.php` | app/Views/partial/print_receipt.php | T26 | done | Hides the table toolbar when printing |
 | `application/views/people/form_basic_info.php` | app/Views/people/form_basic_info.php | T19, T28 | todo | Shared person form fields |
 | `application/views/people/manage.php` | app/Views/people/manage.php | T16, T18, T29 | done | T16 supplier and T18 customer add-payment actions are in tabular_helper. T29 labor list columns done |
@@ -115,7 +115,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/receivings/form.php` | app/Views/receivings/form.php | T20, T22 | ported | Master already has the date picker; T22 payment type field done |
 | `application/views/receivings/manage.php` | app/Views/receivings/manage.php | T20 | ported | Receivings manage page; full-edit (T22) and add-payment (T23) columns done |
 | `application/views/receivings/receipt.php` | app/Views/receivings/receipt.php | T21 | ported | Link to the receivings list |
-| `application/views/receivings/receiving.php` | app/Views/receivings/receiving.php | T20, T22, T41 | todo | T20 list button and T22 date and edit notice done. Remaining: T41 |
+| `application/views/receivings/receiving.php` | app/Views/receivings/receiving.php | T20, T22, T41 | done | T20 list button and T22 date and edit notice done. T41 mobile layout done |
 | `application/views/receivings/receiving_new.php` | app/Views/receivings/receiving.php | T22 | ported | Not added as a second view: its Vue draft adds nothing over receiving.php |
 | `application/views/reports/balance_sheet.php` | app/Views/reports/balance_sheet.php | T34 | done | Balance sheet view |
 | `application/views/reports/customer_details.php` | app/Views/reports/customer_details.php | T35 | done | Customer statement view |
@@ -128,16 +128,16 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/sales/form.php` | app/Views/sales/form.php | T25 | done | Bill discount offered as payment type (from `Sales::getEdit()`) |
 | `application/views/sales/receipt.php` | app/Views/sales/receipt.php | T26 | done | Button markup already fixed in master |
 | `application/views/sales/receipt_default.php` | app/Views/sales/receipt_default.php | T26 | done | Discount columns, bill discount, customer balances |
-| `application/views/sales/register.php` | app/Views/sales/register.php | T24, T25, T27, T41 | todo | T24 edit sale and date, T25 bill discount done. T27 wholesale is in `Sales.php`. Remaining: mobile |
+| `application/views/sales/register.php` | app/Views/sales/register.php | T24, T25, T27, T41 | done | T24 edit sale and date, T25 bill discount done. T27 wholesale is in `Sales.php`. T41 mobile layout done |
 | `application/views/suppliers/add_payment.php` | app/Views/suppliers/add_payment.php | T16 | ported | Supplier payment dialog |
 | `application/views/suppliers/form.php` | app/Views/suppliers/form.php | T16, T17 | ported | Payments, opening/outstanding balance, purchase history, lab/x-ray category |
 | `application/views/warranties/form.php` | app/Views/warranties/form.php | T31 | done | Warranty form |
 | `application/views/warranties/manage.php` | app/Views/warranties/manage.php | T31 | done | Warranty list |
 | `bower.json` | (none) | T3 | dropped | Plan decision 8 |
 | `database/AddSupplierPaymentTable.sql` | (none) | T7 | dropped | Plan decision 8; table created by T7 migration |
-| `public/css/login.css` | CSS sources used by npm run build | T41 | todo | Hand-written CSS; not public/dist |
-| `public/css/ospos.css` | CSS sources used by npm run build | T41 | todo | Hand-written CSS; not public/dist |
-| `public/css/register.css` | CSS sources used by npm run build | T41 | todo | Hand-written CSS; not public/dist |
+| `public/css/login.css` | CSS sources used by npm run build | T41 | dropped | Hand-written CSS; not public/dist |
+| `public/css/ospos.css` | CSS sources used by npm run build | T41 | done | Hand-written CSS; not public/dist |
+| `public/css/register.css` | CSS sources used by npm run build | T41 | done | Hand-written CSS; not public/dist |
 | `public/css/reports.css` | CSS sources used by npm run build | T35, T41 | done | T35 statement and ledger CSS done; not public/dist |
 | `public/images/menubar/labors.png` | public/images/menubar/labors.svg | T29 | done | Master loads SVG icons |
 | `public/images/menubar/warranties.png` | public/images/menubar/warranties.svg | T31 | done | Master loads SVG icons |
@@ -164,7 +164,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `c293c4ad0` | Add supplier payment screens, migrations, and sale payment edits. | T7, T16, T27 | done | T7 payment table and T16 supplier payment screens done. T27 sale payment dialog done |
 | `3bd225e80` | Fix deleting receivings so related inventory and payments stay consistent. | T20, T23 | ported | View part (T20) and receiving delete consistency (T23) |
 | `94b2d0971` | Show supplier purchase history from the supplier record. | T17 | ported | Supplier purchase history |
-| `2b8a71890` | Record cash refunds and update the related sales and receiving reports. | T23, T34, T41 | todo | T23 supplier refund saved as a negative payment. Remaining: reports/header |
+| `2b8a71890` | Record cash refunds and update the related sales and receiving reports. | T23, T34, T41 | done | T23 supplier refund saved as a negative payment. T34 balance sheet and T41 header done |
 | `49918ef09` | Correct cash-in-hand report totals and display. | T34 | done | Cash-in-hand totals |
 | `41654931b` | Add a balance sheet report with net profit. | T34 | done | Balance sheet with net profit |
 | `f763cae07` | Allow editing receivings and deleting supplier payments. | T16, T22 | ported | T16 delete supplier payment and T22 edit receivings done |
@@ -174,7 +174,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `af8958884` | Merge pending database migrations into one upgrade path. | T7 | ported | Merged supplier payment migrations |
 | `fdb7290cc` | Add a daily summary report. | T8, T27, T33 | done | T8 monthly expense column, T27 expense form. T33 daily summary done |
 | `5af7a7219` | Add opening balances and related lab, receiving, and report changes. | T6, T8, T11, T14, T17, T19, T23, T27, T33 | todo | T6 lab categories; T8 opening-balance columns and config keys; T14 item medical fields; T17 supplier opening/outstanding balance; T19 customer opening/closing balance; T23 receiving payments; T27 done; remaining reports |
-| `5041f7c38` | Make the shop screens usable on mobile. | T41 | todo | Mobile layout and CSS |
+| `5041f7c38` | Make the shop screens usable on mobile. | T41 | done | Mobile layout and CSS |
 | `00c27a90f` | Keep temporary receiving items until the receiving is saved. | T21 | ported | Keep temporary receiving items until save |
 | `84762fbfa` | Exclude deleted expenses from the balance sheet. | T33, T34 | done | Exclude deleted expenses from balance sheet |
 | `0d87abb17` | Assign suppliers by item category. | T6, T11, T33, T40 | done | T6 supplier lab/x-ray categories; T33 daily summary done. T40 receiving totals done |

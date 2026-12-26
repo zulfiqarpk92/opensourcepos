@@ -56,6 +56,10 @@ class Secure_Controller extends BaseController
             $this->employee->has_module_grant('office', $loggedInEmployeeInfo->person_id)
         );
 
+        foreach ($allowedModules as $module) {
+            $module->sub_menu = $this->moduleSubMenu($module->module_id, (int) $loggedInEmployeeInfo->person_id);
+        }
+
         $this->global_view_data = [
             'allowed_modules' => $allowedModules,
         ];
@@ -66,6 +70,23 @@ class Secure_Controller extends BaseController
             'config'          => $config,
         ];
         view('viewData', $this->global_view_data);
+    }
+
+    /**
+     * The lists of sales and receivings need their report grant. Without it the menu item stays a plain link.
+     *
+     * @return list<array{url: string, label: string}>
+     */
+    private function moduleSubMenu(string $moduleId, int $personId): array
+    {
+        if (!in_array($moduleId, ['sales', 'receivings'], true) || !$this->employee->has_grant("reports_{$moduleId}", $personId)) {
+            return [];
+        }
+
+        return [
+            ['url' => "{$moduleId}/manage", 'label' => lang('Common.module_list', ['module' => lang("Module.{$moduleId}")])],
+            ['url' => $moduleId, 'label' => lang('Common.create_new')],
+        ];
     }
 
     public function sanitizeSortColumn($headers, $field, $default): string

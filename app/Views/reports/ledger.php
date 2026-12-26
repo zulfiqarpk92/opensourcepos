@@ -14,6 +14,7 @@ $amount = static fn (string $value): string => bccomp($value, '0', 2) === 0 ? ''
     <?= view('partial/account_header') ?>
     <div><strong><?= lang('Reports.opening_balance') ?>:</strong> <?= esc(to_currency($ledger['opening'])) ?></div>
 
+    <div class="account-table">
     <table class="table table-bordered table-condensed">
         <thead>
             <tr>
@@ -70,10 +71,12 @@ $amount = static fn (string $value): string => bccomp($value, '0', 2) === 0 ? ''
             ?>
         </tbody>
     </table>
+    </div>
 
     <h4 class="text-right text-danger"><?= lang('Reports.closing_balance') ?>: <?= esc(to_currency($ledger['closing'])) ?></h4>
     <p class="text-center small"><em><?= lang('Reports.opening_balance_note') ?></em></p>
 
+    <div class="account-table">
     <table class="table table-bordered table-condensed">
         <thead>
             <tr>
@@ -93,6 +96,7 @@ $amount = static fn (string $value): string => bccomp($value, '0', 2) === 0 ? ''
             </tr>
         </tbody>
     </table>
+    </div>
 </div>
 
 <?= view('partial/footer') ?>

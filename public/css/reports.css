@@ -84,6 +84,12 @@
     print-color-adjust: exact;
 }
 
+@media screen and (max-width: 767px) {
+    .account-report .account-table {
+        overflow-x: auto;
+    }
+}
+
 @media print {
     .account-report .account-credit td {
         background-color: #dff0d8 !important;

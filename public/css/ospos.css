@@ -94,6 +94,7 @@ a.none {
     min-width: 7em;
     display: inline-block;
     text-align: center;
+    padding: 0.625rem;
 }
 
 .module_item a {
@@ -165,6 +166,36 @@ button.btn.dropdown-toggle.btn-sm {
 
     .modal-dlg-wide .modal-dialog {
         width: 750px;
+    }
+}
+
+@media (max-width: 767px) {
+    .topbar .container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    .topbar .container::before,
+    .topbar .container::after {
+        display: none;
+    }
+
+    .topbar .navbar-center {
+        order: 1;
+        width: 100%;
+    }
+
+    #title_bar {
+        height: auto;
+        overflow: hidden;
+    }
+
+    #title_bar .btn,
+    #toolbar .btn,
+    #toolbar .btn-group,
+    #toolbar .form-control {
+        margin-bottom: 10px;
     }
 }
 

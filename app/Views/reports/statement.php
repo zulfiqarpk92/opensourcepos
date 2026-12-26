@@ -15,6 +15,7 @@ $paid     = '0';
     <?= view('partial/account_filter') ?>
     <?= view('partial/account_header') ?>
 
+    <div class="account-table">
     <table class="table table-bordered table-condensed">
         <thead>
             <tr>
@@ -101,6 +102,7 @@ $paid     = '0';
             </tr>
         </tbody>
     </table>
+    </div>
 </div>
 
 <?= view('partial/footer') ?>

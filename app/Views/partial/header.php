@@ -16,6 +16,7 @@ $request = Services::request();
 
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <base href="<?= base_url() ?>">
     <title><?= esc($config['company']) . ' | ' . lang('Common.powered_by', ['app' => 'OSPOS', 'version' => esc(config('App')->application_version)]) ?></title>
     <meta name="robots" content="noindex, nofollow">
@@ -87,15 +88,26 @@ $request = Services::request();
                 <div class="navbar-collapse collapse">
                     <ul class="nav navbar-nav navbar-right">
                         <?php foreach ($allowed_modules as $module): ?>
-                            <li class="<?= $module->module_id == $request->getUri()->getSegment(1) ? 'active' : '' ?>">
-                                <a href="<?= base_url($module->module_id) ?>" title="<?= lang("Module.$module->module_id") ?>" class="menu-icon">
+                            <?php $subMenu = $module->sub_menu ?? []; ?>
+                            <li class="<?= $module->module_id == $request->getUri()->getSegment(1) ? 'active' : '' ?><?= $subMenu === [] ? '' : ' dropdown' ?>">
+                                <a href="<?= base_url($module->module_id) ?>" title="<?= lang("Module.$module->module_id") ?>" class="menu-icon<?= $subMenu === [] ? '' : ' dropdown-toggle' ?>"<?= $subMenu === [] ? '' : ' data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"' ?>>
                                     <?php if (pluginContentExists("module_icon_$module->module_id")): ?>
                                         <?= pluginContent("module_icon_$module->module_id") ?>
                                     <?php else: ?>
                                         <img src="<?= base_url("images/menubar/$module->module_id.svg") ?>" style="border: none;" alt="Module Icon">
                                     <?php endif; ?><br>
                                     <?= lang('Module.' . $module->module_id) ?>
+                                    <?php if ($subMenu !== []): ?>
+                                        <span class="caret"></span>
+                                    <?php endif; ?>
                                 </a>
+                                <?php if ($subMenu !== []): ?>
+                                    <ul class="dropdown-menu">
+                                        <?php foreach ($subMenu as $entry): ?>
+                                            <li><a href="<?= base_url($entry['url']) ?>"><?= esc($entry['label']) ?></a></li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                <?php endif; ?>
                             </li>
                         <?php endforeach; ?>
                     </ul>
@@ -105,3 +117,4 @@ $request = Services::request();
 
         <div class="container">
             <div class="row">
+                <div class="col-xs-12">

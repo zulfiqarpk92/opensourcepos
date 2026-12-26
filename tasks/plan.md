@@ -189,7 +189,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 ### Checkpoint 7: report totals match the old app
 
 ### Phase 8: UI
-- [ ] T41 Mobile layout, CSS, Sales/Receivings "List / New" sub-menu
+- [x] T41 Mobile layout, CSS, Sales/Receivings "List / New" sub-menu
 - [ ] T42 Date picker simplification
 ### Checkpoint 8
 

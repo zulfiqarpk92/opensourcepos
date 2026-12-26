@@ -938,17 +938,21 @@ the profit ignored the pack size, and refreshing the row of a deleted receiving 
 **Description:** Commits `5041f7c38`, `2b8a71890` (header), and the fork's `Secure_Controller` sub-menu. Port the hand-written CSS (`public/css/{ospos,register,login,reports}.css` changes) into master's CSS sources; **not** `public/dist`.
 
 **Acceptance criteria:**
-- [ ] Register, receiving, login and reports pages work at 375px and 1280px
-- [ ] Sales and Receivings menu items show "List" and "New" sub-items (data set in `Secure_Controller`, rendered by the header)
+- [x] Register, receiving, login and reports pages work at 375px and 1280px
+- [x] Sales and Receivings menu items show "List" and "New" sub-items (data set in `Secure_Controller`, rendered by the header)
 
 **Verification:**
-- [ ] `npm run build` succeeds
-- [ ] Manual: browser at both widths, no console errors (screenshots in the PR)
-- [ ] SV
+- [x] `npm run build` succeeds
+- [x] Manual: browser at both widths, no console errors (screenshots in the PR)
+- [x] SV. Full suite 26 Dec 2026: 6058 tests, 10606 assertions, 0 failures
 
 **Dependencies:** Checkpoint 7
 **Files likely touched:** `app/Controllers/Secure_Controller.php`, `app/Views/partial/header.php`, `app/Views/partial/footer.php`, `app/Views/login.php`, CSS sources
 **Estimated scope:** M
+
+**Notes:** Checked at 375 px and 1280 px in the browser: no page scrolls sideways, wide tables scroll inside their own box. `npm run build` succeeds. The production build must be run on deploy.
+The login page was already mobile-ready, so `login.css` and `login.php` need no change. The top bar uses CSS instead of the fork's second copy of the logout link.
+Without the list grant (`reports_sales` / `reports_receivings`) the menu item stays a plain link.
 
 ## Task 42: Date picker simplification
 

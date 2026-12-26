@@ -1,7 +1,36 @@
 #register_wrapper {
-    float: left;
-    width: 70%;
     font-size: 13px;
+}
+
+.register_items_wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+@media (min-width: 768px) {
+    #register_wrapper {
+        float: left;
+        width: 70%;
+    }
+
+    #overall_sale {
+        width: 29%;
+        float: left;
+    }
+}
+
+@media (max-width: 767px) {
+    #register {
+        min-width: 760px;
+    }
+
+    #add_item_form ul li {
+        max-width: 100%;
+    }
+
+    #item {
+        width: 100%;
+    }
 }
 
 #mode_form,
@@ -52,8 +81,6 @@
 }
 
 #overall_sale {
-    width: 29%;
-    float: left;
     margin-left: 0.1em;
     padding-bottom: 1em;
     padding-top: 1em;

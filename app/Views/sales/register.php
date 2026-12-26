@@ -151,6 +151,7 @@ helper('url');
 
     <!-- Sale Items List -->
 
+    <div class="register_items_wrapper">
     <table class="sales_table_100" id="register">
         <thead>
             <tr>
@@ -305,7 +306,10 @@ helper('url');
             ?>
         </tbody>
     </table>
+    </div>
 </div>
+
+<br class="visible-xs">
 
 <!-- Overall Sale -->
 
