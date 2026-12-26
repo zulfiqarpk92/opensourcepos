@@ -20,6 +20,7 @@ $business_reports = array_filter([
     ['daily_store', 'summary', 'reports_sales', 'Reports.summary_daily_store'],
     ['daily_lab', 'summary', 'reports_sales', 'Reports.summary_daily_lab', $config['lab_category'] ?? ''],
     ['daily_xray', 'summary', 'reports_sales', 'Reports.summary_daily_xray', $config['xray_category'] ?? ''],
+    ['balance_sheet', '', 'reports_inventory', 'Reports.balance_sheet'],
 ], static fn (array $report): bool => in_array($report[2], $permission_ids, true) && trim($report[4] ?? 'always') !== '');
 ?>
 

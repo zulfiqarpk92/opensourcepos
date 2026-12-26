@@ -13,6 +13,7 @@ $routes->post('migrate', 'Login::migrate');
 $routes->add('no_access/index/(:segment)', 'No_access::getIndex/$1');
 $routes->add('no_access/index/(:segment)/(:segment)', 'No_access::getIndex/$1/$2');
 
+$routes->add('reports/balance_sheet', 'Reports::balanceSheet');
 $routes->add('reports/summary_daily_(store|lab|xray)/(:segment)/(:segment)/(:segment)/(:segment)', 'Reports::summaryDaily/$1/$2/$3/$4/$5');
 // The date form always adds a discount type to the address
 $routes->add('reports/summary_daily_(store|lab|xray)/(:segment)/(:segment)/(:segment)/(:segment)/(:any)', 'Reports::summaryDaily/$1/$2/$3/$4/$5');

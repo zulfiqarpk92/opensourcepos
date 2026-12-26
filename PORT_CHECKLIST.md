@@ -83,7 +83,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/Sale.php` | app/Models/Sale.php | T12, T18, T19, T24, T25, T26 | done | T12 dropped: master already keeps the original invoice on return. T18 customer sale payments done. T19 customer sales and applied-payment totals done. T24 sale edit done. T25 discount payments counted. T26 receipt balance done. T27 payment dialog done |
 | `application/models/Supplier.php` | app/Models/Supplier.php; app/Models/Supplier_payment.php | T6, T7, T16, T17 | ported | T6 lab/x-ray category helpers; T7 payment table/model; T16 payment screens; T17 opening balance field |
 | `application/models/Warranty.php` | app/Models/Warranty.php | T30 | done | Warranties model |
-| `application/models/reports/Cash_in_hand.php` | app/Models/Reports/Cash_in_hand.php | T34 | todo | Balance sheet / cash in hand |
+| `application/models/reports/Cash_in_hand.php` | app/Models/Reports/Cash_in_hand.php | T34 | done | Balance sheet / cash in hand |
 | `application/models/reports/Detailed_installation.php` | app/Models/Reports/Detailed_installation.php | T39 | todo | Installation report |
 | `application/models/reports/Detailed_receivings.php` | app/Models/Reports/Detailed_receivings.php | T40 | todo | Receiving quantity grouping |
 | `application/models/reports/Ledger_customer.php` | app/Models/Reports/Ledger_customer.php | T37 | todo | Customer ledger |
@@ -117,7 +117,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/receivings/receipt.php` | app/Views/receivings/receipt.php | T21 | ported | Link to the receivings list |
 | `application/views/receivings/receiving.php` | app/Views/receivings/receiving.php | T20, T22, T41 | todo | T20 list button and T22 date and edit notice done. Remaining: T41 |
 | `application/views/receivings/receiving_new.php` | app/Views/receivings/receiving.php | T22 | ported | Not added as a second view: its Vue draft adds nothing over receiving.php |
-| `application/views/reports/balance_sheet.php` | app/Views/reports/balance_sheet.php | T34 | todo | Balance sheet view |
+| `application/views/reports/balance_sheet.php` | app/Views/reports/balance_sheet.php | T34 | done | Balance sheet view |
 | `application/views/reports/customer_details.php` | app/Views/reports/customer_details.php | T35 | todo | Customer statement view |
 | `application/views/reports/date_input.php` | app/Views/reports/date_input.php | T32 | done | Current-month default |
 | `application/views/reports/ledger.php` | app/Views/reports/ledger.php | T37, T38 | todo | Shared ledger view |
@@ -153,7 +153,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `bebc4eba6` | Load the dotenv file from the correct path in CodeIgniter hooks. | T3 | dropped | dotenv hook path; CI4 uses .env |
 | `3ea10d5ed` | Prevent duplicate rows on item import and group receiving report details correctly. | T12, T40 | todo | T12 dropped: master already refuses a repeated CSV barcode. T40 grouping still open |
 | `48d806798` | Add a receivings manage list and fix saving edits from that screen. | T20 | ported | Receivings manage list |
-| `0f287faee` | Add a cash-in-hand report and supplier installment payments so outstanding balances can be tracked. | T16, T34 | todo | T16 supplier payment screens done. Remaining: cash-in-hand; also touched dropped config/index files |
+| `0f287faee` | Add a cash-in-hand report and supplier installment payments so outstanding balances can be tracked. | T16, T34 | done | T16 supplier payment screens done. T34 balance sheet done. Also touched dropped config/index files |
 | `e418d3089` | Fix returning items so receiving quantities are not reduced twice. | T21 | ported | Receiving returns reduce stock once |
 | `6c77bb92a` | Add a database migration for the supplier payment table. | T7 | ported | Supplier payment table migration |
 | `1e36b0dbe` | Simplify the datetime picker used on sale and receiving forms. | T42 | todo | Datetime picker; also touched dropped docker/index files |
@@ -165,8 +165,8 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `3bd225e80` | Fix deleting receivings so related inventory and payments stay consistent. | T20, T23 | ported | View part (T20) and receiving delete consistency (T23) |
 | `94b2d0971` | Show supplier purchase history from the supplier record. | T17 | ported | Supplier purchase history |
 | `2b8a71890` | Record cash refunds and update the related sales and receiving reports. | T23, T34, T41 | todo | T23 supplier refund saved as a negative payment. Remaining: reports/header |
-| `49918ef09` | Correct cash-in-hand report totals and display. | T34 | todo | Cash-in-hand totals |
-| `41654931b` | Add a balance sheet report with net profit. | T34 | todo | Balance sheet with net profit |
+| `49918ef09` | Correct cash-in-hand report totals and display. | T34 | done | Cash-in-hand totals |
+| `41654931b` | Add a balance sheet report with net profit. | T34 | done | Balance sheet with net profit |
 | `f763cae07` | Allow editing receivings and deleting supplier payments. | T16, T22 | ported | T16 delete supplier payment and T22 edit receivings done |
 | `cc924bcd4` | Add wholesale pricing and receiving currency conversion. | T8, T13, T21, T27 | done | T8 wholesale column and T13 item UI done. No currency conversion exists in the commit, dropped from T21. T27 register wholesale done |
 | `b9a9bfc7c` | Allow restoring deleted items. | T15 | ported | Restore uses master restore POST plus feat/restore-deleted-records undelete_list; bulk undelete checkbox not ported |
@@ -176,7 +176,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `5af7a7219` | Add opening balances and related lab, receiving, and report changes. | T6, T8, T11, T14, T17, T19, T23, T27, T33 | todo | T6 lab categories; T8 opening-balance columns and config keys; T14 item medical fields; T17 supplier opening/outstanding balance; T19 customer opening/closing balance; T23 receiving payments; T27 done; remaining reports |
 | `5041f7c38` | Make the shop screens usable on mobile. | T41 | todo | Mobile layout and CSS |
 | `00c27a90f` | Keep temporary receiving items until the receiving is saved. | T21 | ported | Keep temporary receiving items until save |
-| `84762fbfa` | Exclude deleted expenses from the balance sheet. | T33, T34 | todo | Exclude deleted expenses from balance sheet |
+| `84762fbfa` | Exclude deleted expenses from the balance sheet. | T33, T34 | done | Exclude deleted expenses from balance sheet |
 | `0d87abb17` | Assign suppliers by item category. | T6, T11, T33, T40 | todo | T6 supplier lab/x-ray categories; T33 daily summary done. Remaining: receiving totals |
 | `6ddb2cbc2` | Fix medical item pricing. | T14 | ported | Medical item pricing calculation |
 | `6f60f6b2e` | Add customer and supplier statement reports and fix their totals. | T35, T36 | todo | Customer and supplier statements |

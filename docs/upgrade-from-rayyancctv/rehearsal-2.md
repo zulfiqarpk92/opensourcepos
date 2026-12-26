@@ -15,3 +15,19 @@ Sale type "Completed Sales and Returns", all locations. The lab and x-ray settin
 | 2020-01-01 to 2026-12-31 | 1773 | 60,287,197.71 | 4,633,736.00 | 51,871,297.42 | 104,310.00 | 3,677,854.29 | 0.01 lower |
 
 The 0.01 comes from rounding percent discounts per line, as the register and the receipts do.
+
+## Balance sheet (T34)
+
+| Line | Here | Fork | Difference |
+|---|---|---|---|
+| Investments | 0.00 | 0.00 | |
+| Cash or Equivalent | 58,860,902.81 | 58,897,247.40 | 36,344.59: the fork counts order discounts as cash |
+| Account Receivable | 1,431,475.90 | 1,431,475.90 | |
+| Supplier Payments | 51,871,297.42 | 51,871,297.42 | |
+| Account Payable | 1,668,445.92 | 1,677,646.06 | 9,200.14: the fork ignores discounts on receivings |
+| Expenses | 4,738,046.00 | 4,738,046.00 | |
+| Cash in Hand | 2,251,559.39 | 2,287,903.98 | 36,344.59, as above |
+| Inventory | 2,741,018.98 | 2,741,018.98 | |
+| Net Worth | 4,755,608.35 | 4,782,752.80 | -36,344.59 and +9,200.14, as above |
+
+Five receivings without a supplier (17,800.00) have no payment, so they count as payable although they were probably paid in cash.

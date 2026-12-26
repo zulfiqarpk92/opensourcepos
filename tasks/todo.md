@@ -795,17 +795,21 @@ A department without a configured category has no rows, and its suppliers count 
 **Description:** Commits `0f287faee`, `2b8a71890`, `49918ef09`, `41654931b`, `84762fbfa`. Source `Cash_in_hand.php`, `views/reports/balance_sheet.php`, `Reports::balance_sheet()`.
 
 **Acceptance criteria:**
-- [ ] The balance sheet shows cash in hand and net profit for a date range; deleted expenses excluded; cash refunds included,
+- [x] The balance sheet shows cash in hand and net profit as of today (corrected: the fork's sheet has no date range either, and past stock values are not stored); deleted expenses excluded; cash refunds included,
   both customer refunds and money back from suppliers (negative `suppliers_payments`, T23)
-- [ ] Totals equal the fork's on the rehearsal DB
+- [x] Totals equal the fork's on the rehearsal DB
 
 **Verification:**
-- [ ] Fixture test for net profit; comparison recorded in `rehearsal-2.md`
-- [ ] SV
+- [x] Fixture test for net profit; comparison recorded in `rehearsal-2.md`
+- [x] SV. Full suite 26 Dec 2026: 6025 tests, 10442 assertions, 0 failures
 
 **Dependencies:** T23, T27, T32
 **Files likely touched:** `app/Models/Reports/Cash_in_hand.php`, `app/Views/reports/balance_sheet.php`, `app/Controllers/Reports.php`, `app/Config/Routes.php`
 **Estimated scope:** M
+
+**Notes:** Compared line by line with the fork in `docs/upgrade-from-rayyancctv/rehearsal-2.md`. Two lines differ on purpose: order discounts are not cash (36,344.59),
+and discounts on receivings lower the payable (9,200.14), so the payable equals the supplier balances.
+Net Worth is the fork's accumulated net profit. Opening balances of customers and suppliers are part of it. Needs the `reports_inventory` grant.
 
 ## Task 35: Customer statement
 

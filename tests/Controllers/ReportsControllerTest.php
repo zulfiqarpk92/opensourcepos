@@ -571,6 +571,16 @@ class ReportsControllerTest extends CIUnitTestCase
         $this->assertStringContainsString('no_access', $this->get($url)->getRedirectUrl());
     }
 
+    public function testBalanceSheet_RequiresReportsInventoryGrant(): void
+    {
+        $this->loginWithGrants(['reports_inventory']);
+        $this->assertReportShows('/reports/balance_sheet', [lang('Reports.cash_in_hand'), lang('Reports.net_worth'), lang('Reports.balance_payable')], []);
+        $this->assertReportShows('/reports', ['reports/balance_sheet'], ['reports/summary_daily_store']);
+
+        $this->loginWithGrants(['reports_sales']);
+        $this->assertStringContainsString('no_access', $this->get('/reports/balance_sheet')->getRedirectUrl());
+    }
+
     public function testGetIndex_ShowsBusinessReportsByGrantAndSettings(): void
     {
         $this->loginWithGrants(['reports_sales']);

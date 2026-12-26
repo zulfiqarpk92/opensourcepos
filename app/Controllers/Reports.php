@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\Attribute;
 use App\Models\Customer;
+use App\Models\Reports\Cash_in_hand;
 use App\Models\Reports\Detailed_item_sales;
 use App\Models\Reports\Detailed_receivings;
 use App\Models\Reports\Detailed_sales;
@@ -212,6 +213,17 @@ class Reports extends Secure_Controller
         ];
 
         return view('reports/tabular', $data);
+    }
+
+    public function balanceSheet(): string
+    {
+        $this->clearCache();
+
+        return view('reports/balance_sheet', [
+            'title'    => lang('Reports.balance_sheet'),
+            'subtitle' => lang('Reports.as_of', ['date' => to_date(time())]),
+            'balance'  => model(Cash_in_hand::class)->getData([]),
+        ]);
     }
 
     public function summaryDaily(string $reportFor, string $startDate, string $endDate, string $saleType = 'complete', string $locationId = 'all'): string
