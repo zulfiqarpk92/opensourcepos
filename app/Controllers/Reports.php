@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Models\Attribute;
 use App\Models\Customer;
 use App\Models\Reports\Cash_in_hand;
+use App\Models\Reports\Detailed_installation;
 use App\Models\Reports\Detailed_item_sales;
 use App\Models\Reports\Detailed_receivings;
 use App\Models\Reports\Detailed_sales;
@@ -226,6 +227,29 @@ class Reports extends Secure_Controller
             'title'    => lang('Reports.balance_sheet'),
             'subtitle' => lang('Reports.as_of', ['date' => to_date(time())]),
             'balance'  => model(Cash_in_hand::class)->getData([]),
+        ]);
+    }
+
+    public function summaryInstallation(string $startDate, string $endDate): string
+    {
+        $this->clearCache();
+
+        $installations = model(Detailed_installation::class);
+        $rows = $installations->getData(['start_date' => $startDate, 'end_date' => $endDate]);
+
+        return view('reports/tabular', [
+            'title'    => lang('Reports.installation'),
+            'subtitle' => $this->_get_subtitle_report(['start_date' => $startDate, 'end_date' => $endDate]),
+            'headers'  => $installations->getDataColumns(),
+            'data'     => array_map(static fn (array $row): array => [
+                'sale_date'      => to_date(strtotime($row['sale_date'])),
+                'sale_id'        => 'POS ' . $row['sale_id'],
+                'customer_name'  => html_entity_decode($row['customer_name'], ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                'phone_number'   => $row['phone_number'],
+                'install_amount' => to_currency($row['install_amount']),
+            ], $rows),
+            'summary_data'         => $installations->summarize($rows),
+            'showCostProfitToggle' => false,
         ]);
     }
 

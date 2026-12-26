@@ -20,6 +20,7 @@ $business_reports = array_filter([
     ['daily_store', 'summary', 'reports_sales', 'Reports.summary_daily_store'],
     ['daily_lab', 'summary', 'reports_sales', 'Reports.summary_daily_lab', $config['lab_category'] ?? ''],
     ['daily_xray', 'summary', 'reports_sales', 'Reports.summary_daily_xray', $config['xray_category'] ?? ''],
+    ['installation', 'summary', 'reports_sales', 'Reports.installation'],
     ['customer_statement', 'specific', 'reports_customers', 'Reports.customer_statement'],
     ['supplier_statement', 'specific', 'reports_suppliers', 'Reports.supplier_statement'],
     ['balance_sheet', '', 'reports_inventory', 'Reports.balance_sheet'],

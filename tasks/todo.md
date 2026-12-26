@@ -894,16 +894,19 @@ Opens from a book icon in the supplier list, which needs the `reports` and `repo
 **before** `reports/summary_(:any)`.
 
 **Acceptance criteria:**
-- [ ] Lists completed sales containing items whose name or description includes "Installation & Maintenance", with date, receipt ID, customer, phone, amount, and a total
-- [ ] The `'Walk-in'` / `'Customer'` fallback text comes from `lang()` and is escaped in SQL; the GROUP BY is `ONLY_FULL_GROUP_BY`-safe
+- [x] Lists completed sales containing items whose name or description includes "Installation & Maintenance", with date, receipt ID, customer, phone, amount, and a total
+- [x] The `'Walk-in'` / `'Customer'` fallback text comes from `lang()` and is escaped in SQL; the GROUP BY is `ONLY_FULL_GROUP_BY`-safe
 
 **Verification:**
-- [ ] `ReportsControllerTest`: `testSummaryInstallation_SumsDiscountedAmounts`
-- [ ] SV
+- [x] `ReportsControllerTest`: `testSummaryInstallation_SumsDiscountedAmounts`
+- [x] SV. Full suite 26 Dec 2026: 6053 tests, 10588 assertions, 0 failures
 
 **Dependencies:** T32
 **Files likely touched:** `app/Models/Reports/Detailed_installation.php`, `app/Controllers/Reports.php`, `app/Config/Routes.php`, `app/Language/en/Reports.php`
 **Estimated scope:** S
+
+**Notes:** Count and amount equal the fork's for three date ranges, see `rehearsal-2.md`. The walk-in name is added in PHP from `lang()`, so no translated text is part of the SQL.
+Line descriptions are stored HTML-encoded by the register, so the text is searched with `&` and with `&amp;`. Needs the `reports_sales` grant, because it shows phone numbers.
 
 ## Task 40: Detailed receivings grouping fix
 

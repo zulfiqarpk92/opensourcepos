@@ -31,7 +31,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/config/database.php` | (none) | T3 | dropped | Plan decision 8 |
 | `application/config/hooks.php` | (none) | T3 | dropped | Plan decision 8 |
 | `application/config/migration.php` | app/Libraries/MY_Migration.php | T5 | ported | CI3 migration_version 20260831000000 is clamped in T5 |
-| `application/config/routes.php` | app/Config/Routes.php | T32, T39 | todo | Specific report routes before catch-alls |
+| `application/config/routes.php` | app/Config/Routes.php | T32, T39 | done | Specific report routes before catch-alls |
 | `application/controllers/Config.php` | app/Controllers/Config.php | T11 | ported | Settings; cleanup_db/restore_db dropped |
 | `application/controllers/Customers.php` | app/Controllers/Customers.php | T18, T19 | ported | Customer payments, opening balance, and closing balance |
 | `application/controllers/Expenses.php` | app/Controllers/Expenses.php | T27 | done | Monthly expense flag |
@@ -39,7 +39,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/controllers/Labors.php` | app/Controllers/Labors.php | T29 | done | Labors controller |
 | `application/controllers/Login.php` | app/Controllers/Login.php | T9 | todo | Show migration errors on login; check master first |
 | `application/controllers/Receivings.php` | app/Controllers/Receivings.php | T20, T21, T22, T23 | ported | List, search, save, edit, date, delete and payments |
-| `application/controllers/Reports.php` | app/Controllers/Reports.php | T32, T33, T34, T35, T36, T37, T38, T39 | todo | Report endpoints |
+| `application/controllers/Reports.php` | app/Controllers/Reports.php | T32, T33, T34, T35, T36, T37, T38, T39 | done | Report endpoints |
 | `application/controllers/Sales.php` | app/Controllers/Sales.php | T12, T24, T25, T26, T27 | done | T12 dropped: returning a sale already keeps the original invoice number. T24 edit sale and sale date done. T25 bill discount done. T26 receipt balance done. T27 payment dialog and wholesale done |
 | `application/controllers/Secure_Controller.php` | app/Controllers/Secure_Controller.php | T41 | todo | List/New sub-menu |
 | `application/controllers/Suppliers.php` | app/Controllers/Suppliers.php | T16, T17 | ported | Supplier payments, opening/outstanding balance, purchase history, lab/x-ray category |
@@ -55,7 +55,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/language/en-US/labors_lang.php` | app/Language/en/Labors.php | T28 | done | Labors catalog |
 | `application/language/en-US/module_lang.php` | app/Language/en/Module.php | T28, T30 | done | Labors and Warranties names done |
 | `application/language/en-US/receivings_lang.php` | app/Language/en/Receivings.php | T20, T23 | ported | List and payment labels |
-| `application/language/en-US/reports_lang.php` | app/Language/en/Reports.php | T32, T33, T34, T35, T36, T39 | todo | New report titles |
+| `application/language/en-US/reports_lang.php` | app/Language/en/Reports.php | T32, T33, T34, T35, T36, T39 | done | New report titles |
 | `application/language/en-US/sales_lang.php` | app/Language/en/Sales.php | T25, T26 | done | Discount and receipt labels; upstream labels kept |
 | `application/language/en-US/suppliers_lang.php` | app/Language/en/Suppliers.php | T16, T17 | ported | Supplier payment, purchase, and outstanding-balance labels |
 | `application/language/en-US/warranties_lang.php` | app/Language/en/Warranties.php | T30 | done | Warranties catalog |
@@ -84,7 +84,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/Supplier.php` | app/Models/Supplier.php; app/Models/Supplier_payment.php | T6, T7, T16, T17 | ported | T6 lab/x-ray category helpers; T7 payment table/model; T16 payment screens; T17 opening balance field |
 | `application/models/Warranty.php` | app/Models/Warranty.php | T30 | done | Warranties model |
 | `application/models/reports/Cash_in_hand.php` | app/Models/Reports/Cash_in_hand.php | T34 | done | Balance sheet / cash in hand |
-| `application/models/reports/Detailed_installation.php` | app/Models/Reports/Detailed_installation.php | T39 | todo | Installation report |
+| `application/models/reports/Detailed_installation.php` | app/Models/Reports/Detailed_installation.php | T39 | done | Installation report |
 | `application/models/reports/Detailed_receivings.php` | app/Models/Reports/Detailed_receivings.php | T40 | todo | Receiving quantity grouping |
 | `application/models/reports/Ledger_customer.php` | app/Models/Reports/Ledger_customer.php | T37 | done | Customer ledger |
 | `application/models/reports/Ledger_supplier.php` | app/Models/Reports/Ledger_supplier.php | T38 | done | Supplier ledger |
@@ -121,9 +121,9 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/reports/customer_details.php` | app/Views/reports/customer_details.php | T35 | done | Customer statement view |
 | `application/views/reports/date_input.php` | app/Views/reports/date_input.php | T32 | done | Current-month default |
 | `application/views/reports/ledger.php` | app/Views/reports/ledger.php | T37, T38 | done | Shared ledger view |
-| `application/views/reports/listing.php` | app/Views/reports/listing.php | T32, T33, T34, T35, T36, T37, T38, T39 | todo | Report menu links |
+| `application/views/reports/listing.php` | app/Views/reports/listing.php | T32, T33, T34, T35, T36, T37, T38, T39 | done | Report menu links |
 | `application/views/reports/supplier_details.php` | app/Views/reports/supplier_details.php | T36 | done | Supplier statement view |
-| `application/views/reports/tabular.php` | app/Views/reports/tabular.php | T33, T39 | todo | Tabular report rendering |
+| `application/views/reports/tabular.php` | app/Views/reports/tabular.php | T33, T39 | done | Tabular report rendering |
 | `application/views/sales/add_payment.php` | app/Views/sales/add_payment.php | T27 | done | Add and remove payments of a completed sale |
 | `application/views/sales/form.php` | app/Views/sales/form.php | T25 | done | Bill discount offered as payment type (from `Sales::getEdit()`) |
 | `application/views/sales/receipt.php` | app/Views/sales/receipt.php | T26 | done | Button markup already fixed in master |
@@ -193,7 +193,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `027318aa3` | Add customer and supplier ledger reports and keep sale edits from dropping payments. | T24, T37, T38 | done | T24 sale edits keep payments. T37 and T38 ledgers done |
 | `a7b0dbe2d` | Allow setting the sale and receiving date when creating or editing. | T22, T24 | ported | Receiving date (T22) and sale date (T24) |
 | `fe2c619b3` | Add a warranties module so the shop can track items sent to vendors for repair. | T30, T31 | done | Warranties module |
-| `f6e243b12` | Add an Installation & Maintenance report to the Reports page. | T39 | todo | Installation & Maintenance report |
+| `f6e243b12` | Add an Installation & Maintenance report to the Reports page. | T39 | done | Installation & Maintenance report |
 
 ## Dropped items (plan decision 8)
 

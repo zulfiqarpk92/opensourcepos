@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Controllers;
 
 use App\Models\Employee;
+use App\Models\Reports\Detailed_installation;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
@@ -554,9 +555,7 @@ class ReportsControllerTest extends CIUnitTestCase
             $this->assertStringContainsString('stock_type_id', $this->get("/reports/{$report}")->getBody());
         }
 
-        // View data stays in the shared renderer between two test requests
-        Services::resetSingle('renderer');
-        $this->assertStringNotContainsString('stock_type_id', $this->get('/reports/summary_sales')->getBody());
+        $this->assertReportShows('/reports/summary_sales', [], ['stock_type_id']);
     }
 
     public function testSummaryDaily_ShowsTotalsForReportsSalesGrant(): void
@@ -607,6 +606,30 @@ class ReportsControllerTest extends CIUnitTestCase
 
         $this->loginWithGrants(['reports_customers']);
         $this->assertStringContainsString('no_access', $this->get($url)->getRedirectUrl());
+    }
+
+    public function testSummaryInstallation_SumsDiscountedAmounts(): void
+    {
+        $this->loginWithGrants(['reports_sales']);
+        $keyword = Detailed_installation::ITEM_KEYWORD;
+        $customerId = $this->createAccount('customers');
+        $fixed = $this->createSoldItem(['name' => "CCTV {$keyword}"], '2033-05-10 10:00:00', '100', ['customer_id' => $customerId], ['quantity_purchased' => 2, 'discount' => 50, 'discount_type' => FIXED]);
+        Database::connect()->table('sales_items')->insert(['sale_id' => $fixed, 'item_id' => $this->createTestItem(), 'line' => 2, 'quantity_purchased' => 1, 'item_cost_price' => 0, 'item_unit_price' => 5000, 'item_location' => 1]);
+        $percent = $this->createSoldItem(['name' => 'Service'], '2033-05-11 10:00:00', '200', [], ['description' => 'Yearly Installation &amp; Maintenance', 'discount' => 10, 'discount_type' => PERCENT]);
+        $canceled = $this->createSoldItem(['name' => $keyword], '2033-05-12 10:00:00', '999', ['sale_status' => CANCELED]);
+        $url = '/reports/summary_installation';
+
+        $this->assertReportShows("{$url}/2033-05-01/2033-05-31/0/all/0", [
+            "POS {$fixed}",
+            "POS {$percent}",
+            lang('Reports.walk_in_first_name') . ' ' . lang('Reports.walk_in_last_name'),
+            lang('Reports.total') . ': ' . to_currency('330'),
+        ], ["POS {$canceled}", 'toggleCostProfitButton', '&amp;amp;']);
+        $this->assertReportShows("{$url}/2033-05-11/2033-05-11", [lang('Reports.total') . ': ' . to_currency('180')], ["POS {$fixed}"]);
+        $this->assertReportShows($url, ['generate_report'], ['name="sale_type"']);
+
+        $this->loginWithGrants(['reports_items']);
+        $this->assertStringContainsString('no_access', $this->get("{$url}/2033-05-01/2033-05-31")->getRedirectUrl());
     }
 
     public function testCustomerStatement_ShowsRunningBalance(): void
@@ -735,6 +758,8 @@ class ReportsControllerTest extends CIUnitTestCase
 
     private function assertReportShows(string $url, array $shown, array $hidden): void
     {
+        // View data stays in the shared renderer between two test requests
+        Services::resetSingle('renderer');
         $response = $this->get($url);
         $response->assertStatus(200);
 

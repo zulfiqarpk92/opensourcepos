@@ -66,3 +66,13 @@ The statements use the data of the ledgers above, so the comparison there covers
 balance: "Previous" shrank when a customer paid later, an order discount counted as still owed, the grand balance was empty when nothing was due in the range, and a
 receiving with two payments counted twice. Payments have their own rows on their own date. The sale type and payment type filters are gone, because a filtered
 statement has no meaningful balance.
+
+## Installation & maintenance report (T39)
+
+| Range | Sales | Amount | Fork |
+|---|---|---|---|
+| 2026-11-01 to 2026-11-30 | 16 | 35,800.00 | equal |
+| 2026-07-01 to 2026-09-30 | 68 | 243,430.00 | equal |
+| 2020-01-01 to 2026-12-31 | 834 | 3,359,699.98 | equal |
+
+The queries of T33, T34 and T37 to T39 also run with `ONLY_FULL_GROUP_BY`.
