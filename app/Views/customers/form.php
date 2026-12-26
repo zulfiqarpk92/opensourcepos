@@ -420,7 +420,6 @@
 
             rules: {
                 first_name: 'required',
-                last_name: 'required',
                 consent: 'required',
                 email: {
                     remote: {
@@ -446,7 +445,6 @@
 
             messages: {
                 first_name: "<?= lang('Common.first_name_required') ?>",
-                last_name: "<?= lang('Common.last_name_required') ?>",
                 consent: "<?= lang('Customers.consent_required') ?>",
                 email: "<?= lang('Customers.email_duplicate') ?>",
                 account_number: "<?= lang('Customers.account_number_duplicate') ?>"

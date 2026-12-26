@@ -233,7 +233,6 @@
             ignore: '',
 
             rules: {
-                supplier_name: 'required',
                 category: 'required',
                 expense_category_id: 'required',
                 date: {

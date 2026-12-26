@@ -997,7 +997,7 @@ receiving screens themselves stay the browser's own date field.
 - [ ] `PORT_CHECKLIST.md` has no `todo` rows; all 44 commits are mapped
 - [ ] Every `+$lang` key from `git diff b4fadbf84 rayyancctv -- 'application/language/en-US/*'` and every new `public function` from
       `git diff -w b4fadbf84 rayyancctv -- application/controllers` has a matching CI4 key/action or a documented drop
-- [ ] `git grep -n -i "cleanup_db\|restore_db\|71345338a1d6"` returns nothing
+- [ ] `git grep -n -i "cleanup_db\|restore_db" -- app public tests tools` returns nothing, and the fork's encryption key is not in the branch
 
 **Verification:**
 - [ ] Output of each command pasted into `docs/upgrade-from-rayyancctv/verification.md`

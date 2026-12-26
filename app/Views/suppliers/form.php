@@ -211,14 +211,12 @@
             rules: {
                 company_name: 'required',
                 first_name: 'required',
-                last_name: 'required',
                 email: 'email'
             },
 
             messages: {
                 company_name: "<?= lang('Suppliers.company_name_required') ?>",
                 first_name: "<?= lang('Common.first_name_required') ?>",
-                last_name: "<?= lang('Common.last_name_required') ?>",
                 email: "<?= lang('Common.email_invalid_format') ?>"
             }
         }, form_support.error));

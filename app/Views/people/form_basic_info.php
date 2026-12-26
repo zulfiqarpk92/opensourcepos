@@ -18,7 +18,7 @@
 </div>
 
 <div class="form-group form-group-sm">
-    <?= form_label(lang('Common.last_name'), 'last_name', ['class' => 'control-label col-xs-3 text-danger required']) ?>
+    <?= form_label(lang('Common.last_name'), 'last_name', ['class' => 'control-label col-xs-3']) ?>
     <div class="col-xs-8">
         <?= form_input([
             'name'  => 'last_name',

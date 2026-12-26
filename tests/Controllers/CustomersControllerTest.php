@@ -77,6 +77,19 @@ class CustomersControllerTest extends CIUnitTestCase
         $this->assertSame('25.00', number_format((float) $due['payment_amount'], 2, '.', ''));
     }
 
+    public function testGetView_AcceptsMissingLastName(): void
+    {
+        $this->loginAsCustomersEmployee($this->createCustomersEmployee());
+        $customerId = $this->createCustomer();
+        Database::connect()->table('people')->where('person_id', $customerId)->update(['last_name' => '']);
+
+        $body = $this->get("/customers/view/{$customerId}")->getBody();
+
+        $this->assertStringContainsString('name="last_name"', $body);
+        $this->assertStringNotContainsString("last_name: 'required'", $body);
+        $this->assertMatchesRegularExpression('/<label for="last_name" class="control-label col-xs-3">/', $body);
+    }
+
     public function testPostSave_PersistsInitBalance(): void
     {
         $this->loginAsCustomersEmployee($this->createCustomersEmployee());
@@ -84,7 +97,7 @@ class CustomersControllerTest extends CIUnitTestCase
 
         $result = json_decode($this->post('/customers/save/' . NEW_ENTRY, [
             'first_name'     => 'Open',
-            'last_name'      => 'Balance',
+            'last_name'      => '',
             'email'          => 'open.' . uniqid() . '@test.com',
             'company_name'   => 'OpenBalance' . uniqid(),
             'account_number' => '',

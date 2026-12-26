@@ -109,8 +109,6 @@ $is_saved = (int) $person_info->person_id > 0;
             }
         });
 
-        $('label[for="last_name"]').removeClass('required text-danger');
-
         $('#labor_form').validate($.extend({
             submitHandler: function(form) {
                 $(form).ajaxSubmit({

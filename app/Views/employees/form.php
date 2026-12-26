@@ -208,7 +208,6 @@
 
             rules: {
                 first_name: 'required',
-                last_name: 'required',
                 username: {
 
                     required: true,
@@ -229,7 +228,6 @@
 
             messages: {
                 first_name: "<?= lang('Common.first_name_required') ?>",
-                last_name: "<?= lang('Common.last_name_required') ?>",
                 username: {
                     required: "<?= lang('Employees.username_required') ?>",
                     minlength: "<?= lang('Employees.username_minlength') ?>",
