@@ -543,6 +543,18 @@ to delete a sale, not to edit one.
 **Files likely touched:** `app/Controllers/Sales.php`, `app/Libraries/Sale_lib.php`, `app/Models/Sale.php`, `app/Views/sales/register.php`
 **Estimated scope:** M
 
+## Fix between T24 and T25: a fixed line discount counts once per line
+
+- [x] The fork takes a fixed discount once from the line; upstream has taken it once per unit since 2021. The register, sales list, receipts and
+      sales reports now use the fork's rule. No stored data is changed.
+- [x] Checked with the app's own code on the production copy: of 379 completed sales with a fixed discount on a quantity other than 1, 372
+      match their payments per line and none per unit. The other 7 (286, 695, 2134, 2707, 2808, 2905, 3040) match neither rule. Per unit
+      showed about 24.5 million PKR too little. The sales list and the register agree on all 3,404 completed sales.
+- [x] A return gives back the price after the discount. A kit's fixed discount is spread up to each line's total, not its unit price.
+- [x] SV. Full suite 26 Dec 2026: 5549 tests, 0 failures.
+
+Seen on the way: one completed sale of 38,850.00 is stored as a quote, so the sales reports leave it out (existing filter, unchanged).
+
 ## Task 25: Order-level discount
 
 **Description:** Commit `135119cc7`. A discount on the whole sale, in addition to line discounts.

@@ -1288,6 +1288,20 @@ class SaleTest extends CIUnitTestCase
         $this->assertSame($salesCountBefore, $this->countSalesRows());
     }
 
+    public function testGetInfo_AppliesFixedDiscountPerLine(): void
+    {
+        $db = Database::connect();
+        $employeeId = $this->createEmployee(first_name: 'Line', last_name: 'Discount', email: 'line.' . uniqid() . '@test.com', grants: []);
+
+        foreach ([[5, '50.00', 450.0], [-5, '50.00', -450.0], [-5, '-50.00', -450.0]] as [$quantity, $discount, $expected]) {
+            $db->table('sales')->insert(['sale_time' => '2026-01-10 09:00:00', 'employee_id' => $employeeId, 'comment' => '', 'sale_status' => COMPLETED, 'sale_type' => SALE_TYPE_POS]);
+            $saleId = (int) $db->insertID();
+            $db->table('sales_items')->insert(['sale_id' => $saleId, 'item_id' => $this->createTestItem(), 'line' => 1, 'quantity_purchased' => $quantity, 'item_cost_price' => '1.00', 'item_unit_price' => '100.00', 'discount' => $discount, 'discount_type' => FIXED, 'item_location' => self::LOCATION_ID]);
+
+            $this->assertEqualsWithDelta($expected, (float) model(Sale::class)->getInfo($saleId)->getRowArray()['amount_due'], 0.001);
+        }
+    }
+
     public function testSaveValue_KeepsGiftcardAndPointsWhenSuspending(): void
     {
         $employeeId = $this->createEmployee();

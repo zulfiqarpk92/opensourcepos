@@ -856,10 +856,12 @@ class Sale_lib
                 $applied_discount = '0.00';
             }
 
-            // If fixed discount then apply no more than the item price
+            // If fixed discount then apply no more than the line total
             if ($discountType == FIXED) {
-                if ($applied_discount > $price) {
-                    $applied_discount = $price;
+                $line_total = ltrim(bcmul($quantity, $price), '-');
+
+                if (bccomp((string) $applied_discount, $line_total) > 0) {
+                    $applied_discount = $line_total;
                     $discount -= $applied_discount;
                 } else {
                     $discount = 0;
@@ -1481,7 +1483,8 @@ class Sale_lib
         if ($discountType == PERCENT) {
             $discount = bcmul($total, bcdiv($discount, '100'));
         } else {
-            $discount = bcmul($quantity, $discount);
+            // A fixed discount is for the whole line and always has the sign of the quantity, so a return gives back the discounted price
+            $discount = bcmul((string) ((float) $quantity <=> 0.0), ltrim($discount, '-'));
         }
 
         return (string)round((float)$discount, totals_decimals(), PHP_ROUND_HALF_UP);

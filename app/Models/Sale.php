@@ -48,9 +48,7 @@ class Sale extends Model
         $decimals = totals_decimals();
         $sales_tax = 'IFNULL(SUM(sales_items_taxes.sales_tax), 0)';
         $cash_adjustment = 'IFNULL(SUM(payments.sale_cash_adjustment), 0)';
-        $sale_price = 'CASE WHEN sales_items.discount_type = ' . PERCENT
-            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, $decimals) "
-            . 'ELSE sales_items.quantity_purchased * (sales_items.item_unit_price - sales_items.discount) END';
+        $sale_price = self::lineTotalSql('sales_items.', $decimals);
 
         $sale_total = $config['tax_included']
             ? "ROUND(SUM($sale_price), $decimals) + $cash_adjustment"
@@ -133,9 +131,7 @@ class Sale extends Model
 
         $this->create_temp_table_sales_payments_data($where);
 
-        $sale_price = 'CASE WHEN `sales_items`.`discount_type` = ' . PERCENT
-            . " THEN `sales_items`.`quantity_purchased` * `sales_items`.`item_unit_price` - ROUND(`sales_items`.`quantity_purchased` * `sales_items`.`item_unit_price` * `sales_items`.`discount` / 100, $decimals) "
-            . 'ELSE `sales_items`.`quantity_purchased` * (`sales_items`.`item_unit_price` - `sales_items`.`discount`) END';
+        $sale_price = self::lineTotalSql('sales_items.', $decimals);
 
         $sale_cost = 'SUM(`sales_items`.`item_cost_price` * `sales_items`.`quantity_purchased`)';
 
@@ -911,6 +907,19 @@ class Sale extends Model
         return $rates;
     }
 
+    /**
+     * SQL for the total of one sales_items row after its discount, the same way as Sale_lib::get_item_discount().
+     * $prefix is the table alias with its dot, or empty.
+     */
+    public static function lineTotalSql(string $prefix, int $decimals): string
+    {
+        $amount = "{$prefix}quantity_purchased * {$prefix}item_unit_price";
+
+        return "CASE WHEN {$prefix}discount_type = " . PERCENT
+            . " THEN {$amount} - ROUND({$amount} * {$prefix}discount / 100, {$decimals})"
+            . " ELSE {$amount} - SIGN({$prefix}quantity_purchased) * ABS({$prefix}discount) END";
+    }
+
     public function getHeader(int $saleId): ?object
     {
         return $this->db->table('sales')->where('sale_id', $saleId)->get()->getRow();
@@ -1295,9 +1304,7 @@ class Sale extends Model
 
         $decimals = totals_decimals();
 
-        $sale_price = 'CASE WHEN sales_items.discount_type = ' . PERCENT
-            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, $decimals) "
-            . 'ELSE sales_items.quantity_purchased * (sales_items.item_unit_price - sales_items.discount) END';
+        $sale_price = self::lineTotalSql('sales_items.', $decimals);
 
         $sale_cost = 'SUM(sales_items.item_cost_price * sales_items.quantity_purchased)';
 
@@ -1779,9 +1786,7 @@ class Sale extends Model
         $cashType   = $this->db->escape(lang('Sales.cash'));
         $discType   = $this->db->escape(lang('Sales.discount'));
         $dueType    = $this->db->escape(lang('Sales.due'));
-        $saleTotal  = 'CASE WHEN `' . $itemsTable . '`.`discount_type` = ' . PERCENT
-            . ' THEN `' . $itemsTable . '`.`item_unit_price` * `' . $itemsTable . '`.`quantity_purchased` * (1 - `' . $itemsTable . '`.`discount` / 100)'
-            . ' ELSE `' . $itemsTable . '`.`item_unit_price` * `' . $itemsTable . '`.`quantity_purchased` - `' . $itemsTable . '`.`discount` END';
+        $saleTotal  = self::lineTotalSql("`{$itemsTable}`.", totals_decimals());
 
         $rows = $this->db->table('sales')
             ->select('sales.sale_id, sales.sale_time')
@@ -1897,9 +1902,7 @@ class Sale extends Model
         }
 
         $decimals  = totals_decimals();
-        $salePrice = 'CASE WHEN discount_type = ' . PERCENT
-            . " THEN quantity_purchased * item_unit_price - ROUND(quantity_purchased * item_unit_price * discount / 100, {$decimals}) "
-            . 'ELSE quantity_purchased * item_unit_price - discount END';
+        $salePrice = self::lineTotalSql('', $decimals);
 
         $itemRow = $this->db->table('sales_items')
             ->select('ROUND(IFNULL(SUM(' . $salePrice . '), 0), ' . $decimals . ') AS sale_total', false)

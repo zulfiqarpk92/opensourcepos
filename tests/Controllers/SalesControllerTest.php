@@ -1618,6 +1618,54 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertNull(Services::session()->get('sales_edit_completed'));
     }
 
+    public function testPostComplete_EditKeepsPaymentsOfSaleWithFixedLineDiscount(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        Database::connect()->table('sales_items')->where('sale_id', $sale['saleId'])->update(['item_unit_price' => '7.00', 'discount' => '4.00', 'discount_type' => FIXED]);
+        $paymentsBefore = $this->salePayments($sale['saleId']);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+
+        $this->post('/sales/complete')->assertStatus(200);
+
+        $this->assertNull(Services::session()->get('sales_edit_completed'));
+        $this->assertSame($paymentsBefore, $this->salePayments($sale['saleId']));
+    }
+
+    public function testPostAdd_ReturnGivesBackPriceAfterFixedLineDiscount(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        Database::connect()->table('sales_items')->where('sale_id', $sale['saleId'])->update(['item_unit_price' => '7.00', 'discount' => '4.00', 'discount_type' => FIXED]);
+        $this->loginAs($supervisorId);
+        $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
+
+        $this->post('/sales/add', ['item' => 'POS ' . $sale['saleId']])->assertStatus(200);
+
+        $this->assertSame([-10.0], array_values(array_map('floatval', array_column(Services::session()->get('sales_cart'), 'discounted_total'))));
+    }
+
+    public function testPostAdd_SpreadsFixedKitDiscountOverLineTotals(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $db = Database::connect();
+        $firstId = $this->createTestItem();
+        $secondId = $this->createTestItem();
+        $db->table('items')->whereIn('item_id', [$firstId, $secondId])->update(['unit_price' => '10.00']);
+        $db->table('item_kits')->insert(['name' => 'Kit ' . uniqid(), 'description' => '', 'kit_discount' => '35.00', 'kit_discount_type' => FIXED, 'price_option' => PRICE_OPTION_ALL, 'print_option' => PRINT_ALL]);
+        $kitId = (int) $db->insertID();
+        $db->table('item_kit_items')->insertBatch([
+            ['item_kit_id' => $kitId, 'item_id' => $firstId, 'quantity' => 3, 'kit_sequence' => 1],
+            ['item_kit_id' => $kitId, 'item_id' => $secondId, 'quantity' => 2, 'kit_sequence' => 2],
+        ]);
+        $this->loginAs($supervisorId);
+
+        $this->post('/sales/add', ['item' => 'KIT ' . $kitId])->assertStatus(200);
+
+        $this->assertSame([0.0, 15.0], array_values(array_map('floatval', array_column(Services::session()->get('sales_cart'), 'discounted_total'))));
+    }
+
     public function testPostComplete_EditAddsPaymentAndMovesOnlyStockDifference(): void
     {
         $supervisorId = $this->createReportsSalesEmployee();
