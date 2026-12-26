@@ -77,6 +77,17 @@ class CustomersControllerTest extends CIUnitTestCase
         $this->assertSame('25.00', number_format((float) $due['payment_amount'], 2, '.', ''));
     }
 
+    public function testGetAddPayment_LetsPickerReadAfternoonTimes(): void
+    {
+        $this->loginAsCustomersEmployee($this->createCustomersEmployee());
+        config(OSPOS::class)->settings['timeformat'] = 'h:i:s A';
+
+        $dialog = (string) $this->get('/customers/addPayment/' . $this->createCustomer())->getBody();
+
+        $this->assertStringContainsString('meridiem: ["am", "pm"]', $dialog);
+        $this->assertStringContainsString('showMeridian: true', $dialog);
+    }
+
     public function testGetView_AcceptsMissingLastName(): void
     {
         $this->loginAsCustomersEmployee($this->createCustomersEmployee());

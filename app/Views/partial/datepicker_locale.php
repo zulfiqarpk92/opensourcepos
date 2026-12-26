@@ -80,10 +80,8 @@ $.fn.datetimepicker.dates['<?= current_language_code() ?>'] = {
         "<?= lang('Calendar.dec') ?>"
     ],
     today: "<?= lang('Datepicker.today') ?>",
-    <?php if (str_contains($config['timeformat'], 'a')) { ?>
-        meridiem: ["am", "pm"],
-    <?php } elseif (str_contains($config['timeformat'], 'A')) { ?>
-        meridiem: ["AM", "PM"],
+    <?php if (str_contains(strtolower($config['timeformat']), 'a')) { ?>
+        meridiem: ["am", "pm"], // Always lower case: the picker lower-cases the typed text before looking it up here
     <?php } else { ?>
         meridiem: [],
     <?php } ?>
