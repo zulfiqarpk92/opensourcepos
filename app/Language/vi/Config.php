@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Thông tin cấu hình Biên lai',
     'receipt_printer'                           => 'In vé',
     'receipt_short'                             => 'Ngắn',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Hiển thị tên công ty',
     'receipt_show_description'                  => 'Hiện mô tả',
     'receipt_show_serialnumber'                 => 'Hiển thị số Sê-ri',

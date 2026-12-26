@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Taarifa za Mpangilio wa Risiti',
     'receipt_printer'                           => 'Kichapishi cha Tiketi',
     'receipt_short'                             => 'Fupi',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Onyesha Jina la Kampuni',
     'receipt_show_description'                  => 'Onyesha Maelezo',
     'receipt_show_serialnumber'                 => 'Onyesha Serial Number',

@@ -14,6 +14,8 @@ use CodeIgniter\Test\FeatureTestTrait;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use Config\Database;
 use Config\OSPOS;
+use DOMDocument;
+use DOMXPath;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\ItemFixtureTrait;
@@ -56,6 +58,20 @@ class SalesControllerTest extends CIUnitTestCase
 
         // Fixtures store translated payment types, so they need the language the requests will use
         Services::language()->setLocale('en');
+
+        $this->resetRequestLeftovers();
+    }
+
+    /**
+     * Each web request starts without view data or temporary tables, but tests share one process and one connection.
+     */
+    private function resetRequestLeftovers(): void
+    {
+        Services::resetSingle('renderer');
+
+        foreach (['sales_items_taxes_temp', 'sales_payments_temp', 'sales_items_temp'] as $table) {
+            Database::connect()->query('DROP TEMPORARY TABLE IF EXISTS ' . Database::connect()->prefixTable($table));
+        }
     }
 
     protected function tearDown(): void
@@ -2039,10 +2055,14 @@ class SalesControllerTest extends CIUnitTestCase
 
     public function testPostAddPayment_ShowsPaymentTypeWithApostropheOnce(): void
     {
-        $this->loginAs($this->createReportsSalesEmployee());
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
 
         $body = $this->post('/sales/addPayment', ['payment_type' => "Dépôt d'Espèce", 'amount_tendered' => '1'])->getBody();
 
+        $this->assertStringContainsString('Espèce', html_entity_decode($body));
         $this->assertStringNotContainsString('&amp;#', $body);
     }
 
@@ -2074,6 +2094,104 @@ class SalesControllerTest extends CIUnitTestCase
         $this->post('/sales/addPayment', ['payment_type' => PAYMENT_TYPE_ORDER_DISCOUNT, 'amount_tendered' => '4'])->assertStatus(200);
 
         $this->assertSame([-4.0], array_values(array_map('floatval', array_column(Services::session()->get('sales_payments'), 'payment_amount'))));
+    }
+
+    public function testGetReceipt_ShowsOrderDiscount(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $db = Database::connect();
+        $db->table('sales_payments')->where('payment_id', $sale['dueId'])->update(['payment_type' => PAYMENT_TYPE_ORDER_DISCOUNT, 'payment_amount' => '3.00']);
+        $db->table('sales_items')->where('sale_id', $sale['saleId'])->update(['discount' => '1.00', 'discount_type' => FIXED]);
+        $this->loginAs($supervisorId);
+
+        $cells = $this->receiptCells($this->get("/sales/receipt/{$sale['saleId']}")->getBody());
+
+        $this->assertContains(['2', to_currency('10.00'), to_currency('1.00'), to_currency('9.00')], array_map(static fn (array $row): array => array_slice($row, 2), $cells));
+        $this->assertContains([lang('Sales.product_discount') . ':', to_currency('-1.00')], $cells);
+        $this->assertContains([lang('Sales.bill_discount'), to_currency('-3.00')], $cells);
+        $this->assertContains([lang('Sales.change_due'), to_currency('0.00')], $cells);
+    }
+
+    public function testGetReceipt_RendersWithoutCustomer(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $this->loginAs($supervisorId);
+
+        $receipt = $this->get("/sales/receipt/{$sale['saleId']}");
+        $receipt->assertStatus(200);
+        $receipt->assertSee('receipt_items');
+        $receipt->assertDontSee(lang('Sales.closing_balance'));
+        $invoice = $this->get("/sales/invoice/{$sale['saleId']}");
+        $invoice->assertStatus(200);
+        $invoice->assertSee('page-wrap');
+    }
+
+    public function testGetReceipt_ShowsCustomerBalancesWhenEnabled(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $customerId = $this->createSaleCustomer('50.00');
+        Database::connect()->table('sales')->where('sale_id', $sale['saleId'])->update(['customer_id' => $customerId]);
+        $this->loginAs($supervisorId);
+
+        $cells = $this->receiptCells($this->get("/sales/receipt/{$sale['saleId']}")->getBody());
+        $this->assertContains([lang('Sales.previous_balance'), to_currency('50.00')], $cells);
+        $this->assertContains([lang('Sales.closing_balance'), to_currency('54.00')], $cells);
+
+        config(OSPOS::class)->settings['receipt_show_closing_balance'] = '0';
+        $this->resetRequestLeftovers();
+        $this->get("/sales/receipt/{$sale['saleId']}")->assertDontSee(lang('Sales.closing_balance'));
+    }
+
+    public function testPostComplete_ShowsCustomerBalancesOnReceipt(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $itemId = $this->createTestItem();
+        Database::connect()->table('items')->where('item_id', $itemId)->update(['unit_price' => '10.00']);
+        $this->loginAs($supervisorId);
+        $this->withSession(array_merge($this->session, ['sales_customer' => $this->createSaleCustomer('50.00'), 'sales_mode' => 'sale']));
+        $this->post('/sales/add', ['item' => (string) $itemId])->assertStatus(200);
+        $this->withSession();
+        $this->post('/sales/addPayment', ['payment_type' => lang('Sales.due'), 'amount_tendered' => '10'])->assertStatus(200);
+        $this->withSession();
+
+        $cells = $this->receiptCells($this->post('/sales/complete')->getBody());
+
+        $this->assertContains([lang('Sales.previous_balance'), to_currency('50.00')], $cells);
+        $this->assertContains([lang('Sales.closing_balance'), to_currency('60.00')], $cells);
+    }
+
+    /**
+     * @return list<list<string>> Cell texts of each receipt row
+     */
+    private function receiptCells(string $html): array
+    {
+        $document = new DOMDocument();
+        $document->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR);
+        $rows = [];
+
+        foreach ((new DOMXPath($document))->query('//table[@id="receipt_items"]//tr') as $row) {
+            $cells = [];
+
+            foreach ($row->getElementsByTagName('td') as $cell) {
+                $cells[] = trim($cell->textContent);
+            }
+            $rows[] = $cells;
+        }
+
+        return $rows;
+    }
+
+    private function createSaleCustomer(string $initBalance): int
+    {
+        $db = Database::connect();
+        $db->table('people')->insert(['first_name' => 'Receipt', 'last_name' => 'Customer', 'phone_number' => '', 'email' => '', 'address_1' => '', 'address_2' => '', 'city' => '', 'state' => '', 'zip' => '', 'country' => '', 'comments' => '']);
+        $customerId = (int) $db->insertID();
+        $db->table('customers')->insert(['person_id' => $customerId, 'employee_id' => 1, 'init_balance' => $initBalance]);
+
+        return $customerId;
     }
 
     public function testGetEdit_KeepsOrderDiscountPaymentType(): void

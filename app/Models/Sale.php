@@ -1910,9 +1910,9 @@ class Sale extends Model
         return $paymentId;
     }
 
-    public function getCompletedSalesTotalForCustomer(int $customerId, ?string $asOf = null): string
+    public function getCompletedSalesTotalForCustomer(int $customerId, ?string $asOf = null, ?int $excludedSaleId = null): string
     {
-        $saleIds = $this->getCompletedSaleIdsForCustomer($customerId, $asOf);
+        $saleIds = $this->getCompletedSaleIdsForCustomer($customerId, $asOf, $excludedSaleId);
         if ($saleIds === []) {
             return '0.00';
         }
@@ -1947,9 +1947,9 @@ class Sale extends Model
         return bcadd($total, number_format((float) ($adjustRow['cash_adjustment'] ?? 0), $decimals, '.', ''), 2);
     }
 
-    public function getAppliedPaymentsTotalForCustomer(int $customerId, ?string $asOf = null): string
+    public function getAppliedPaymentsTotalForCustomer(int $customerId, ?string $asOf = null, ?int $excludedSaleId = null): string
     {
-        $saleIds = $this->getCompletedSaleIdsForCustomer($customerId, $asOf);
+        $saleIds = $this->getCompletedSaleIdsForCustomer($customerId, $asOf, $excludedSaleId);
         if ($saleIds === []) {
             return '0.00';
         }
@@ -1972,7 +1972,7 @@ class Sale extends Model
     /**
      * @return list<int>
      */
-    private function getCompletedSaleIdsForCustomer(int $customerId, ?string $asOf): array
+    private function getCompletedSaleIdsForCustomer(int $customerId, ?string $asOf, ?int $excludedSaleId): array
     {
         if ($customerId <= 0) {
             return [];
@@ -1985,6 +1985,10 @@ class Sale extends Model
 
         if ($asOf !== null && $asOf !== '') {
             $builder->where('sale_time <=', $asOf);
+        }
+
+        if ($excludedSaleId !== null) {
+            $builder->where('sale_id !=', $excludedSaleId);
         }
 
         return array_map('intval', array_column($builder->get()->getResultArray(), 'sale_id'));

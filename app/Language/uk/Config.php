@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Отримання інформації про конфігурацію',
     'receipt_printer'                           => 'Принтер для квитків',
     'receipt_short'                             => 'Короткий зміст',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Показати назву організації',
     'receipt_show_description'                  => 'Показати опис',
     'receipt_show_serialnumber'                 => 'Показати серійний номер',

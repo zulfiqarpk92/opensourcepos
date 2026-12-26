@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'زانیاری ڕێکخستنی پسوڵە',
     'receipt_printer'                           => 'چاپکەری بلیت',
     'receipt_short'                             => 'کورت',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'ناوی کۆمپانیا نیشان بدە',
     'receipt_show_description'                  => 'دەربارە نیشان بدە',
     'receipt_show_serialnumber'                 => 'ژمارەی زنجیرەیی نیشان بدە',

@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Ticket Instellingen',
     'receipt_printer'                           => 'Bon Printer',
     'receipt_short'                             => 'Kort',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Toon bedrijfsnaam',
     'receipt_show_description'                  => 'Laat beschrijving zien',
     'receipt_show_serialnumber'                 => 'Toon Serienummer',

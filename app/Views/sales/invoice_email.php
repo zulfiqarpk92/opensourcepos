@@ -146,7 +146,7 @@
                 ?>
                     <tr>
                         <td colspan="<?= $invoice_columns - 3 ?>" class="blank"> </td>
-                        <td colspan="2" class="total-line"><?= esc($splitpayment[0]) ?></td>
+                        <td colspan="2" class="total-line"><?= esc(get_payment_type_label($splitpayment[0])) ?></td>
                         <td class="total-value"><?= to_currency(-$payment['payment_amount']) ?></td>
                     </tr>
                 <?php } ?>

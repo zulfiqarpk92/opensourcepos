@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Struk Konfigurasi Informasi',
     'receipt_printer'                           => 'Tiket Printer',
     'receipt_short'                             => 'Ringkas',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Tampilkan nama perusahaan',
     'receipt_show_description'                  => 'Tampilkan deskripsi',
     'receipt_show_serialnumber'                 => 'Tampilkan nomor seri',

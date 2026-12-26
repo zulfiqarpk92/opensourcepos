@@ -1109,6 +1109,8 @@ class Sales extends Secure_Controller
                     triggerPluginEvent('sale_completed', $data['sale_id_num'], $saleType, $pluginData);
                 }
 
+                $this->addCustomerBalances($data, $customerId, (int) $data['sale_id_num']);
+
                 $this->sale_lib->clear_all();
                 return view('sales/receipt', $data);
             }
@@ -1167,6 +1169,19 @@ class Sales extends Secure_Controller
         $this->sale_lib->clear_all();
 
         return $this->response->setJSON(['success' => $result, 'message' => $message, 'id' => $saleId]);
+    }
+
+    /**
+     * Adds what the customer owed before and after a completed sale. Uses the stored sale, so call it after saving.
+     */
+    private function addCustomerBalances(array &$data, int $customerId, int $saleId): void
+    {
+        if ($customerId <= 0 || (int) ($this->config['receipt_show_closing_balance'] ?? 0) !== 1) {
+            return;
+        }
+
+        $data['customer_previous_balance'] = $this->customer->get_closing_balance($customerId, null, $saleId);
+        $data['customer_closing_balance'] = $this->customer->get_closing_balance($customerId);
     }
 
     /**
@@ -1324,6 +1339,10 @@ class Sales extends Secure_Controller
         $data['invoice_number'] = $sale_info['invoice_number'];
         $data['quote_number'] = $sale_info['quote_number'];
         $data['sale_status'] = $sale_info['sale_status'];
+
+        if ((int) $sale_info['sale_status'] === COMPLETED) {
+            $this->addCustomerBalances($data, (int) $sale_info['customer_id'], (int) $saleId);
+        }
 
         $data['company_info'] = implode("\n", [$this->config['address'], $this->config['phone']]);
 

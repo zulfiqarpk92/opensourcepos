@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Informações de configuração de Recibos',
     'receipt_printer'                           => 'Imprimir recibo',
     'receipt_short'                             => 'Pequeno',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Mostrar nome da empresa',
     'receipt_show_description'                  => 'Exibir descrição',
     'receipt_show_serialnumber'                 => 'Exibir número serial',

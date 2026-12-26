@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'معلومات تهيئة الإيصالات',
     'receipt_printer'                           => 'طابعة تذاكر',
     'receipt_short'                             => 'مختصر',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'عرض اسم الشركة',
     'receipt_show_description'                  => 'عرض الوصف',
     'receipt_show_serialnumber'                 => 'عرض الرقم المسلسل',

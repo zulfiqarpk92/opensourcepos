@@ -982,6 +982,7 @@ class Config extends Secure_Controller
             'receipt_show_company_name'     => $this->request->getPost('receipt_show_company_name') != null,
             'receipt_show_taxes'            => $this->request->getPost('receipt_show_taxes') != null,
             'receipt_show_tax_ind'          => $this->request->getPost('receipt_show_tax_ind') != null,
+            'receipt_show_closing_balance'  => $this->request->getPost('receipt_show_closing_balance') != null,
             'receipt_show_total_discount'   => $this->request->getPost('receipt_show_total_discount') != null,
             'receipt_show_description'      => $this->request->getPost('receipt_show_description') != null,
             'receipt_show_serialnumber'     => $this->request->getPost('receipt_show_serialnumber') != null,

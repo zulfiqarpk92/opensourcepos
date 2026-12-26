@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Informations de configuration du reçu',
     'receipt_printer'                           => 'Imprimante de tickets',
     'receipt_short'                             => 'Court',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Afficher le nom de l\'entreprise',
     'receipt_show_description'                  => 'Montrer la description',
     'receipt_show_serialnumber'                 => 'Afficher le numéro de série',

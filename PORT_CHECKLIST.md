@@ -40,7 +40,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/controllers/Login.php` | app/Controllers/Login.php | T9 | todo | Show migration errors on login; check master first |
 | `application/controllers/Receivings.php` | app/Controllers/Receivings.php | T20, T21, T22, T23 | ported | List, search, save, edit, date, delete and payments |
 | `application/controllers/Reports.php` | app/Controllers/Reports.php | T32, T33, T34, T35, T36, T37, T38, T39 | todo | Report endpoints |
-| `application/controllers/Sales.php` | app/Controllers/Sales.php | T12, T24, T25, T26, T27 | todo | T12 dropped: returning a sale already keeps the original invoice number. T24 edit sale and sale date done. T25 bill discount done. Remaining: receipt, payments |
+| `application/controllers/Sales.php` | app/Controllers/Sales.php | T12, T24, T25, T26, T27 | todo | T12 dropped: returning a sale already keeps the original invoice number. T24 edit sale and sale date done. T25 bill discount done. T26 receipt balance done. Remaining: payments |
 | `application/controllers/Secure_Controller.php` | app/Controllers/Secure_Controller.php | T41 | todo | List/New sub-menu |
 | `application/controllers/Suppliers.php` | app/Controllers/Suppliers.php | T16, T17 | ported | Supplier payments, opening/outstanding balance, purchase history, lab/x-ray category |
 | `application/controllers/Warranties.php` | app/Controllers/Warranties.php | T31 | todo | Warranties controller |
@@ -56,7 +56,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/language/en-US/module_lang.php` | app/Language/en/Module.php | T28, T30 | todo | Labors and Warranties module names |
 | `application/language/en-US/receivings_lang.php` | app/Language/en/Receivings.php | T20, T23 | ported | List and payment labels |
 | `application/language/en-US/reports_lang.php` | app/Language/en/Reports.php | T32, T33, T34, T35, T36, T39 | todo | New report titles |
-| `application/language/en-US/sales_lang.php` | app/Language/en/Sales.php | T25, T26 | todo | Discount and receipt labels |
+| `application/language/en-US/sales_lang.php` | app/Language/en/Sales.php | T25, T26 | done | Discount and receipt labels; upstream labels kept |
 | `application/language/en-US/suppliers_lang.php` | app/Language/en/Suppliers.php | T16, T17 | ported | Supplier payment, purchase, and outstanding-balance labels |
 | `application/language/en-US/warranties_lang.php` | app/Language/en/Warranties.php | T30 | todo | Warranties catalog |
 | `application/libraries/Receiving_lib.php` | app/Libraries/Receiving_lib.php | T21, T22 | ported | Receiving save, edit and date |
@@ -80,7 +80,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/Labor.php` | app/Models/Labor.php | T28 | todo | Labors model |
 | `application/models/Person.php` | app/Models/Person.php | T28 | todo | Docblock-only change; port only if master still differs |
 | `application/models/Receiving.php` | app/Models/Receiving.php | T17, T20, T21, T22, T23, T40 | todo | T17 purchase-history and supplier purchase totals live here. T20 list search and T21 save, T22 edit, T23 delete done. Remaining: T40 |
-| `application/models/Sale.php` | app/Models/Sale.php | T12, T18, T19, T24, T25, T26 | todo | T12 dropped: master already keeps the original invoice on return. T18 customer sale payments done. T19 customer sales and applied-payment totals done. T24 sale edit done. T25 discount payments counted. Remaining: receipt balance |
+| `application/models/Sale.php` | app/Models/Sale.php | T12, T18, T19, T24, T25, T26 | todo | T12 dropped: master already keeps the original invoice on return. T18 customer sale payments done. T19 customer sales and applied-payment totals done. T24 sale edit done. T25 discount payments counted. T26 receipt balance done. Remaining: T27 payment dialog |
 | `application/models/Supplier.php` | app/Models/Supplier.php; app/Models/Supplier_payment.php | T6, T7, T16, T17 | ported | T6 lab/x-ray category helpers; T7 payment table/model; T16 payment screens; T17 opening balance field |
 | `application/models/Warranty.php` | app/Models/Warranty.php | T30 | todo | Warranties model |
 | `application/models/reports/Cash_in_hand.php` | app/Models/Reports/Cash_in_hand.php | T34 | todo | Balance sheet / cash in hand |
@@ -108,7 +108,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/partial/daterangepicker.php` | app/Views/partial/daterangepicker.php | T32 | todo | Current-month default |
 | `application/views/partial/footer.php` | app/Views/partial/footer.php | T41 | todo | Mobile layout |
 | `application/views/partial/header.php` | app/Views/partial/header.php | T41, T42 | todo | Sub-menu and date picker |
-| `application/views/partial/print_receipt.php` | app/Views/partial/print_receipt.php | T26 | todo | Receipt print helper |
+| `application/views/partial/print_receipt.php` | app/Views/partial/print_receipt.php | T26 | done | Hides the table toolbar when printing |
 | `application/views/people/form_basic_info.php` | app/Views/people/form_basic_info.php | T19, T28 | todo | Shared person form fields |
 | `application/views/people/manage.php` | app/Views/people/manage.php | T16, T18, T29 | todo | T16 supplier and T18 customer add-payment actions are in tabular_helper. Remaining: labor list columns |
 | `application/views/receivings/add_payment.php` | app/Views/receivings/add_payment.php | T23 | ported | Receiving payment dialog |
@@ -126,8 +126,8 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/reports/tabular.php` | app/Views/reports/tabular.php | T33, T39 | todo | Tabular report rendering |
 | `application/views/sales/add_payment.php` | app/Views/sales/add_payment.php | T27 | todo | Sale payment edit dialog |
 | `application/views/sales/form.php` | app/Views/sales/form.php | T25 | done | Bill discount offered as payment type (from `Sales::getEdit()`) |
-| `application/views/sales/receipt.php` | app/Views/sales/receipt.php | T26 | todo | Receipt wrapper |
-| `application/views/sales/receipt_default.php` | app/Views/sales/receipt_default.php | T26 | todo | Discounts, closing balance, no-customer invoices |
+| `application/views/sales/receipt.php` | app/Views/sales/receipt.php | T26 | done | Button markup already fixed in master |
+| `application/views/sales/receipt_default.php` | app/Views/sales/receipt_default.php | T26 | done | Discount columns, bill discount, customer balances |
 | `application/views/sales/register.php` | app/Views/sales/register.php | T24, T25, T27, T41 | todo | T24 edit sale and date, T25 bill discount done. Remaining: wholesale, mobile |
 | `application/views/suppliers/add_payment.php` | app/Views/suppliers/add_payment.php | T16 | ported | Supplier payment dialog |
 | `application/views/suppliers/form.php` | app/Views/suppliers/form.php | T16, T17 | ported | Payments, opening/outstanding balance, purchase history, lab/x-ray category |
@@ -185,11 +185,11 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `5aff05766` | Fix barcode generation on PHP 7.4. | T45 | dropped | EAN-8 PHP 7.4 barcode view; master uses picqer |
 | `dc835517b` | Record customer payments against sales. | T18 | ported | Record customer payments against the chosen unpaid sale |
 | `6f3280129` | Hide unused columns on the items table. | T15 | ported | Barcode, tax, and image columns default hidden and remain switchable |
-| `ef672246a` | Show the customer closing balance on the sale invoice. | T19, T26 | todo | T19 added `Customer::get_closing_balance`. Remaining: show it on the sale invoice |
-| `febc1a6d4` | Fix sale invoices that have no customer. | T26 | todo | Receipt without customer; check master first |
+| `ef672246a` | Show the customer closing balance on the sale invoice. | T19, T26 | done | T19 `Customer::get_closing_balance`, T26 on the receipt with a setting |
+| `febc1a6d4` | Fix sale invoices that have no customer. | T26 | done | Already handled in master; test added |
 | `a8ea0052f` | Fix return sales so the original invoice number is preserved. | T12 | dropped | Master already keeps the original invoice number when a sale is returned |
-| `d8099dacb` | Show sale discounts on receipts and allow receiving cost price updates. | T11, T21, T26 | todo | T21 receiving cost/new price done. Remaining: receipt discounts |
-| `135119cc7` | Add order-level discounts and fix the discount field on receipts. | T19, T25, T26 | todo | T19 closing balance subtracts discount payments with other applied payments. T25 order-level discounts done. Remaining: receipt discount field |
+| `d8099dacb` | Show sale discounts on receipts and allow receiving cost price updates. | T11, T21, T26 | done | T21 receiving cost/new price, T26 receipt discounts |
+| `135119cc7` | Add order-level discounts and fix the discount field on receipts. | T19, T25, T26 | done | T19 closing balance subtracts discount payments with other applied payments. T25 order-level discounts done. T26 receipt discount field done |
 | `027318aa3` | Add customer and supplier ledger reports and keep sale edits from dropping payments. | T24, T37, T38 | todo | T24 sale edits keep payments. Remaining: ledgers |
 | `a7b0dbe2d` | Allow setting the sale and receiving date when creating or editing. | T22, T24 | ported | Receiving date (T22) and sale date (T24) |
 | `fe2c619b3` | Add a warranties module so the shop can track items sent to vendors for repair. | T30, T31 | todo | Warranties module |

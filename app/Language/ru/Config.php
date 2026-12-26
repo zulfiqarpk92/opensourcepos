@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Информация о настройках чека',
     'receipt_printer'                           => 'Принтер чеков',
     'receipt_short'                             => 'Короткий',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Показывать название компании',
     'receipt_show_description'                  => 'Показывать описание',
     'receipt_show_serialnumber'                 => 'Показывать серийный номер',

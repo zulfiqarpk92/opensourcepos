@@ -58,6 +58,21 @@ class ConfigControllerTest extends CIUnitTestCase
         return (int) $locationData['location_id'];
     }
 
+    public function testPostSaveReceipt_SavesClosingBalanceSetting(): void
+    {
+        $fields = [
+            'receipt_template' => 'receipt_default', 'receipt_font_size' => '12', 'print_delay_autoreturn' => '0', 'email_receipt_check_behaviour' => 'last', 'print_receipt_check_behaviour' => 'last',
+            'print_top_margin' => '0', 'print_left_margin' => '0', 'print_bottom_margin' => '0', 'print_right_margin' => '0',
+        ];
+
+        foreach (['1' => $fields + ['receipt_show_closing_balance' => 'receipt_show_closing_balance'], '0' => $fields] as $expected => $posted) {
+            $this->resetSession();
+            $this->assertTrue(json_decode((string) $this->post('/config/saveReceipt', $posted)->getJSON(), true)['success']);
+            config(OSPOS::class)->update_settings();
+            $this->assertSame((int) $expected, (int) config(OSPOS::class)->settings['receipt_show_closing_balance']);
+        }
+    }
+
     // ========== Valid Mailpath Tests ==========
 
     public function testValidMailpath_AcceptsStandardPath(): void

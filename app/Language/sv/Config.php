@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Kvittokonfigurationsinformation',
     'receipt_printer'                           => 'Kvittoskrivare',
     'receipt_short'                             => 'Kort',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Visa företagsnamn',
     'receipt_show_description'                  => 'Visa beskrivning',
     'receipt_show_serialnumber'                 => 'Visa serienummer',

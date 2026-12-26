@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Fiş Yapılandırma Bilgisi',
     'receipt_printer'                           => 'Fiş Yazıcısı',
     'receipt_short'                             => 'Kısa',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Şirket Adını Göster',
     'receipt_show_description'                  => 'Açıklamayı Göster',
     'receipt_show_serialnumber'                 => 'Seri Numarasını Göster',

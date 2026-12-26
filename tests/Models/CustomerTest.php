@@ -75,6 +75,16 @@ class CustomerTest extends CIUnitTestCase
         $this->assertEqualsWithDelta(10.0, (float) model(Sale::class)->getCustomerSales($customerId)[0]['payment_total'], 0.001);
     }
 
+    public function testGetClosingBalance_ExcludesGivenSale(): void
+    {
+        $customerId = $this->createCustomer('5.00');
+        $this->createCompletedSale($customerId, '100.00', '2026-01-10 10:00:00', [['type' => lang('Sales.cash'), 'amount' => '30.00', 'time' => '2026-01-10 10:00:00']]);
+        $excludedId = $this->createCompletedSale($customerId, '40.00', '2026-01-11 10:00:00', [['type' => lang('Sales.cash'), 'amount' => '15.00', 'time' => '2026-01-11 10:00:00']]);
+
+        $this->assertSame('75.00', model(Customer::class)->get_closing_balance($customerId, null, $excludedId));
+        $this->assertSame('100.00', model(Customer::class)->get_closing_balance($customerId));
+    }
+
     public function testGetClosingBalance_SettlesCashRoundedSale(): void
     {
         $customerId = $this->createCustomer('0.00');

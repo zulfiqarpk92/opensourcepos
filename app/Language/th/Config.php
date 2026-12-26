@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'ข้อมูลการตั้งค่าใบเสร็จ',
     'receipt_printer'                           => 'เครื่องพิมพ์ตั๋ว',
     'receipt_short'                             => 'สั้น',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'แสดงชื่อบริษัท',
     'receipt_show_description'                  => 'แสดงรายละเอียด',
     'receipt_show_serialnumber'                 => 'แสดงหมายเลขซีเรียล',

@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => '收據配置信息',
     'receipt_printer'                           => '票據打印機',
     'receipt_short'                             => '簡短',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => '顯示公司名稱',
     'receipt_show_description'                  => '顯示說明',
     'receipt_show_serialnumber'                 => '顯示序列號',

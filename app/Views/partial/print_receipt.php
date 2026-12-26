@@ -8,6 +8,8 @@
 
 <script type="text/javascript">
     function printdoc() {
+        document.querySelector('.fixed-table-toolbar')?.classList.add('print_hide');
+
         // Install Firefox addon in order to use this plugin
         if (window.jsPrintSetup) {
             // Set top margins in millimeters

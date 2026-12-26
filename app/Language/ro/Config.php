@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Informații despre configurarea bonurilor',
     'receipt_printer'                           => 'Imprimantă bonuri',
     'receipt_short'                             => 'Scurt',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Afișează numele companiei',
     'receipt_show_description'                  => 'Afișează descrierea',
     'receipt_show_serialnumber'                 => 'Afișează numărul de serie',

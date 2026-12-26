@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Kassabon configuratie informatie',
     'receipt_printer'                           => 'Ticket printer',
     'receipt_short'                             => 'Kort',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Bedrijfsnaam weergeven',
     'receipt_show_description'                  => 'Beschrijving weergeven',
     'receipt_show_serialnumber'                 => 'Serienummer weergeven',

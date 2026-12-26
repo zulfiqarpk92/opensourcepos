@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Nyugta beállítási információk',
     'receipt_printer'                           => 'Jegy nyomtató',
     'receipt_short'                             => 'Rövid',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => '',
     'receipt_show_description'                  => 'Leírás mutatása',
     'receipt_show_serialnumber'                 => 'Szériaszám mutatása',

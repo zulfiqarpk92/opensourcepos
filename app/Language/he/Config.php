@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'מידע על הגדרות קבלה',
     'receipt_printer'                           => 'מדפסת כרטיסים',
     'receipt_short'                             => 'קצר',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'הצג שם חברה',
     'receipt_show_description'                  => 'הצג תיאור',
     'receipt_show_serialnumber'                 => 'הצג מספר סידורי',

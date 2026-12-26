@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Informazioni di Configurazione Scontrino',
     'receipt_printer'                           => 'Stampante Ticket',
     'receipt_short'                             => 'Corto',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Mostra Nome Compagnia',
     'receipt_show_description'                  => 'Mostra Descrizione',
     'receipt_show_serialnumber'                 => 'Mostra Numero Seriale',

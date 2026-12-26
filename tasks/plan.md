@@ -165,7 +165,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 ### Phase 5: Sales and expenses
 - [x] T24 Edit a completed sale without losing payments + set sale date
 - [x] T25 Order-level discount
-- [ ] T26 Receipt: discounts, closing balance, no-customer invoices
+- [x] T26 Receipt: discounts, closing balance, no-customer invoices
 - [ ] T27 Sale payment edit screen, wholesale price in register, monthly expense flag
 ### Checkpoint 5: end-to-end money flows correct
 

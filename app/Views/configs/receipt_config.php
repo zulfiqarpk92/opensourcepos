@@ -172,6 +172,18 @@
             </div>
 
             <div class="form-group form-group-sm">
+                <?= form_label(lang('Config.receipt_show_closing_balance'), 'receipt_show_closing_balance', ['class' => 'control-label col-xs-3 col-sm-2']) ?>
+                <div class="col-xs-9">
+                    <?= form_checkbox([
+                        'name'    => 'receipt_show_closing_balance',
+                        'value'   => 'receipt_show_closing_balance',
+                        'id'      => 'receipt_show_closing_balance',
+                        'checked' => (int) ($config['receipt_show_closing_balance'] ?? 0) === 1
+                    ]) ?>
+                </div>
+            </div>
+
+            <div class="form-group form-group-sm">
                 <?= form_label(lang('Config.receipt_show_description'), 'receipt_show_description', ['class' => 'control-label col-xs-3 col-sm-2']) ?>
                 <div class="col-xs-9">
                     <?= form_checkbox([

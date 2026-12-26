@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Çek Konfiqurasiya Məlumatı',
     'receipt_printer'                           => 'Çek Printeri',
     'receipt_short'                             => 'Qısa',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Şirkətin Adını Göstər',
     'receipt_show_description'                  => 'Təsviri Göstər',
     'receipt_show_serialnumber'                 => 'Seriya Nömrəsini Göstər',

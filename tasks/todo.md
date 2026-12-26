@@ -586,17 +586,23 @@ instead of `Discount` and missed all 53 rows; fixed. Returning a discounted sale
 **Description:** Commits `d8099dacb`, `ef672246a`, `febc1a6d4`, `135119cc7` (receipt). Read `receipt_default.php` diffs with `-w`.
 
 **Acceptance criteria:**
-- [ ] The receipt shows line discounts and the order discount
-- [ ] The receipt shows the customer closing balance (T19) when there is a customer and the setting is on
-- [ ] A sale with no customer renders its receipt/invoice without errors
+- [x] The receipt shows line discounts and the order discount
+- [x] The receipt shows the customer closing balance (T19) when there is a customer and the setting is on
+- [x] A sale with no customer renders its receipt/invoice without errors
 
 **Verification:**
-- [ ] `SalesControllerTest`: `testGetReceipt_ShowsOrderDiscount`, `testGetReceipt_RendersWithoutCustomer`
-- [ ] SV
+- [x] `SalesControllerTest`: `testGetReceipt_ShowsOrderDiscount`, `testGetReceipt_RendersWithoutCustomer`
+- [x] SV. Full suite 26 Dec 2026: 5574 tests, 9488 assertions, 0 failures.
 
 **Dependencies:** T19, T25
 **Files likely touched:** `app/Views/sales/receipt_default.php`, `app/Views/sales/receipt.php`, `app/Controllers/Sales.php`, `app/Views/partial/print_receipt.php`
 **Estimated scope:** M
+
+**Notes:** the fork always printed the balance; here it is a setting, on by default (`receipt_show_closing_balance`, migration
+`20261226000000_RayyanReceiptClosingBalance`). It uses the customer balance accepted at Checkpoint 3, so it can differ from the fork's receipt,
+which added up Due payments only. A reprint shows today's balance. Not ported: refunds inside the payment rows and the "Cash Adjustments"
+row, because both repeat the change that is already printed, and the fork's renamed labels. A percent discount keeps its decimals (the
+fork printed 2.5% as 3%). A paid sale no longer prints "-0.00" as change.
 
 ## Task 27: Sale payment edit, wholesale price in register, monthly expense
 

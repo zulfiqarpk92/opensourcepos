@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'اطلاعات پیکربندی دریافت',
     'receipt_printer'                           => 'چاپگر بلیط',
     'receipt_short'                             => 'کوتاه',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'نمایش نام شرکت',
     'receipt_show_description'                  => 'نمایش توضیحات',
     'receipt_show_serialnumber'                 => 'نمایش شماره سریال',

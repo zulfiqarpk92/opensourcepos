@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Quittungsinformation',
     'receipt_printer'                           => 'Quittungsdrucker',
     'receipt_short'                             => 'Kurz',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Firmenname anzeigen',
     'receipt_show_description'                  => 'Beschreibung anzeigen',
     'receipt_show_serialnumber'                 => 'Seriennummer anzeigen',

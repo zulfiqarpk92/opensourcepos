@@ -266,6 +266,7 @@ return [
     'receipt_info'                              => 'Informacije o POS računu',
     'receipt_printer'                           => 'POS štampač',
     'receipt_short'                             => 'Kratko',
+    'receipt_show_closing_balance'              => '',
     'receipt_show_company_name'                 => 'Prikaži kompaniju',
     'receipt_show_description'                  => 'Prikaži opis',
     'receipt_show_serialnumber'                 => 'Prikaži serijski broj',
