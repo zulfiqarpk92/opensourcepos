@@ -163,24 +163,31 @@ $isNew = (int) $claim->warranty_id === NEW_ENTRY;
         addSuggestions('customer', 'customers/suggest');
         addSuggestions('supplier', 'suppliers/suggest');
 
+        // Ids that a lookup filled in; a later lookup replaces them, but not what the user chose
+        const suggestedIds = {};
+
         const showLookup = function(response) {
             const message = $('#serial_lookup_message').removeClass('text-success text-warning text-info');
 
-            if (response.sale) {
-                ['item', 'customer', 'supplier'].forEach(function(name) {
-                    if (!$('#' + name + '_name').val() && response.sale[name + '_id']) {
-                        $('#' + name + '_id').val(response.sale[name + '_id']);
-                        $('#' + name + '_name').val(response.sale[name + '_name']);
-                    }
-                });
+            const sale = response.sale || {};
 
-                if (!$('#sale_id').val()) {
-                    $('#sale_id').val(response.sale.sale_id);
+            ['item', 'customer', 'supplier'].forEach(function(name) {
+                const id = $('#' + name + '_id');
+                const label = $('#' + name + '_name');
+                const saleId = String(sale[name + '_id'] || '');
+
+                if (!label.val() || (id.val() && id.val() === suggestedIds[name])) {
+                    id.val(saleId);
+                    label.val(saleId ? sale[name + '_name'] : '');
                 }
-            }
+
+                suggestedIds[name] = id.val() === saleId ? saleId : '';
+            });
+
+            $('#sale_id').val(sale.sale_id || '');
 
             if (response.open_claim) {
-                message.addClass('text-warning').text(<?= json_encode(lang('Warranties.lookup_open'), $jsonFlags) ?>);
+                message.addClass('text-warning').text(response.open_claim.message);
             } else if (response.sale) {
                 message.addClass('text-success').text(<?= json_encode(lang('Warranties.lookup_found'), $jsonFlags) ?>);
             } else {
@@ -199,11 +206,16 @@ $isNew = (int) $claim->warranty_id === NEW_ENTRY;
             }
         };
 
-        // The dialog submits on the keyup of Enter, which a barcode scanner sends after the serial number
-        $('#serial_number').on('keydown keyup', function(event) {
+        // The dialog submits on the keyup of Enter: not after a scan, for a new line or to pick a suggestion
+        $('#warranty_form').on('keyup', '#serial_number, textarea, .ui-autocomplete-input', function(event) {
+            if (event.which === 13) {
+                event.stopPropagation();
+            }
+        });
+
+        $('#serial_number').on('keydown', function(event) {
             if (event.which === 13) {
                 event.preventDefault();
-                event.stopPropagation();
                 lookupSerial();
             }
         }).on('blur', lookupSerial);
@@ -211,7 +223,9 @@ $isNew = (int) $claim->warranty_id === NEW_ENTRY;
         lookupSerial();
 
         $('#status').on('change', function() {
-            if ($(this).val() !== 'sent' && !$('#received_date').val()) {
+            if ($(this).val() === 'sent') {
+                $('#received_date').val('');
+            } else if (!$('#received_date').val()) {
                 $('#received_date').val(<?= json_encode(to_datetime(time()), $jsonFlags) ?>);
             }
         });

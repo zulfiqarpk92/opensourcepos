@@ -65,8 +65,8 @@ final class WarrantiesControllerTest extends CIUnitTestCase
     {
         $supplierId = $this->createSupplier();
         $serial     = 'SRC' . uniqid();
-        $claimId    = $this->saveClaim(['serial_number' => $serial, 'supplier_id' => $supplierId]);
         $this->saveClaim(['serial_number' => $serial, 'status' => 'rejected']);
+        $claimId    = $this->saveClaim(['serial_number' => $serial, 'supplier_id' => $supplierId]);
 
         $result = $this->getJson('/warranties/search', ['search' => $serial, 'limit' => '25', 'offset' => '0', 'filters' => ['sent', 'unknown'], 'supplier_id' => (string) $supplierId]);
 
@@ -145,7 +145,7 @@ final class WarrantiesControllerTest extends CIUnitTestCase
         $edited = model(Warranty::class)->getInfo($claimId);
         $this->assertSame(['2026-02-03 10:15:00', $created->sent_date, $receiverId], [$edited->received_date, $edited->sent_date, (int) $edited->received_employee_id]);
 
-        $this->saveClaim(['serial_number' => $serial, 'received_date' => $this->formatDate('2026-02-03 10:15:00')], $claimId);
+        $this->saveClaim(['serial_number' => $serial], $claimId);
         $reopened = model(Warranty::class)->getInfo($claimId);
         $this->assertSame(['sent', null, null], [$reopened->status, $reopened->received_date, $reopened->received_employee_id]);
     }
@@ -154,8 +154,9 @@ final class WarrantiesControllerTest extends CIUnitTestCase
     {
         $serial   = 'TWO' . uniqid();
         $claimId  = $this->saveClaim(['serial_number' => $serial]);
-        $closedId = $this->saveClaim(['serial_number' => $serial, 'status' => 'rejected']);
+        $closedId = $this->saveClaim(['serial_number' => $serial . 'B', 'status' => 'rejected']);
 
+        $this->assertFalse($this->postClaim(['serial_number' => $serial, 'status' => 'fulfilled'])['success']);
         $result = $this->postClaim(['serial_number' => $serial]);
 
         $this->assertFalse($result['success']);
@@ -178,6 +179,9 @@ final class WarrantiesControllerTest extends CIUnitTestCase
             ['additional_cost' => '-1'],
             ['additional_cost' => 'abc'],
             ['sent_date' => 'tomorrow'],
+            ['sent_date' => $this->formatDate('+2 days')],
+            ['received_date' => $this->formatDate('2026-02-03 10:15:00')],
+            ['customer_name' => 'Nobody Known'],
             ['status' => 'fulfilled', 'received_date' => 'x'],
         ] as $fields) {
             $this->assertFalse($this->postClaim($fields + ['serial_number' => $serial])['success'], json_encode($fields));

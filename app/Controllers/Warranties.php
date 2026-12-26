@@ -112,7 +112,10 @@ class Warranties extends Secure_Controller
                 'supplier_id'   => $sale->supplier_id,
                 'supplier_name' => $this->plainName($sale->supplier_name),
             ],
-            'open_claim' => $openClaim === null ? null : ['warranty_id' => $openClaim->warranty_id],
+            'open_claim' => $openClaim === null ? null : [
+                'warranty_id' => $openClaim->warranty_id,
+                'message'     => $this->openClaimMessage($openClaim),
+            ],
         ]);
     }
 
@@ -151,17 +154,32 @@ class Warranties extends Secure_Controller
             return $this->saveFailure(lang('Warranties.date_invalid'), $warrantyId);
         }
 
-        $openClaim = $isOpen ? $this->warranty->getOpenBySerial($serialNumber, $warrantyId) : null;
+        // The date filter of the list ends today, so a later claim could not be found again
+        if ($sentDate > date('Y-m-d 23:59:59')) {
+            return $this->saveFailure(lang('Warranties.sent_date_future'), $warrantyId);
+        }
+
+        if ($isOpen && trim((string) $this->request->getPost('received_date')) !== '') {
+            return $this->saveFailure(lang('Warranties.received_needs_status'), $warrantyId);
+        }
+
+        $customerId = (int) $this->request->getPost('customer_id');
+        $hasCustomer = $customerId > 0 && model(Customer::class)->exists($customerId);
+
+        if (!$hasCustomer && trim((string) $this->request->getPost('customer_name')) !== '') {
+            return $this->saveFailure(lang('Warranties.customer_unknown'), $warrantyId);
+        }
+
+        $openClaim = $isOpen || $isNew ? $this->warranty->getOpenBySerial($serialNumber, $warrantyId) : null;
 
         if ($openClaim !== null) {
-            return $this->saveFailure(lang('Warranties.error_open_exists', ['warranty_id' => (string) $openClaim->warranty_id]), $warrantyId);
+            return $this->saveFailure($this->openClaimMessage($openClaim), $warrantyId);
         }
 
         $employeeId = (int) $this->session->get('person_id');
-        $customerId = (int) $this->request->getPost('customer_id');
         $claim = $this->claimedItem($stored) + [
             'serial_number'     => $serialNumber,
-            'customer_id'       => $customerId > 0 && model(Customer::class)->exists($customerId) ? $customerId : null,
+            'customer_id'       => $hasCustomer ? $customerId : null,
             'sale_id'           => (int) $this->request->getPost('sale_id') ?: null,
             'supplier_id'       => $supplierId,
             'sent_date'         => $sentDate,
@@ -262,6 +280,11 @@ class Warranties extends Secure_Controller
             ?: DateTime::createFromFormat('!' . $this->config['dateformat'], trim($date));
 
         return $parsed === false ? false : $parsed->format('Y-m-d H:i:s');
+    }
+
+    private function openClaimMessage(object $openClaim): string
+    {
+        return lang('Warranties.error_open_exists', ['warranty_id' => (string) $openClaim->warranty_id]);
     }
 
     private function saveFailure(string $message, int $warrantyId): ResponseInterface

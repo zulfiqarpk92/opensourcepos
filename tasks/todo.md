@@ -731,7 +731,11 @@ An employee with only the Warranties grant gets no item, customer or supplier su
 Checked in a browser: scan, create, receive, filter, second scan, delete.
 
 ## Checkpoint 6
-- [ ] All tests pass; both modules work for admin and are hidden from an employee without grants
+- [x] All tests pass; both modules work for admin and are hidden from an employee without grants
+
+**Notes:** Checked in a browser and by an independent review; its findings are fixed: a second lookup replaces what the first filled in, a new claim is
+refused while another is open for the serial, Enter in a text box no longer submits the claim, a typed but unknown customer, a received date without a
+return status and a future sent date give an error, labor texts are stored as typed, and removing a labor transaction refreshes the list.
 
 ---
 

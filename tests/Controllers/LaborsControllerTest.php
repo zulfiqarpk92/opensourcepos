@@ -86,8 +86,10 @@ final class LaborsControllerTest extends CIUnitTestCase
         $this->assertStringStartsNotWith('2000', $created->created_at);
 
         $this->loginWithGrant('labors');
-        $this->assertTrue($this->postJson("/labors/save/{$result['id']}", ['first_name' => "O'Brien", 'city' => 'Lahore'])['success']);
+        $this->assertTrue($this->postJson("/labors/save/{$result['id']}", ['first_name' => "O'Brien", 'city' => 'Lahore', 'comments' => 'Tiles & paint'])['success']);
         $updated = model(Labor::class)->getInfo((int) $result['id']);
+        $this->assertSame(["O'Brien", 'Tiles & paint'], [$updated->first_name, $updated->comments]);
+        $this->assertGreaterThan(0, $this->getJson('/labors/search', ['search' => "O'Brien"])['total']);
         $this->assertSame([$created->created_at, (string) $this->employeeId, 'Lahore'], [$updated->created_at, (string) $updated->employee_id, $updated->city]);
     }
 

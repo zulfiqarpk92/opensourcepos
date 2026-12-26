@@ -88,14 +88,14 @@ class Labors extends Persons
     public function postSave(int $laborId = NEW_ENTRY): ResponseInterface
     {
         $personData = [
-            'first_name' => $this->nameize(trim((string) $this->request->getPost('first_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS))),
-            'last_name'  => $this->nameize(trim((string) $this->request->getPost('last_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS))),
+            'first_name' => $this->nameize(trim((string) $this->request->getPost('first_name'))),
+            'last_name'  => $this->nameize(trim((string) $this->request->getPost('last_name'))),
             'gender'     => $this->request->getPost('gender', FILTER_SANITIZE_NUMBER_INT),
             'email'      => strtolower((string) $this->request->getPost('email', FILTER_SANITIZE_EMAIL)),
         ];
 
         foreach (['phone_number', 'address_1', 'address_2', 'city', 'state', 'zip', 'country', 'comments'] as $field) {
-            $personData[$field] = (string) $this->request->getPost($field, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+            $personData[$field] = (string) $this->request->getPost($field);
         }
 
         $isNew     = $laborId === NEW_ENTRY;

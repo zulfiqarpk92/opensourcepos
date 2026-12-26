@@ -103,6 +103,7 @@ $is_saved = (int) $person_info->person_id > 0;
 
                     if (response.success) {
                         showLedger(response);
+                        table_support.refresh();
                     }
                 }, 'json');
             }
