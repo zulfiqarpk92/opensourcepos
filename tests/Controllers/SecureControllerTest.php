@@ -41,7 +41,7 @@ class SecureControllerTest extends CIUnitTestCase
 
         $this->assertSame(['sales/manage', 'sales'], array_column($subMenus['sales'], 'url'));
         $this->assertSame(['receivings/manage', 'receivings'], array_column($subMenus['receivings'], 'url'));
-        $this->assertSame([lang('Common.module_list', ['module' => lang('Module.sales')]), lang('Common.create_new')], array_column($subMenus['sales'], 'label'));
+        $this->assertSame(['Common.module_list', 'Common.create_new'], array_column($subMenus['sales'], 'label'));
         $this->assertSame([], $subMenus['items']);
     }
 
@@ -58,6 +58,15 @@ class SecureControllerTest extends CIUnitTestCase
         $this->subMenusFor(['sales', 'reports_sales']);
 
         $this->assertMatchesRegularExpression('~class="menu-icon dropdown-toggle" data-toggle="dropdown".*<ul class="dropdown-menu">.*/sales/manage"~s', view('partial/header'));
+    }
+
+    public function testConstruct_ShowsSubMenuInShopLanguage(): void
+    {
+        service('language')->setLocale('ar-EG');
+        $this->subMenusFor(['sales', 'reports_sales']);
+        service('language')->setLocale('en');
+
+        $this->assertMatchesRegularExpression('~/sales/manage">Sales List</a>~', view('partial/header'));
     }
 
     public function testGetConfig_IsNotDefinedOnSecureController(): void

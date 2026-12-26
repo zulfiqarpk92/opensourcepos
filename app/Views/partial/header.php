@@ -104,7 +104,7 @@ $request = Services::request();
                                 <?php if ($subMenu !== []): ?>
                                     <ul class="dropdown-menu">
                                         <?php foreach ($subMenu as $entry): ?>
-                                            <li><a href="<?= base_url($entry['url']) ?>"><?= esc($entry['label']) ?></a></li>
+                                            <li><a href="<?= base_url($entry['url']) ?>"><?= esc(lang($entry['label'], ['module' => lang("Module.$module->module_id")])) ?></a></li>
                                         <?php endforeach; ?>
                                     </ul>
                                 <?php endif; ?>

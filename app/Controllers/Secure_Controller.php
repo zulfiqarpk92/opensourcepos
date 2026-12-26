@@ -74,6 +74,7 @@ class Secure_Controller extends BaseController
 
     /**
      * The lists of sales and receivings need their report grant. Without it the menu item stays a plain link.
+     * Labels are language keys: this runs before the shop's language is set.
      *
      * @return list<array{url: string, label: string}>
      */
@@ -84,8 +85,8 @@ class Secure_Controller extends BaseController
         }
 
         return [
-            ['url' => "{$moduleId}/manage", 'label' => lang('Common.module_list', ['module' => lang("Module.{$moduleId}")])],
-            ['url' => $moduleId, 'label' => lang('Common.create_new')],
+            ['url' => "{$moduleId}/manage", 'label' => 'Common.module_list'],
+            ['url' => $moduleId, 'label' => 'Common.create_new'],
         ];
     }
 
