@@ -379,7 +379,7 @@ function get_customer_manage_table_headers(): string
         $headers[] = ['messages' => '', 'sortable' => false];
     }
 
-    $headers[] = ['add_payment' => '', 'sortable' => false];
+    $headers[] = ['add_payment' => '', 'sortable' => false, 'escape' => false];
 
     return transform_headers($headers);
 }
@@ -461,7 +461,7 @@ function get_suppliers_manage_table_headers(): string
         $headers[] = ['messages' => ''];
     }
 
-    $headers[] = ['add_payment' => '', 'sortable' => false];
+    $headers[] = ['add_payment' => '', 'sortable' => false, 'escape' => false];
 
     return transform_headers($headers);
 }
