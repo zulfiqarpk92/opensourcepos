@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'add_payment'                  => '',
     'amount_due'                   => '',
     'cancel_receiving'             => 'Cancelar',
     'cannot_be_deleted'            => 'Recebimento(s) não pode ser excluído.',
@@ -32,6 +33,11 @@ return [
     'no_receivings_to_display'     => '',
     'not_authorized'               => '',
     'one_or_multiple'              => 'recebimento(s)',
+    'payment_added'                => '',
+    'payment_exceeds_balance'      => '',
+    'payment_failed'               => '',
+    'payment_needs_supplier'       => '',
+    'payment_not_due'              => '',
     'payment_type'                 => '',
     'print_after_sale'             => 'Imprimir ao concluir',
     'quantity'                     => 'Qtde.',

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'add_payment'                  => '',
     'amount_due'                   => '',
     'cancel_receiving'             => 'لغو',
     'cannot_be_deleted'            => 'دریافت (ها) حذف نشد.',
@@ -32,6 +33,11 @@ return [
     'no_receivings_to_display'     => '',
     'not_authorized'               => '',
     'one_or_multiple'              => 'دریافت (ها)',
+    'payment_added'                => '',
+    'payment_exceeds_balance'      => '',
+    'payment_failed'               => '',
+    'payment_needs_supplier'       => '',
+    'payment_not_due'              => '',
     'payment_type'                 => '',
     'print_after_sale'             => 'چاپ بعد از فروش',
     'quantity'                     => 'کمی',

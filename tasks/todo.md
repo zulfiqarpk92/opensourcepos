@@ -491,20 +491,28 @@ edit mode, with a notice, until Finish or Cancel (the fork dropped the ID on rel
 its supplier payments; receiving-level payment dialog; cash refund.
 
 **Acceptance criteria:**
-- [ ] After deleting a receiving, stock and supplier balance are as they were before it
-- [ ] A payment can be added from the receiving (stored in `suppliers_payments` with `receiving_id`)
-- [ ] A cash refund is recorded and shows in cash reports
+- [x] After deleting a receiving, stock and supplier balance are as they were before it
+- [x] A payment can be added from the receiving (stored in `suppliers_payments` with `receiving_id`)
+- [x] A cash refund is recorded: returning goods to a supplier for cash saves the money as a negative supplier payment linked to the
+  receiving (owner decision, 26 Dec 2026)
+- [ ] The cash refund shows in cash reports. No cash report exists before T34, so this part is checked there
 
 **Verification:**
-- [ ] `ReceivingsControllerTest`: `testPostDelete_RestoresStockAndRemovesPayments`, `testPostAddPayment_LinksReceiving`
-- [ ] SV
+- [x] `ReceivingsControllerTest`: `testPostDelete_RestoresStockAndRemovesPayments`, `testPostAddPayment_LinksReceiving`
+- [x] SV. Full suite 26 Dec 2026: 5511 tests, 9176 assertions, 0 failures.
+
+**Notes:** deleting does not put the item's old cost or retail price back. Cash paid on a receiving without a supplier is not stored,
+because a supplier payment needs a supplier. A payment cannot exceed the balance; paying a Due receiving in full sets it to Cash. When a
+receiving's supplier is corrected, its payments move to the new supplier.
 
 **Dependencies:** T16, T22
 **Files likely touched:** `app/Controllers/Receivings.php`, `app/Models/Receiving.php`, `app/Views/receivings/add_payment.php`, `app/Language/en/Receivings.php`
 **Estimated scope:** M
 
 ## Checkpoint 4
-- [ ] All tests pass. Manual: create, edit, add payment, delete a receiving; stock, cost price and supplier balance are correct at each step
+- [x] All tests pass. Manual: create, edit, add payment, delete a receiving; stock, cost price and supplier balance are correct at each step
+  (26 Dec 2026, over HTTP on :8080, plus the list, payment dialog, edit and date field in a browser)
+- [ ] Owner go for T24
 
 ---
 
@@ -704,7 +712,8 @@ The source method names are in `rayyancctv:application/controllers/Reports.php`.
 **Description:** Commits `0f287faee`, `2b8a71890`, `49918ef09`, `41654931b`, `84762fbfa`. Source `Cash_in_hand.php`, `views/reports/balance_sheet.php`, `Reports::balance_sheet()`.
 
 **Acceptance criteria:**
-- [ ] The balance sheet shows cash in hand and net profit for a date range; deleted expenses excluded; cash refunds included
+- [ ] The balance sheet shows cash in hand and net profit for a date range; deleted expenses excluded; cash refunds included,
+  both customer refunds and money back from suppliers (negative `suppliers_payments`, T23)
 - [ ] Totals equal the fork's on the rehearsal DB
 
 **Verification:**

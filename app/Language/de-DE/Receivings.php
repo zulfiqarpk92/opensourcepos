@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'add_payment'                  => '',
     'amount_due'                   => '',
     'cancel_receiving'             => 'Abbrechen',
     'cannot_be_deleted'            => 'Eingangsbestellung(en) konnten nicht gelöscht werden.',
@@ -32,6 +33,11 @@ return [
     'no_receivings_to_display'     => '',
     'not_authorized'               => '',
     'one_or_multiple'              => 'Wareneingäng(e)',
+    'payment_added'                => '',
+    'payment_exceeds_balance'      => '',
+    'payment_failed'               => '',
+    'payment_needs_supplier'       => '',
+    'payment_not_due'              => '',
     'payment_type'                 => '',
     'print_after_sale'             => 'Drucke Bon nach Verkauf',
     'quantity'                     => 'Menge',

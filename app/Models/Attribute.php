@@ -803,6 +803,11 @@ class Attribute extends Model
         $builder->ignore(true)->setQueryAsData(new RawSql($query), null, 'item_id, definition_id, attribute_id, ' . $saleReceivingFk)->insertBatch();
     }
 
+    public function deleteReceivingLinks(int $receivingId): bool
+    {
+        return $this->db->table('attribute_links')->where('receiving_id', $receivingId)->delete();
+    }
+
     /**
      * Gets search suggestions (attribute values) for a specific attribute definition given a search term and definition_id
      */

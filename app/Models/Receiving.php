@@ -141,7 +141,7 @@ class Receiving extends Model
     private function selectListColumns(BaseBuilder $builder): BaseBuilder
     {
         return $builder
-            ->select('receivings.receiving_id, receivings.receiving_time, receivings.payment_type, receivings.reference')
+            ->select('receivings.receiving_id, receivings.supplier_id, receivings.receiving_time, receivings.payment_type, receivings.reference')
             ->select('receivings.comment AS comments, suppliers.company_name AS supplier')
             ->select('item_totals.quantity, item_totals.total_amount', false)
             ->select('ROUND(item_totals.total_amount - IFNULL(payment_totals.total_payment, 0), ' . totals_decimals() . ') AS balance', false);
@@ -432,71 +432,19 @@ class Receiving extends Model
     }
 
     /**
-     * @throws ReflectionException
-     */
-    public function delete_list(array $receiving_ids, int $employeeId, bool $updateInventory = true): bool
-    {
-        $success = true;
-
-        // Start a transaction to assure data integrity
-        $this->db->transStart();
-
-        foreach ($receiving_ids as $receivingId) {
-            $success &= $this->delete_value($receivingId, $employeeId, $updateInventory);
-        }
-
-        // Execute transaction
-        $this->db->transComplete();
-
-        $success &= $this->db->transStatus();
-
-        return $success;
-    }
-
-    /**
+     * Takes the stock back and deletes the receiving with its lines. Callers run it inside a transaction on this model's
+     * connection, after deleting the receiving's payments and attribute links, and roll back when it returns false.
+     *
      * @throws ReflectionException
      */
     public function delete_value(int $receivingId, int $employeeId, bool $updateInventory = true): bool
     {
-        // Start a transaction to assure data integrity
-        $this->db->transStart();
-
-        if ($updateInventory) {
-            $items = $this->get_receiving_items($receivingId)->getResultArray();
-
-            $inventory = model('Inventory');
-            $itemQuantity = model(Item_quantity::class);
-
-            foreach ($items as $item) {
-                // Create query to update inventory tracking
-                $invData = [
-                    'trans_date'      => date('Y-m-d H:i:s'),
-                    'trans_items'     => $item['item_id'],
-                    'trans_user'      => $employeeId,
-                    'trans_comment'   => 'Deleting receiving ' . $receivingId,
-                    'trans_location'  => $item['item_location'],
-                    'trans_inventory' => $item['quantity_purchased'] * (-$item['receiving_quantity']),
-                ];
-                // Update inventory
-                $inventory->insert($invData, false);
-
-                // Update quantities
-                $itemQuantity->changeQuantity($item['item_id'], $item['item_location'], $item['quantity_purchased'] * (-$item['receiving_quantity']));
-            }
+        if ($updateInventory && !$this->reverseStock($this->get_receiving_items($receivingId)->getResultArray(), $employeeId)) {
+            return false;
         }
 
-        // Delete all items
-        $builder = $this->db->table('receivings_items');
-        $builder->delete(['receiving_id' => $receivingId]);
-
-        // Delete sale itself
-        $builder = $this->db->table('receivings');
-        $builder->delete(['receiving_id' => $receivingId]);
-
-        // Execute transaction
-        $this->db->transComplete();
-
-        return $this->db->transStatus();
+        return $this->db->table('receivings_items')->where('receiving_id', $receivingId)->delete()
+            && $this->db->table('receivings')->where('receiving_id', $receivingId)->delete();
     }
 
     public function get_receiving_items(int $receivingId): ResultInterface

@@ -201,6 +201,7 @@ function receivingHeaders(): array
 function getReceivingsManageTableHeaders(): string
 {
     $headers   = receivingHeaders();
+    $headers[] = ['addpay' => '', 'sortable' => false, 'escape' => false];
     $headers[] = ['receipt' => '', 'sortable' => false, 'escape' => false];
     $headers[] = ['fulledit' => '', 'sortable' => false, 'escape' => false];
 
@@ -209,6 +210,8 @@ function getReceivingsManageTableHeaders(): string
 
 function getReceivingDataRow(object $receiving): array
 {
+    $canAddPayment = $receiving->payment_type === lang('Sales.due') && (float) $receiving->balance > 0.0 && (int) $receiving->supplier_id > 0;
+
     return [
         'receiving_id'   => $receiving->receiving_id,
         'receiving_time' => to_datetime(strtotime($receiving->receiving_time)),
@@ -219,6 +222,15 @@ function getReceivingDataRow(object $receiving): array
         'payment_type'   => $receiving->payment_type,
         'comments'       => $receiving->comments,
         'reference'      => $receiving->reference,
+        'addpay'         => !$canAddPayment ? '' : anchor(
+            "receivings/addPayment/{$receiving->receiving_id}",
+            '<span class="glyphicon glyphicon-plus"></span>',
+            [
+                'class'           => 'modal-dlg print_hide',
+                'data-btn-submit' => lang('Common.submit'),
+                'title'           => lang('Receivings.add_payment'),
+            ],
+        ),
         'receipt'        => anchor(
             "receivings/receipt/{$receiving->receiving_id}",
             '<span class="glyphicon glyphicon-usd"></span>',

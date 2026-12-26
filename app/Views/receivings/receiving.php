@@ -17,6 +17,7 @@
  * @var array $payment_options
  * @var string $selected_payment_type
  * @var int $receiving_id
+ * @var string $paid_amount
  * @var string $receiving_date
  * @var array $config
  */
@@ -39,7 +40,7 @@ if (isset($success)) {
 ?>
 
 <?php if ($receiving_id !== NEW_ENTRY) { ?>
-    <div class="alert alert-info" id="editing_receiving"><?= esc(lang('Receivings.editing_receiving', ['receiving' => 'RECV ' . $receiving_id])) ?></div>
+    <div class="alert alert-info" id="editing_receiving"><?= esc(lang('Receivings.editing_receiving', ['receiving' => 'RECV ' . $receiving_id, 'paid' => to_currency($paid_amount)])) ?></div>
 <?php } ?>
 
 <div id="register_wrapper">

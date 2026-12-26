@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'add_payment'                  => '',
     'amount_due'                   => '',
     'cancel_receiving'             => 'Annuleren',
     'cannot_be_deleted'            => 'Levering(en) verwijderen mislukt.',
@@ -32,6 +33,11 @@ return [
     'no_receivings_to_display'     => '',
     'not_authorized'               => '',
     'one_or_multiple'              => 'levering(en)',
+    'payment_added'                => '',
+    'payment_exceeds_balance'      => '',
+    'payment_failed'               => '',
+    'payment_needs_supplier'       => '',
+    'payment_not_due'              => '',
     'payment_type'                 => '',
     'print_after_sale'             => 'Afdrukken na verkoop',
     'quantity'                     => 'Aantal',

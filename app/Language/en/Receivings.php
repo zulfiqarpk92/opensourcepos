@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'add_payment'                  => 'Add Payment',
     'amount_due'                   => '',
     'cancel_receiving'             => 'Cancel',
     'cannot_be_deleted'            => 'Receiving(s) delete failed.',
@@ -19,7 +20,7 @@ return [
     'discount'                     => 'Discount',
     'edit'                         => 'Edit',
     'edit_sale'                    => 'Edit Receiving',
-    'editing_receiving'            => 'You are editing {receiving}. Finish saves your changes. Cancel leaves it as it was.',
+    'editing_receiving'            => 'You are editing {receiving} (already paid: {paid}). Finish saves your changes. Cancel leaves it as it was.',
     'employee'                     => 'Employee',
     'error_editing_item'           => 'Item edit failed.',
     'error_requisition'            => 'Unable to move Inventory from or to the same Stock Location.',
@@ -32,6 +33,11 @@ return [
     'no_receivings_to_display'     => 'No Receivings to display.',
     'not_authorized'               => 'This action is not authorized.',
     'one_or_multiple'              => 'receiving(s)',
+    'payment_added'                => 'Payment record added for {receiving}.',
+    'payment_exceeds_balance'      => 'Payment amount must be less than or equal to {balance}.',
+    'payment_failed'               => 'Payment record failed for {receiving}.',
+    'payment_needs_supplier'       => 'Select a supplier on this receiving before adding a payment.',
+    'payment_not_due'              => 'This receiving has no balance to pay.',
     'payment_type'                 => 'Payment Type',
     'print_after_sale'             => 'Print After Sale',
     'quantity'                     => 'Qty.',

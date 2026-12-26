@@ -34,6 +34,21 @@ class Supplier_payment extends Model
         return $this->db->table('suppliers_payments')->where('supplier_payment_id', $paymentId)->delete();
     }
 
+    public function deleteByReceiving(int $receivingId): bool
+    {
+        return $this->db->table('suppliers_payments')->where('receiving_id', $receivingId)->delete();
+    }
+
+    /**
+     * Keeps the payments of a receiving with its supplier when that supplier is corrected.
+     */
+    public function moveReceivingPayments(int $receivingId, int $supplierId): bool
+    {
+        return $this->db->table('suppliers_payments')
+            ->where('receiving_id', $receivingId)
+            ->update(['supplier_id' => $supplierId]);
+    }
+
     public function getPayment(int $paymentId): ?array
     {
         $row = $this->db->table('suppliers_payments')

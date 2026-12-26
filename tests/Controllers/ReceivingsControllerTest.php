@@ -7,6 +7,7 @@ namespace Tests\Controllers;
 use App\Models\Inventory;
 use App\Models\Receiving;
 use App\Models\Stock_location;
+use App\Models\Supplier_payment;
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Test\CIUnitTestCase;
@@ -463,6 +464,232 @@ class ReceivingsControllerTest extends CIUnitTestCase
         $this->assertSame([lang('Sales.cash'), '2026-02-04 10:00:00'], [$receiving['payment_type'], $receiving['receiving_time']]);
     }
 
+    public function testPostDelete_RestoresStockAndRemovesPayments(): void
+    {
+        $this->loginAsReceivingsManager();
+        [$supplierId] = $this->createSupplier();
+        $itemId       = $this->createItem(['receiving_quantity' => '10'], '5');
+        $service      = $this->createItem(['stock_type' => HAS_NO_STOCK], '0');
+        $db           = Database::connect();
+        $db->table('suppliers_payments')->insert(['supplier_id' => $supplierId, 'receiving_id' => 0, 'amount_tendered' => '7.00', 'payment_date' => '2026-01-01 10:00:00']);
+        $definitionId = $this->createItemAttribute($itemId);
+        $before       = $this->supplierBalance($supplierId);
+
+        $this->step('/receivings/selectSupplier', ['supplier' => (string) $supplierId]);
+        $this->step('/receivings/add', ['item' => (string) $service]);
+        $this->step('/receivings/add', ['item' => (string) $itemId]);
+        $receivingId = $this->complete(['amount_tendered' => '60']);
+        $this->assertSame(15.0, $this->stock($itemId));
+        $this->assertSame($before + 110.0 - 60.0, $this->supplierBalance($supplierId));
+        $this->assertSame(1, $db->table('attribute_links')->where('receiving_id', $receivingId)->countAllResults());
+
+        // A pack size of 0 is stored for older lines and counts as single units
+        $db->table('receivings_items')->where(['receiving_id' => $receivingId, 'item_id' => $itemId])->update(['receiving_quantity' => 0, 'quantity_purchased' => 10]);
+        $response = $this->post('/receivings/delete', ['ids' => [(string) $receivingId, (string) $receivingId]]);
+
+        $this->assertTrue(json_decode($response->getJSON(), true)['success']);
+        $this->assertSame(5.0, $this->stock($itemId));
+        $this->assertSame($before, $this->supplierBalance($supplierId));
+        $this->assertSame(['-10.000', "Deleting receiving {$receivingId}", 'receiving', $receivingId], $this->inventoryRows($itemId)[1]);
+        $this->assertSame([], $this->inventoryRows($service));
+
+        foreach (['receivings', 'receivings_items', 'suppliers_payments', 'attribute_links'] as $table) {
+            $this->assertSame(0, $db->table($table)->where('receiving_id', $receivingId)->countAllResults(), $table);
+        }
+        $this->assertSame(1, $db->table('attribute_links')->where(['item_id' => $itemId, 'definition_id' => $definitionId])->countAllResults());
+        $this->assertSame(1, $db->table('suppliers_payments')->where('supplier_id', $supplierId)->countAllResults());
+    }
+
+    public function testPostDelete_RollsBackEveryReceivingWhenOneFails(): void
+    {
+        $this->loginAsReceivingsManager();
+        [$supplierId] = $this->createSupplier();
+        $itemId       = $this->createItem([], '5');
+        $this->step('/receivings/selectSupplier', ['supplier' => (string) $supplierId]);
+        $first  = $this->receive($itemId, '2', '10.00', '1', ['amount_tendered' => '20']);
+        $second = $this->receive($itemId, '3', '10.00');
+
+        Factories::injectMock('models', Inventory::class, new class () extends Inventory {
+            private int $inserts = 0;
+
+            public function insert($row = null, bool $returnID = true)
+            {
+                return ++$this->inserts > 1 ? false : parent::insert($row, $returnID);
+            }
+        });
+        $response = $this->post('/receivings/delete', ['ids' => [(string) $first, (string) $second]]);
+
+        $this->assertFalse(json_decode($response->getJSON(), true)['success']);
+        $this->assertSame(10.0, $this->stock($itemId));
+        $this->assertSame(1, Database::connect()->table('suppliers_payments')->where('receiving_id', $first)->countAllResults());
+        $this->assertSame(2, Database::connect()->table('receivings')->whereIn('receiving_id', [$first, $second])->countAllResults());
+    }
+
+    public function testPostDelete_RejectsMissingIdsAndForeignLocations(): void
+    {
+        $this->loginAsReceivingsManager();
+        $this->assertFalse(json_decode($this->post('/receivings/delete')->getJSON(), true)['success']);
+
+        $receivingId = $this->receive($this->createItem([], '5'), '2', '10.00');
+        $location    = ['location_name' => 'RecvOther_' . bin2hex(random_bytes(8)), 'deleted' => 0];
+        $this->assertTrue($this->stock_location->saveValue($location, NEW_ENTRY));
+        $this->loginAsReceivingsEmployee($this->createEmployee(grants: [
+            ['permission_id' => 'receivings', 'menu_group' => 'home'],
+            ['permission_id' => 'receivings_' . $location['location_name'], 'menu_group' => '--'],
+            ['permission_id' => 'reports_receivings', 'menu_group' => '--'],
+        ]));
+
+        $this->post("/receivings/delete/{$receivingId}")->assertStatus(403);
+        $this->assertSame(1, Database::connect()->table('receivings')->where('receiving_id', $receivingId)->countAllResults());
+    }
+
+    public function testPostAddPayment_LinksReceiving(): void
+    {
+        $this->loginAsReceivingsManager();
+        [$supplierId, $company] = $this->createSupplier();
+        $receivingId = $this->createReceiving($supplierId, '2026-03-05 10:00:00', lang('Sales.due'), [
+            ['quantity' => '2.000', 'pack' => '1.000', 'price' => '50.00', 'discount' => '0.00', 'type' => FIXED],
+        ]);
+        $this->assertStringContainsString("receivings/addPayment/{$receivingId}", $this->listRow($receivingId)['addpay']);
+        $dialog = $this->get("/receivings/addPayment/{$receivingId}");
+        $dialog->assertSee($company);
+        $dialog->assertSee('value="' . to_currency_no_money('100') . '"');
+
+        $payment = ['payment_date' => to_datetime(strtotime('2026-03-06 11:00:00')), 'reference' => 'CHQ-9'];
+        $this->assertTrue($this->addPayment($receivingId, $payment + ['amount_tendered' => '30'])['success']);
+        $stored = Database::connect()->table('suppliers_payments')->where('receiving_id', $receivingId)->get()->getRowArray();
+        $this->assertSame([(string) $supplierId, '30.00', '2026-03-06 11:00:00', 'CHQ-9'], [$stored['supplier_id'], $stored['amount_tendered'], $stored['payment_date'], $stored['reference']]);
+        $this->assertSame([to_currency('70'), lang('Sales.due')], [$this->listRow($receivingId)['balance'], $this->listRow($receivingId)['payment_type']]);
+
+        $this->assertTrue($this->addPayment($receivingId, $payment + ['amount_tendered' => '70'])['success']);
+        $row = $this->listRow($receivingId);
+        $this->assertSame([to_currency('0'), lang('Sales.cash'), ''], [$row['balance'], $row['payment_type'], $row['addpay']]);
+        $this->assertSame(0.0, $this->supplierBalance($supplierId));
+        $this->get("/receivings/addPayment/{$receivingId}")->assertSee(lang('Receivings.payment_not_due'));
+    }
+
+    public function testPostAddPayment_RejectsInvalidPayments(): void
+    {
+        $this->loginAsReceivingsManager();
+        [$supplierId] = $this->createSupplier();
+        $line         = [['quantity' => '1.000', 'pack' => '1.000', 'price' => '50.00', 'discount' => '0.00', 'type' => FIXED]];
+        $receivingId  = $this->createReceiving($supplierId, '2026-03-05 10:00:00', lang('Sales.due'), $line);
+        $date         = to_datetime(time());
+
+        $this->assertStringContainsString(to_currency('50'), $this->addPayment($receivingId, ['amount_tendered' => '50.01', 'payment_date' => $date])['message']);
+
+        foreach (['0', '-5', 'abc', ''] as $amount) {
+            $this->assertFalse($this->addPayment($receivingId, ['amount_tendered' => $amount, 'payment_date' => $date])['success'], $amount);
+        }
+        $this->assertFalse($this->addPayment($receivingId, ['amount_tendered' => '5', 'payment_date' => 'yesterday-ish'])['success']);
+
+        $db = Database::connect();
+        $db->table('receivings')->where('receiving_id', $receivingId)->update(['supplier_id' => null]);
+        $this->assertSame(lang('Receivings.payment_needs_supplier'), $this->addPayment($receivingId, ['amount_tendered' => '5', 'payment_date' => $date])['message']);
+        $this->assertSame(0, $db->table('suppliers_payments')->where('receiving_id', $receivingId)->countAllResults());
+        $this->post('/receivings/addPayment/99999999')->assertStatus(404);
+
+        $this->loginAsReceivingsEmployee($this->createEmployee(grants: [
+            ['permission_id' => 'receivings', 'menu_group' => 'home'],
+            ['permission_id' => 'receivings_stock', 'menu_group' => '--'],
+        ]));
+        $this->post("/receivings/addPayment/{$receivingId}")->assertStatus(403);
+    }
+
+    public function testPostComplete_RecordsSupplierRefundForReturn(): void
+    {
+        $this->loginAsReceivingsManager();
+        [$supplierId] = $this->createSupplier();
+        $itemId       = $this->createItem([], '5');
+
+        foreach (['20', '-20'] as $typed) {
+            $this->step('/receivings/selectSupplier', ['supplier' => (string) $supplierId]);
+            $this->step('/receivings/changeMode', ['mode' => 'return']);
+            $receivingId = $this->receive($itemId, '-2', '10.00', '1', ['amount_tendered' => $typed]);
+
+            $this->assertSame(['-20.00'], $this->paymentAmounts($receivingId));
+            $this->assertSame(to_currency('0'), $this->listRow($receivingId)['balance']);
+            $this->assertSame(0.0, $this->supplierBalance($supplierId));
+        }
+        $this->assertSame(1.0, $this->stock($itemId));
+    }
+
+    public function testPostComplete_RecordsOnlyCashPaidToSupplier(): void
+    {
+        $this->loginAsReceivingsManager();
+        [$supplierId] = $this->createSupplier();
+        $itemId       = $this->createItem([], '5');
+
+        $noSupplier = $this->receive($itemId, '1', '10.00', '1', ['amount_tendered' => '10']);
+        $this->assertSame([], $this->paymentAmounts($noSupplier));
+
+        $this->step('/receivings/selectSupplier', ['supplier' => (string) $supplierId]);
+        $cash = $this->receive($itemId, '1', '10.00', '1', ['amount_tendered' => '4', 'receiving_date' => '2026-01-20']);
+        $this->assertSame(['4.00'], $this->paymentAmounts($cash));
+        $paidAt = Database::connect()->table('suppliers_payments')->where('receiving_id', $cash)->get()->getRow()->payment_date;
+        $this->assertStringStartsWith('2026-01-20 ', $paidAt);
+
+        $this->step('/receivings/selectSupplier', ['supplier' => (string) $supplierId]);
+        $due = $this->receive($itemId, '1', '10.00', '1', ['amount_tendered' => '4', 'payment_type' => lang('Sales.due')]);
+        $this->assertSame([], $this->paymentAmounts($due));
+
+        $this->step('/receivings/add', ['item' => (string) $itemId]);
+        $this->step('/receivings/complete', ['payment_type' => lang('Sales.cash'), 'amount_tendered' => '-4'])->assertSee(lang('Sales.negative_amount_tendered'));
+        $this->step('/receivings/complete', ['payment_type' => lang('Sales.cash'), 'amount_tendered' => 'abc'])->assertSee(lang('Sales.must_enter_numeric'));
+    }
+
+    public function testPostEdit_MovesPaymentsToCorrectedSupplier(): void
+    {
+        $this->loginAsReceivingsManager();
+        [$wrongId]   = $this->createSupplier();
+        [$rightId]   = $this->createSupplier();
+        $receivingId = $this->createReceiving($wrongId, '2026-03-05 10:00:00', lang('Sales.cash'), [
+            ['quantity' => '1.000', 'pack' => '1.000', 'price' => '50.00', 'discount' => '0.00', 'type' => FIXED],
+        ], ['20.00']);
+
+        $this->step("/receivings/edit/{$receivingId}")->assertSee(to_currency('20'));
+        $this->step('/receivings/selectSupplier', ['supplier' => (string) $rightId]);
+        $this->complete();
+        $this->assertSame([0.0, 30.0], [$this->supplierBalance($wrongId), $this->supplierBalance($rightId)]);
+
+        $this->post("/receivings/save/{$receivingId}", ['supplier_id' => (string) $wrongId, 'comment' => '', 'reference' => '', 'date' => to_datetime(time())]);
+        $this->assertSame([30.0, 0.0], [$this->supplierBalance($wrongId), $this->supplierBalance($rightId)]);
+    }
+
+    private function addPayment(int $receivingId, array $params): array
+    {
+        return json_decode($this->post("/receivings/addPayment/{$receivingId}", $params)->getJSON(), true);
+    }
+
+    private function listRow(int $receivingId): array
+    {
+        return json_decode($this->get("/receivings/row/{$receivingId}")->getJSON(), true);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function paymentAmounts(int $receivingId): array
+    {
+        return array_column(model(Supplier_payment::class)->getByReceiving($receivingId), 'amount_tendered');
+    }
+
+    private function supplierBalance(int $supplierId): float
+    {
+        return (float) model(Receiving::class)->getTotalPurchasesBySupplier($supplierId) - (float) model(Supplier_payment::class)->sumBySupplier($supplierId);
+    }
+
+    private function createItemAttribute(int $itemId): int
+    {
+        $db = Database::connect();
+        $db->table('attribute_definitions')->insert(['definition_name' => 'Colour ' . uniqid(), 'definition_type' => TEXT, 'definition_flags' => 0, 'deleted' => 0]);
+        $definitionId = (int) $db->insertID();
+        $db->table('attribute_values')->insert(['attribute_value' => 'Red ' . uniqid()]);
+        $db->table('attribute_links')->insert(['item_id' => $itemId, 'definition_id' => $definitionId, 'attribute_id' => (int) $db->insertID()]);
+
+        return $definitionId;
+    }
+
     private function editPrice(int $receivingId, string $price): void
     {
         $this->step("/receivings/edit/{$receivingId}");
@@ -491,7 +718,7 @@ class ReceivingsControllerTest extends CIUnitTestCase
         return $response;
     }
 
-    private function receive(int $itemId, string $quantity, string $price, string $pack = '1'): int
+    private function receive(int $itemId, string $quantity, string $price, string $pack = '1', array $completion = []): int
     {
         $this->step('/receivings/add', ['item' => (string) $itemId]);
         $this->step('/receivings/editItem/1', [
@@ -503,7 +730,7 @@ class ReceivingsControllerTest extends CIUnitTestCase
             'description'        => '',
         ]);
 
-        return $this->complete();
+        return $this->complete($completion);
     }
 
     private function complete(array $params = []): int

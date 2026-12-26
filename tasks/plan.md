@@ -159,7 +159,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 - [x] T20 Receivings list (manage page)
 - [x] T21 Receiving save: cost price update, inventory source, return quantity, temp items
 - [x] T22 Edit a completed receiving + set receiving date
-- [ ] T23 Receiving delete consistency, receiving payments, cash refund
+- [x] T23 Receiving delete consistency, receiving payments, cash refund
 ### Checkpoint 4
 
 ### Phase 5: Sales and expenses

@@ -5,12 +5,14 @@ namespace App\Controllers;
 use App\Libraries\Barcode_lib;
 use App\Libraries\Receiving_lib;
 use App\Libraries\Token_lib;
+use App\Models\Attribute;
 use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\Item_kit;
 use App\Models\Receiving;
 use App\Models\Stock_location;
 use App\Models\Supplier;
+use App\Models\Supplier_payment;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
@@ -27,6 +29,7 @@ class Receivings extends Secure_Controller
     private Receiving $receiving;
     private Stock_location $stock_location;
     private Supplier $supplier;
+    private Supplier_payment $supplierPayment;
     private array $config;
 
     public function __construct()
@@ -43,6 +46,7 @@ class Receivings extends Secure_Controller
         $this->receiving = model(Receiving::class);
         $this->stock_location = model(Stock_location::class);
         $this->supplier = model(Supplier::class);
+        $this->supplierPayment = model(Supplier_payment::class);
         $this->config = config(OSPOS::class)->settings;
     }
 
@@ -425,9 +429,16 @@ class Receivings extends Secure_Controller
         }
 
         $employee_id = $this->employee->get_logged_in_employee_info()->person_id;
-        $receiving_ids = $receiving_id == -1 ? $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT) : [$receiving_id];
+        $receiving_ids = $receiving_id === NEW_ENTRY ? (array) $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT) : [$receiving_id];
+        $receiving_ids = array_values(array_unique(array_filter(array_map('intval', $receiving_ids))));
 
-        if ($this->receiving->delete_list($receiving_ids, $employee_id, $update_inventory)) {
+        foreach ($receiving_ids as $id) {
+            if (!$this->hasLocationAccess($id)) {
+                return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Receivings.not_authorized')]);
+            }
+        }
+
+        if ($receiving_ids !== [] && $this->deleteReceivings($receiving_ids, (int) $employee_id, $update_inventory)) {
             return $this->response->setJSON([
                 'success' => true,
                 'message' => lang('Receivings.successfully_deleted') . ' ' . count($receiving_ids) . ' ' . lang('Receivings.one_or_multiple'),
@@ -436,6 +447,117 @@ class Receivings extends Secure_Controller
         } else {
             return $this->response->setJSON(['success' => false, 'message' => lang('Receivings.cannot_be_deleted')]);
         }
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    private function deleteReceivings(array $receivingIds, int $employeeId, bool $updateInventory): bool
+    {
+        $attribute = model(Attribute::class);
+
+        return $this->inTransaction(function () use ($receivingIds, $employeeId, $updateInventory, $attribute): bool {
+            foreach ($receivingIds as $receivingId) {
+                if (!$this->supplierPayment->deleteByReceiving($receivingId)
+                    || !$attribute->deleteReceivingLinks($receivingId)
+                    || !$this->receiving->delete_value($receivingId, $employeeId, $updateInventory)) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+    }
+
+    /**
+     * Commits only when $writes returns true and no query failed.
+     *
+     * @param callable(): bool $writes
+     */
+    private function inTransaction(callable $writes): bool
+    {
+        $db = $this->receiving->db;
+
+        if (!$db->transBegin()) {
+            return false;
+        }
+
+        if ($writes() && $db->transStatus() && $db->transCommit()) {
+            return true;
+        }
+
+        $db->transRollback();
+
+        return false;
+    }
+
+    /**
+     * Payment dialog for a receiving. Used in app/Views/receivings/manage.php
+     *
+     * @noinspection PhpUnused
+     */
+    public function getAddPayment(int $receivingId): RedirectResponse|string
+    {
+        if (!$this->employee->has_grant('reports_receivings', $this->session->get('person_id'))) {
+            return redirect()->to('no_access/receivings/reports_receivings');
+        }
+
+        return view('receivings/add_payment', ['receiving' => $this->receiving->getListRow($receivingId)]);
+    }
+
+    /**
+     * Records a payment to the supplier of a receiving. Used in app/Views/receivings/add_payment.php
+     *
+     * @noinspection PhpUnused
+     */
+    public function postAddPayment(int $receivingId): ResponseInterface
+    {
+        if (!$this->employee->has_grant('reports_receivings', $this->session->get('person_id'))) {
+            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Receivings.not_authorized')]);
+        }
+
+        $receiving = $this->receiving->getListRow($receivingId);
+
+        if ($receiving === null) {
+            return $this->response->setStatusCode(404)->setJSON([]);
+        }
+
+        $error       = null;
+        $amount      = parse_decimals((string) $this->request->getPost('amount_tendered'));
+        $paymentDate = date_create_from_format(
+            $this->config['dateformat'] . ' ' . $this->config['timeformat'],
+            (string) $this->request->getPost('payment_date'),
+        );
+
+        if ((int) $receiving->supplier_id <= 0) {
+            $error = lang('Receivings.payment_needs_supplier');
+        } elseif ($amount === false || round((float) $amount, 2) <= 0.0 || $paymentDate === false) {
+            $error = lang('Receivings.payment_failed', ['receiving' => "RECV {$receivingId}"]);
+        } elseif (round((float) $amount, 2) > round((float) $receiving->balance, 2)) {
+            $error = lang('Receivings.payment_exceeds_balance', ['balance' => to_currency($receiving->balance)]);
+        }
+
+        if ($error !== null) {
+            return $this->response->setJSON(['success' => false, 'message' => $error, 'id' => $receivingId]);
+        }
+
+        $payment = [
+            'supplier_id'     => (int) $receiving->supplier_id,
+            'receiving_id'    => $receivingId,
+            'amount_tendered' => number_format((float) $amount, 2, '.', ''),
+            'payment_date'    => $paymentDate->format('Y-m-d H:i:s'),
+            'reference'       => $this->request->getPost('reference', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
+        ];
+        $isSettled = $receiving->payment_type === lang('Sales.due') && round((float) $amount, 2) === round((float) $receiving->balance, 2);
+
+        $saved = $this->inTransaction(fn (): bool => $this->supplierPayment->insertPayment($payment) !== false
+            && (!$isSettled || $this->receiving->update($receivingId, ['payment_type' => lang('Sales.cash')])));
+
+        return $this->response->setJSON([
+            'success' => $saved,
+            'message' => lang($saved ? 'Receivings.payment_added' : 'Receivings.payment_failed', ['receiving' => "RECV {$receivingId}"]),
+            'id'      => $receivingId,
+        ]);
     }
 
     /**
@@ -491,8 +613,22 @@ class Receivings extends Secure_Controller
         $data['payment_type'] = $this->request->getPost('payment_type', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $data['show_stock_locations'] = $this->stock_location->showLocations('receivings');
         $data['stock_location'] = $this->receiving_lib->get_stock_source();
-        if ($this->request->getPost('amount_tendered') != null) {
-            $data['amount_tendered'] = parse_decimals($this->request->getPost('amount_tendered'));
+        $amountTendered = (string) $this->request->getPost('amount_tendered');
+
+        if ($amountTendered !== '') {
+            $data['amount_tendered'] = parse_decimals($amountTendered);
+
+            if ($data['amount_tendered'] === false) {
+                return $this->_reload(['error' => lang('Sales.must_enter_numeric')]);
+            }
+
+            // Money for returned goods comes back from the supplier, whichever sign was typed
+            if ((float) $data['total'] < 0.0) {
+                $data['amount_tendered'] = -abs((float) $data['amount_tendered']);
+            } elseif ((float) $data['amount_tendered'] < 0.0) {
+                return $this->_reload(['error' => lang('Sales.negative_amount_tendered')]);
+            }
+
             $data['amount_change'] = to_currency($data['amount_tendered'] - $data['total']);
         }
 
@@ -564,21 +700,38 @@ class Receivings extends Secure_Controller
      */
     private function saveReceiving(array $data, int $supplierId, int $employeeId, int $receivingId, string $receivingTime): int
     {
-        $db = $this->receiving->db;
+        $isNew = $receivingId === NEW_ENTRY;
 
-        if (!$db->transBegin()) {
-            return NEW_ENTRY;
-        }
+        $saved = $this->inTransaction(function () use ($data, $supplierId, $employeeId, $receivingTime, $isNew, &$receivingId): bool {
+            $receivingId = $this->receiving->save_value($data['cart'], $supplierId, $employeeId, $data['comment'], $data['reference'], $data['payment_type'], $receivingId, $receivingTime);
 
-        $receivingId = $this->receiving->save_value($data['cart'], $supplierId, $employeeId, $data['comment'], $data['reference'], $data['payment_type'], $receivingId, $receivingTime);
+            if ($receivingId === NEW_ENTRY) {
+                return false;
+            }
 
-        if ($receivingId !== NEW_ENTRY && $db->transStatus() && $db->transCommit()) {
-            return $receivingId;
-        }
+            if (!$this->supplier->exists($supplierId)) {
+                return true;
+            }
 
-        $db->transRollback();
+            if (!$isNew && !$this->supplierPayment->moveReceivingPayments($receivingId, $supplierId)) {
+                return false;
+            }
 
-        return NEW_ENTRY;
+            $amount = round((float) ($data['amount_tendered'] ?? 0), 2);
+
+            if ($amount === 0.0 || $data['mode'] === 'requisition' || $data['payment_type'] !== lang('Sales.cash')) {
+                return true;
+            }
+
+            return $this->supplierPayment->insertPayment([
+                'supplier_id'     => $supplierId,
+                'receiving_id'    => $receivingId,
+                'amount_tendered' => number_format($amount, 2, '.', ''),
+                'payment_date'    => $isNew ? $receivingTime : date('Y-m-d H:i:s'),
+            ]) !== false;
+        });
+
+        return $saved ? $receivingId : NEW_ENTRY;
     }
 
     /**
@@ -676,6 +829,7 @@ class Receivings extends Secure_Controller
         $data['comment'] = $this->receiving_lib->get_comment();
         $data['reference'] = $this->receiving_lib->get_reference();
         $data['receiving_id'] = $this->receiving_lib->getReceivingId();
+        $data['paid_amount'] = $data['receiving_id'] === NEW_ENTRY ? '0' : $this->supplierPayment->sumByReceiving($data['receiving_id']);
         $data['receiving_date'] = $this->receiving_lib->getReceivingDate() ?: date('Y-m-d');
         $data['selected_payment_type'] = $this->receiving_lib->getPaymentType();
         $data['payment_options'] = $this->paymentOptions($data['selected_payment_type']);
@@ -746,8 +900,13 @@ class Receivings extends Secure_Controller
             $receiving_data['payment_type'] = $paymentType;
         }
 
-        $this->inventory->update('RECV ' . $receiving_id, ['trans_date' => $receiving_time]);
-        if ($this->receiving->update($receiving_id, $receiving_data)) {
+        $supplierId = (int) $receiving_data['supplier_id'];
+
+        $saved = $this->inTransaction(fn (): bool => $this->inventory->update('RECV ' . $receiving_id, ['trans_date' => $receiving_time])
+            && $this->receiving->update($receiving_id, $receiving_data)
+            && ($supplierId <= 0 || $this->supplierPayment->moveReceivingPayments($receiving_id, $supplierId)));
+
+        if ($saved) {
             return $this->response->setJSON([
                 'success' => true,
                 'message' => lang('Receivings.successfully_updated'),

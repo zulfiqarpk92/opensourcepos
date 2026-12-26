@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'add_payment'                  => '',
     'amount_due'                   => 'Importe Adeudado',
     'cancel_receiving'             => 'Cancelar',
     'cannot_be_deleted'            => 'Ingreso(s) no se borraron.',
@@ -32,6 +33,11 @@ return [
     'no_receivings_to_display'     => '',
     'not_authorized'               => 'Esta acción no está autorizada.',
     'one_or_multiple'              => 'Ingreso(s)',
+    'payment_added'                => '',
+    'payment_exceeds_balance'      => '',
+    'payment_failed'               => '',
+    'payment_needs_supplier'       => '',
+    'payment_not_due'              => '',
     'payment_type'                 => '',
     'print_after_sale'             => 'Imprimir recibo después de una venta',
     'quantity'                     => 'Cant.',
