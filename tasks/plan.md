@@ -190,7 +190,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 
 ### Phase 8: UI
 - [x] T41 Mobile layout, CSS, Sales/Receivings "List / New" sub-menu
-- [ ] T42 Date picker simplification
+- [x] T42 Date picker simplification
 ### Checkpoint 8
 
 ### Phase 9: Verification

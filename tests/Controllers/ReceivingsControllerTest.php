@@ -16,6 +16,7 @@ use CodeIgniter\Test\FeatureTestTrait;
 use CodeIgniter\Test\TestResponse;
 use Config\Database;
 use Config\OSPOS;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 
@@ -462,6 +463,25 @@ class ReceivingsControllerTest extends CIUnitTestCase
         $this->assertTrue(json_decode($saved->getJSON(), true)['success']);
         $receiving = Database::connect()->table('receivings')->where('receiving_id', $receivingId)->get()->getRowArray();
         $this->assertSame([lang('Sales.cash'), '2026-02-04 10:00:00'], [$receiving['payment_type'], $receiving['receiving_time']]);
+    }
+
+    #[DataProvider('provideDateFormats')]
+    public function testPostSave_ReadsDateInTheShopFormat(string $dateFormat, string $timeFormat, string $date): void
+    {
+        $this->loginAsReceivingsManager();
+        [$supplierId] = $this->createSupplier();
+        $receivingId  = $this->createReceiving($supplierId, '2026-02-03 09:15:00', lang('Sales.due'), []);
+        config(OSPOS::class)->settings = array_merge(config(OSPOS::class)->settings, ['dateformat' => $dateFormat, 'timeformat' => $timeFormat]);
+
+        $this->post("/receivings/save/{$receivingId}", ['supplier_id' => (string) $supplierId, 'comment' => '', 'reference' => '', 'date' => $date]);
+
+        $this->assertSame('2026-02-04 14:05:30', Database::connect()->table('receivings')->where('receiving_id', $receivingId)->get()->getRow()->receiving_time);
+    }
+
+    public static function provideDateFormats(): iterable
+    {
+        yield 'en, 12 hours' => ['d/m/Y', 'h:i:s A', '04/02/2026 02:05:30 PM'];
+        yield 'de-DE, 24 hours' => ['d.m.Y', 'H:i:s', '04.02.2026 14:05:30'];
     }
 
     public function testPostDelete_RestoresStockAndRemovesPayments(): void

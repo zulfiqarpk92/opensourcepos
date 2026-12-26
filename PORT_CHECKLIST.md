@@ -104,10 +104,10 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/labors/form.php` | app/Views/labors/form.php | T29 | done | Labor form |
 | `application/views/login.php` | app/Views/login.php | T41 | dropped | Login page already works on phones |
 | `application/views/partial/bootstrap_tables_locale.php` | app/Views/partial/bootstrap_tables_locale.php | T28 | done | Labors table locale |
-| `application/views/partial/datepicker_locale.php` | app/Views/partial/datepicker_locale.php | T42 | todo | Sale/receiving date picker |
+| `application/views/partial/datepicker_locale.php` | app/Views/partial/datepicker_locale.php | T42 | done | Sale/receiving date picker |
 | `application/views/partial/daterangepicker.php` | app/Views/partial/daterangepicker.php | T32 | done | Current-month default |
 | `application/views/partial/footer.php` | app/Views/partial/footer.php | T41 | done | Mobile layout |
-| `application/views/partial/header.php` | app/Views/partial/header.php | T41, T42 | todo | T41 sub-menu and viewport done. Remaining: date picker |
+| `application/views/partial/header.php` | app/Views/partial/header.php | T41, T42 | done | T41 sub-menu and viewport done. T42 needs no header change |
 | `application/views/partial/print_receipt.php` | app/Views/partial/print_receipt.php | T26 | done | Hides the table toolbar when printing |
 | `application/views/people/form_basic_info.php` | app/Views/people/form_basic_info.php | T19, T28 | todo | Shared person form fields |
 | `application/views/people/manage.php` | app/Views/people/manage.php | T16, T18, T29 | done | T16 supplier and T18 customer add-payment actions are in tabular_helper. T29 labor list columns done |
@@ -156,7 +156,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `0f287faee` | Add a cash-in-hand report and supplier installment payments so outstanding balances can be tracked. | T16, T34 | done | T16 supplier payment screens done. T34 balance sheet done. Also touched dropped config/index files |
 | `e418d3089` | Fix returning items so receiving quantities are not reduced twice. | T21 | ported | Receiving returns reduce stock once |
 | `6c77bb92a` | Add a database migration for the supplier payment table. | T7 | ported | Supplier payment table migration |
-| `1e36b0dbe` | Simplify the datetime picker used on sale and receiving forms. | T42 | todo | Datetime picker; also touched dropped docker/index files |
+| `1e36b0dbe` | Simplify the datetime picker used on sale and receiving forms. | T42 | done | Datetime picker; also touched dropped docker/index files |
 | `0a2da8852` | Default report date ranges to the current month. | T32 | done | Current-month default report dates |
 | `40181463a` | Commit the compiled public/dist assets used by the shop UI. | T3 | dropped | Compiled public/dist; master builds assets |
 | `f023cd56a` | Update item cost price when a receiving is saved. | T21 | ported | Update item cost price on receiving save |

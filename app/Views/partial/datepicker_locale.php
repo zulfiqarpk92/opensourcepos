@@ -7,25 +7,23 @@ const pickerconfig = function(config) {
     return $.extend({
         format: "<?= $this->data["format"] ?? dateformat_bootstrap($config['dateformat']) . ' ' . dateformat_bootstrap($config['timeformat'])?>",
         <?php
-        $t = $config['timeformat'];
-        $m = $t[strlen($t) - 1];
         if (str_contains($config['timeformat'], 'a') || str_contains($config['timeformat'], 'A')) {
         ?>
             showMeridian: true,
         <?php } else {  ?>
             showMeridian: false,
         <?php } ?>
-        minView: 2,
+        minView: <?= isset($this->data['format']) ? 2 : 0 ?>,
         minuteStep: 1,
         autoclose: true,
         todayBtn: true,
         todayHighlight: true,
         bootcssVer: 3,
         language: "<?= current_language_code() ?>"
-    }, <?php echo isset($config) ?>);
+    }, config);
 };
 
-$.fn.datetimepicker.dates['<?= $config['language'] ?>'] = {
+$.fn.datetimepicker.dates['<?= current_language_code() ?>'] = {
     days: [
         "<?= lang('Calendar.sunday') ?>",
         "<?= lang('Calendar.monday') ?>",

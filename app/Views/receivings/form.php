@@ -82,8 +82,6 @@
     $(document).ready(function() {
         <?= view('partial/datepicker_locale') ?>
 
-        $('#datetime').datetimepicker(pickerconfig);
-
         const fill_value = function(event, ui) {
             event.preventDefault();
             $("input[name='supplier_id']").val(ui.item.value);

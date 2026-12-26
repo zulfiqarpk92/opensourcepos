@@ -16,6 +16,7 @@ use Config\Database;
 use Config\OSPOS;
 use DOMDocument;
 use DOMXPath;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\ItemFixtureTrait;
@@ -2572,6 +2573,25 @@ class SalesControllerTest extends CIUnitTestCase
 
         $this->assertSame(COMPLETED, (int) model(Sale::class)->getSaleStatus($sale['saleId']));
         $this->assertTrue(Services::session()->get('sales_edit_completed'));
+    }
+
+    #[DataProvider('provideDateFormats')]
+    public function testPostSave_ReadsDateInTheShopFormat(string $dateFormat, string $timeFormat, string $date): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $this->loginAs($supervisorId);
+        config(OSPOS::class)->settings = array_merge(config(OSPOS::class)->settings, ['dateformat' => $dateFormat, 'timeformat' => $timeFormat]);
+
+        $this->post('/sales/save/' . $sale['saleId'], ['date' => $date, 'number_of_payments' => '0', 'payment_type_new' => PAYMENT_TYPE_UNASSIGNED, 'payment_amount_new' => '']);
+
+        $this->assertSame('2026-02-04 14:05:30', Database::connect()->table('sales')->where('sale_id', $sale['saleId'])->get()->getRow()->sale_time);
+    }
+
+    public static function provideDateFormats(): iterable
+    {
+        yield 'en, 12 hours' => ['d/m/Y', 'h:i:s A', '04/02/2026 02:05:30 PM'];
+        yield 'de-DE, 24 hours' => ['d.m.Y', 'H:i:s', '04.02.2026 14:05:30'];
     }
 
     public function testPostSave_RejectsMalformedDate(): void

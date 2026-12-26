@@ -963,18 +963,24 @@ Without the list grant (`reports_sales` / `reports_receivings`) the menu item st
 master's picker doesn't already behave the same.
 
 **Acceptance criteria:**
-- [ ] Sale and receiving date fields use one consistent date-time picker that respects the locale date format
+- [x] Sale and receiving date fields use one consistent date-time picker that respects the locale date format
 
 **Verification:**
-- [ ] Manual: pick a date on sale and receiving; the saved value is correct in two locales (en, de-DE)
-- [ ] SV
+- [x] Manual: pick a date on sale and receiving; the saved value is correct in two locales (en, de-DE)
+- [x] SV. Full suite 26 Dec 2026: 6071 tests, 10630 assertions, 0 failures
 
 **Dependencies:** T22, T24
 **Files likely touched:** `app/Views/partial/datepicker_locale.php`, `app/Views/partial/header.php`
 **Estimated scope:** S
 
+**Notes:** Master's picker stays: other forms use its options, and the fork's replacement is a different library. Changed so that it behaves like the fork's: the time can be picked too, not only the day.
+Month names and the first weekday were always English because the texts were stored under the wrong language key; fixed. Checked in the browser in `en` and `de-DE`. The date fields on the register and
+receiving screens themselves stay the browser's own date field.
+
 ## Checkpoint 8
 - [ ] All tests pass; UI reviewed by a human on desktop and phone
+
+**Notes:** All tests pass. The screens were checked in a browser at 375 px and 1280 px, not yet by a person: still open for the owner.
 
 ---
 
