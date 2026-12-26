@@ -685,7 +685,7 @@ class Sales extends Secure_Controller
         $quantity = ($mode == 'return') ? -$quantity : $quantity;
         $item_location = $this->sale_lib->get_sale_location();
 
-        $mayReturnSale = !$isWholesale && $mode == 'return' && !$this->sale_lib->isEditingCompletedSale();
+        $mayReturnSale = !$isWholesale && $mode === 'return' && !$this->sale_lib->isEditingCompletedSale();
 
         // The item list and barcodes send a plain number too, so it only means a sale when no item has it
         if ($mayReturnSale && ctype_digit(trim($item_id_or_number_or_item_kit_or_receipt))) {

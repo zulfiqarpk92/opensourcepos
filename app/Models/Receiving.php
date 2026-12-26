@@ -159,9 +159,6 @@ class Receiving extends Model
     }
 
     /**
-     * Items and payments are summed per receiving before joining so their rows cannot multiply each other.
-     */
-    /**
      * Item lines for a statement, by receiving.
      *
      * @return array<int, list<array>>

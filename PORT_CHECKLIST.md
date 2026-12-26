@@ -125,7 +125,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/reports/supplier_details.php` | app/Views/reports/supplier_details.php | T36 | done | Supplier statement view |
 | `application/views/reports/tabular.php` | app/Views/reports/tabular.php | T33, T39 | done | Tabular report rendering |
 | `application/views/sales/add_payment.php` | app/Views/sales/add_payment.php | T27 | done | Add and remove payments of a completed sale |
-| `application/views/sales/form.php` | app/Views/sales/form.php | T25 | done | Bill discount offered as payment type (from `Sales::getEdit()`) |
+| `application/views/sales/form.php` | app/Views/sales/form.php | T25 | done | Bill discount offered as payment type (from `Sales::getEdit()`). Payment amounts stay read-only here; correct them in the payment dialog (T27) or with Edit sale (T24) |
 | `application/views/sales/receipt.php` | app/Views/sales/receipt.php | T26 | done | Button markup already fixed in master |
 | `application/views/sales/receipt_default.php` | app/Views/sales/receipt_default.php | T26 | done | Discount columns, bill discount, customer balances |
 | `application/views/sales/register.php` | app/Views/sales/register.php | T24, T25, T27, T41 | done | T24 edit sale and date, T25 bill discount done. T27 wholesale is in `Sales.php`. T41 mobile layout done |
