@@ -1552,6 +1552,34 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertSame(1, $db->table('sales')->where('invoice_number', $invoiceNumber)->countAllResults());
     }
 
+    public function testPostChangeMode_EmptiesCartWhenReturnModeStartsOrEnds(): void
+    {
+        $this->loginAs($this->createCashierEmployee());
+
+        foreach ([['sale', 'return'], ['return', 'sale']] as [$from, $to]) {
+            $this->seedCartLine(1, '5.00', $this->createTestItem(HAS_NO_STOCK));
+            $this->withSession(array_merge($this->session, ['sale_id' => 77, 'sales_mode' => $from, 'sales_customer' => 1]));
+
+            $this->post('/sales/changeMode', ['mode' => $to])->assertStatus(200);
+
+            $this->assertEmpty(session('sales_cart'));
+            $this->assertSame(NEW_ENTRY, (int) session('sale_id'));
+            $this->assertSame($to, session('sales_mode'));
+        }
+    }
+
+    public function testPostChangeMode_KeepsCartWhenQuoteBecomesSale(): void
+    {
+        $this->loginAs($this->createCashierEmployee());
+        $this->seedCartLine(1, '5.00', $this->createTestItem(HAS_NO_STOCK));
+        $this->withSession(array_merge($this->session, ['sale_id' => 77, 'sales_mode' => 'sale_quote']));
+
+        $this->post('/sales/changeMode', ['mode' => 'sale'])->assertStatus(200);
+
+        $this->assertCount(1, session('sales_cart'));
+        $this->assertSame(77, (int) session('sale_id'));
+    }
+
     /**
      * Completed sale of 2 stocked items at 5.00 with stock 8 left, paid 6.00 in cash and 4.00 due.
      */

@@ -303,6 +303,13 @@ class Sales extends Secure_Controller
             return $this->reload($mode === $this->sale_lib->get_mode() ? [] : ['error' => lang('Sales.edit_mode_locked')]);
         }
 
+        // Quantities get their sign when they are scanned, so a cart cannot move into or out of return mode
+        $isCartDropped = $mode !== $this->sale_lib->get_mode() && in_array('return', [$mode, $this->sale_lib->get_mode()], true);
+
+        if ($isCartDropped) {
+            $this->sale_lib->clear_all();
+        }
+
         $this->sale_lib->set_mode($mode);
 
         if ($mode == 'sale') {
@@ -320,7 +327,7 @@ class Sales extends Secure_Controller
         if ($this->config['dinner_table_enable']) {
             $occupied_dinner_table = $this->request->getPost('dinner_table', FILTER_SANITIZE_NUMBER_INT);
             $released_dinner_table = $this->sale_lib->get_dinner_table();
-            $occupied = $this->dinner_table->is_occupied($released_dinner_table);
+            $occupied = !$isCartDropped && $this->dinner_table->is_occupied($released_dinner_table);
 
             if ($occupied && ($occupied_dinner_table != $released_dinner_table)) {
                 $this->dinner_table->swap_tables($released_dinner_table, $occupied_dinner_table);
