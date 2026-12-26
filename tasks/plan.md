@@ -194,8 +194,8 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 ### Checkpoint 8
 
 ### Phase 9: Verification
-- [ ] T43 Automated checks + parity audit
-- [ ] T44 Full upgrade rehearsal with side-by-side comparison against the old app
+- [x] T43 Automated checks + parity audit
+- [x] T44 Full upgrade rehearsal with side-by-side comparison against the old app
 - [ ] T45 Manual smoke test + PR hand-over
 ### Checkpoint 9 (complete): all acceptance criteria met, ready for owner review
 

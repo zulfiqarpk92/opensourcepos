@@ -5,6 +5,8 @@ Amounts are in the shop currency. All new reports only read.
 
 ## Daily summary, store (T33)
 
+"Fork" is the fork's formula with supplier payments included. The fork's own store page shows 0.00 supplier payments on this data, see `rehearsal-final.md`.
+
 Sale type "Completed Sales and Returns", all locations. The lab and x-ray settings are empty on this copy, so only the store report has data.
 
 | Range | Days | Revenue | Expenses | Supplier payments | Monthly expenses | Profit | Fork |

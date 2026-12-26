@@ -53,6 +53,8 @@ The CI3 app reads the key from the `ENCRYPTION_KEY` environment variable, or fro
 encryption.key = <your-legacy-ci3-key>
 ```
 
+`.env.example` already has an `encryption.key` line. Replace that line, do not add a second one.
+
 Use the key already on the server. Do not generate a new key for the upgrade, and do not commit `.env` or the old `config.php` key. If the key is missing, encrypted settings (SMTP/SMS and similar) cannot be read after the upgrade. Login-time conversion re-encrypts those CI3 secrets when the old key is present.
 
 Also set `app.allowedHostnames` and the database credentials for the copy.
@@ -60,7 +62,7 @@ Also set `app.allowedHostnames` and the database credentials for the copy.
 ## 6. Deploy the new branch and log in
 
 1. Point the CI4 app at the copy database.
-2. Deploy `rayyancctv-ci4` (or the rehearsal checkout).
+2. Deploy `rayyancctv-ci4` (or the rehearsal checkout), then run `npm install` and `npm run build`. Without the build, pages have no scripts.
 3. Open the login page and sign in. Login runs `MY_Migration::runLocked()`, which:
    - clamps the fork's CI3 version `20260831000000` to `20200819000000` so upstream migrations after August 2020 still run
    - converts `ospos_suppliers.category` text values to integers (`20210421000000`) before master's `MODIFY category tinyint(1)`
@@ -81,6 +83,11 @@ Do **not** run `php spark migrate --all`. If you run Spark by hand on an already
 ## 8. Re-enter SMTP/SMS secrets if they are unreadable
 
 If mail or SMS settings fail to decrypt after the upgrade, the `.env` key does not match the key that encrypted those values. Put the original CI3 key back into `encryption.key`, or re-enter the SMTP and SMS secrets in Settings and save.
+
+## 9. After the cutover
+
+1. The old encryption key is in the published `rayyancctv` branch. Set a new `encryption.key` and enter the SMTP and SMS secrets again.
+2. The Backup button of the old app is gone. Schedule a `mysqldump` of the database and copy it to another machine.
 
 ## Rollback
 
