@@ -817,16 +817,19 @@ Net Worth is the fork's accumulated net profit. Opening balances of customers an
 Master already has `Specific_customer`; keep the existing report working (use a separate method or model if the queries differ a lot).
 
 **Acceptance criteria:**
-- [ ] Statement lists sales and payments with a running balance starting from the opening balance (T19)
-- [ ] The existing "specific customer" report output is unchanged
+- [x] Statement lists sales and payments with a running balance starting from the opening balance (T19)
+- [x] The existing "specific customer" report output is unchanged
 
 **Verification:**
-- [ ] Tests for both reports; totals compared on the rehearsal DB
-- [ ] SV
+- [x] Tests for both reports; totals compared on the rehearsal DB
+- [x] SV. Full suite 26 Dec 2026: 6050 tests, 10559 assertions, 0 failures
 
 **Dependencies:** T19, T32
 **Files likely touched:** `app/Models/Reports/Specific_customer.php` (or a new `Customer_statement.php`), `app/Views/reports/customer_details.php`, `app/Controllers/Reports.php`, `app/Config/Routes.php`
 **Estimated scope:** M
+
+**Notes:** Uses the data of the customer ledger (T37), so its balance is `get_closing_balance()`. It is a true running balance with payments as rows of their own; the fork's was not, see `rehearsal-2.md`.
+One view, `app/Views/reports/statement.php`, serves T35 and T36. The fork's sale type and payment type filters were dropped. `Specific_customer` is untouched and a test guards its report.
 
 ## Task 36: Supplier statement
 

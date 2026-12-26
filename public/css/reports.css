@@ -74,6 +74,10 @@
     font-weight: bold;
 }
 
+.account-report .table > tbody > .account-grand-total > td {
+    border-top-width: 3px;
+}
+
 .account-report .account-credit td {
     background-color: #dff0d8;
     -webkit-print-color-adjust: exact;

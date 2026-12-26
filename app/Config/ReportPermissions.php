@@ -10,6 +10,7 @@ class ReportPermissions extends BaseConfig
         'summary_sales'             => 'reports_sales',
         'balance_sheet'             => 'reports_inventory',
         'customer_ledger'           => 'reports_customers',
+        'specific_customer_statement' => 'reports_customers',
         'supplier_ledger'           => 'reports_suppliers',
         'summary_daily_store'       => 'reports_sales',
         'summary_daily_lab'         => 'reports_sales',

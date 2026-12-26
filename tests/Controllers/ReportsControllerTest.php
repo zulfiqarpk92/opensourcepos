@@ -609,6 +609,39 @@ class ReportsControllerTest extends CIUnitTestCase
         $this->assertStringContainsString('no_access', $this->get($url)->getRedirectUrl());
     }
 
+    public function testCustomerStatement_ShowsRunningBalance(): void
+    {
+        $this->loginWithGrants(['reports_customers']);
+        $customerId = $this->createAccount('customers');
+        $saleId = $this->createSoldItem(['name' => 'Statement item'], '2033-01-10 10:00:00', '40', ['customer_id' => $customerId], ['discount' => 4, 'discount_type' => FIXED]);
+        Database::connect()->table('sales_payments')->insert(['sale_id' => $saleId, 'payment_type' => 'Cash', 'payment_amount' => '11.25', 'payment_time' => '2033-01-12 10:00:00', 'employee_id' => 1, 'reference_code' => 'R-77']);
+        $url = '/reports/specific_customer_statement';
+
+        $this->assertReportShows("{$url}/2033-01-01/2033-01-31/{$customerId}", [
+            to_currency('75.50'),
+            'Statement item',
+            lang('Reports.sale_total', ['id' => (string) $saleId]),
+            to_currency('111.50'),
+            'Cash R-77',
+            to_currency('100.25'),
+        ], []);
+        $this->assertReportShows("{$url}/2034-01-01/2034-01-31/{$customerId}", [to_currency('100.25')], ['Statement item']);
+        $this->assertReportShows($url, ['selectpicker', 'O\'Neil &lt;b&gt; &amp; Co'], []);
+
+        $this->loginWithGrants(['reports_suppliers']);
+        $this->assertStringContainsString('no_access', $this->get($url)->getRedirectUrl());
+        $this->assertStringContainsString('no_access', $this->get("{$url}/2033-01-01/2033-01-31/{$customerId}")->getRedirectUrl());
+    }
+
+    public function testSpecificCustomers_KeepsExistingReport(): void
+    {
+        $this->loginWithGrants(['reports_customers']);
+        $customerId = $this->createAccount('customers');
+        $this->createSoldItem(['name' => 'Report item'], '2033-03-10 10:00:00', '40', ['customer_id' => $customerId]);
+
+        $this->assertReportShows("/reports/specific_customers/2033-03-01/2033-03-31/{$customerId}/complete/all", ['details_data', 'Report item', lang('Reports.subtotal') . ': ' . to_currency('40')], ['account-report']);
+    }
+
     #[DataProvider('provideInvalidAccountRequests')]
     public function testCustomerLedger_RejectsInvalidRequest(string $start, string $end, bool $exists): void
     {
@@ -664,13 +697,16 @@ class ReportsControllerTest extends CIUnitTestCase
         }
     }
 
-    private function createSoldItem(array $itemData, string $saleTime, string $price): void
+    private function createSoldItem(array $itemData, string $saleTime, string $price, array $sale = [], array $line = []): int
     {
         $db = Database::connect();
         $itemId = $this->createTestItem();
         $db->table('items')->where('item_id', $itemId)->update($itemData);
-        $db->table('sales')->insert(['sale_time' => $saleTime, 'employee_id' => 1, 'comment' => '', 'sale_status' => COMPLETED, 'sale_type' => SALE_TYPE_POS]);
-        $db->table('sales_items')->insert(['sale_id' => $db->insertID(), 'item_id' => $itemId, 'line' => 1, 'quantity_purchased' => 1, 'item_cost_price' => 0, 'item_unit_price' => $price, 'item_location' => 1]);
+        $db->table('sales')->insert($sale + ['sale_time' => $saleTime, 'employee_id' => 1, 'comment' => '', 'sale_status' => COMPLETED, 'sale_type' => SALE_TYPE_POS]);
+        $saleId = (int) $db->insertID();
+        $db->table('sales_items')->insert($line + ['sale_id' => $saleId, 'item_id' => $itemId, 'line' => 1, 'quantity_purchased' => 1, 'item_cost_price' => 0, 'item_unit_price' => $price, 'item_location' => 1]);
+
+        return $saleId;
     }
 
     private function loginWithGrants(array $reportGrants): void

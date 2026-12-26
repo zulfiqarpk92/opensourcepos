@@ -231,40 +231,63 @@ class Reports extends Secure_Controller
 
     public function customerLedger(string $startDate, string $endDate, string $customerId): string
     {
-        [$startDate, $endDate] = $this->accountRange($startDate, $endDate);
-
-        if (!$this->customer->exists((int) $customerId)) {
-            throw PageNotFoundException::forPageNotFound();
-        }
-
-        $this->clearCache();
-
-        return view('reports/ledger', [
-            'title'     => lang('Reports.customer_ledger'),
-            'route'     => 'reports/customer_ledger',
-            'startDate' => $startDate,
-            'endDate'   => $endDate,
-            'ledger'    => model(Ledger_customer::class)->getData(['customer_id' => (int) $customerId, 'start_date' => $startDate, 'end_date' => $endDate]),
-        ] + $this->accountPerson($this->customer->getInfo((int) $customerId)));
+        return $this->customerAccount('customer_ledger', 'reports/ledger', $startDate, $endDate, (int) $customerId);
     }
 
     public function supplierLedger(string $startDate, string $endDate, string $supplierId): string
     {
-        [$startDate, $endDate] = $this->accountRange($startDate, $endDate);
+        return $this->supplierAccount('supplier_ledger', 'reports/ledger', $startDate, $endDate, (int) $supplierId);
+    }
 
-        if (!$this->supplier->exists((int) $supplierId)) {
+    public function customerStatementInput(): string
+    {
+        $this->clearCache();
+        $people = [];
+
+        foreach ($this->customer->get_all()->getResult() as $customer) {
+            $people[$customer->person_id] = $this->accountPerson($customer)['personName'];
+        }
+
+        return view('reports/statement_input', ['personLabel' => lang('Reports.customer'), 'people' => $people]);
+    }
+
+    public function customerStatement(string $startDate, string $endDate, string $customerId): string
+    {
+        return $this->customerAccount('specific_customer_statement', 'reports/statement', $startDate, $endDate, (int) $customerId);
+    }
+
+    private function customerAccount(string $route, string $view, string $startDate, string $endDate, int $customerId): string
+    {
+        return $this->accountReport($route, $view, $startDate, $endDate, $this->customer, model(Ledger_customer::class), ['customer_id' => $customerId]);
+    }
+
+    private function supplierAccount(string $route, string $view, string $startDate, string $endDate, int $supplierId): string
+    {
+        return $this->accountReport($route, $view, $startDate, $endDate, $this->supplier, model(Ledger_supplier::class), ['supplier_id' => $supplierId]);
+    }
+
+    /**
+     * @param array<string, int> $personInput the input name of the report for the person, and the person id
+     */
+    private function accountReport(string $route, string $view, string $startDate, string $endDate, Customer|Supplier $people, Ledger_customer|Ledger_supplier $report, array $personInput): string
+    {
+        [$startDate, $endDate] = $this->accountRange($startDate, $endDate);
+        $personId = reset($personInput);
+
+        if (!$people->exists($personId)) {
             throw PageNotFoundException::forPageNotFound();
         }
 
         $this->clearCache();
 
-        return view('reports/ledger', [
-            'title'     => lang('Reports.supplier_ledger'),
-            'route'     => 'reports/supplier_ledger',
-            'startDate' => $startDate,
-            'endDate'   => $endDate,
-            'ledger'    => model(Ledger_supplier::class)->getData(['supplier_id' => (int) $supplierId, 'start_date' => $startDate, 'end_date' => $endDate]),
-        ] + $this->accountPerson($this->supplier->getInfo((int) $supplierId)));
+        return view($view, [
+            'title'            => lang('Reports.' . str_replace('specific_', '', $route)),
+            'route'            => "reports/{$route}",
+            'startDate'        => $startDate,
+            'endDate'          => $endDate,
+            'documentTotalKey' => $people instanceof Customer ? 'Reports.sale_total' : 'Reports.receiving_total',
+            'ledger'           => $report->getData($personInput + ['start_date' => $startDate, 'end_date' => $endDate]),
+        ] + $this->accountPerson($people->getInfo($personId)));
     }
 
     /**

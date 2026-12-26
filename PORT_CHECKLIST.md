@@ -88,7 +88,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/reports/Detailed_receivings.php` | app/Models/Reports/Detailed_receivings.php | T40 | todo | Receiving quantity grouping |
 | `application/models/reports/Ledger_customer.php` | app/Models/Reports/Ledger_customer.php | T37 | done | Customer ledger |
 | `application/models/reports/Ledger_supplier.php` | app/Models/Reports/Ledger_supplier.php | T38 | done | Supplier ledger |
-| `application/models/reports/Specific_customer.php` | app/Models/Reports/Specific_customer.php | T35 | todo | Customer statement; keep existing specific-customer report |
+| `application/models/reports/Specific_customer.php` | app/Models/Reports/Specific_customer.php | T35 | done | Customer statement; keep existing specific-customer report |
 | `application/models/reports/Specific_supplier.php` | app/Models/Reports/Specific_supplier.php | T36 | todo | Supplier statement; keep existing specific-supplier report |
 | `application/models/reports/Summary_daily.php` | app/Models/Reports/Summary_daily.php | T33 | done | Daily summary store/lab/x-ray |
 | `application/models/reports/Summary_report.php` | app/Models/Reports/Summary_report.php | T15, T32 | done | stock_type filter on the item and category summaries |
@@ -118,7 +118,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/receivings/receiving.php` | app/Views/receivings/receiving.php | T20, T22, T41 | todo | T20 list button and T22 date and edit notice done. Remaining: T41 |
 | `application/views/receivings/receiving_new.php` | app/Views/receivings/receiving.php | T22 | ported | Not added as a second view: its Vue draft adds nothing over receiving.php |
 | `application/views/reports/balance_sheet.php` | app/Views/reports/balance_sheet.php | T34 | done | Balance sheet view |
-| `application/views/reports/customer_details.php` | app/Views/reports/customer_details.php | T35 | todo | Customer statement view |
+| `application/views/reports/customer_details.php` | app/Views/reports/customer_details.php | T35 | done | Customer statement view |
 | `application/views/reports/date_input.php` | app/Views/reports/date_input.php | T32 | done | Current-month default |
 | `application/views/reports/ledger.php` | app/Views/reports/ledger.php | T37, T38 | done | Shared ledger view |
 | `application/views/reports/listing.php` | app/Views/reports/listing.php | T32, T33, T34, T35, T36, T37, T38, T39 | todo | Report menu links |
@@ -138,7 +138,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `public/css/login.css` | CSS sources used by npm run build | T41 | todo | Hand-written CSS; not public/dist |
 | `public/css/ospos.css` | CSS sources used by npm run build | T41 | todo | Hand-written CSS; not public/dist |
 | `public/css/register.css` | CSS sources used by npm run build | T41 | todo | Hand-written CSS; not public/dist |
-| `public/css/reports.css` | CSS sources used by npm run build | T35, T41 | todo | Statement/report CSS; not public/dist |
+| `public/css/reports.css` | CSS sources used by npm run build | T35, T41 | done | T35 statement and ledger CSS done; not public/dist |
 | `public/images/menubar/labors.png` | public/images/menubar/labors.svg | T29 | done | Master loads SVG icons |
 | `public/images/menubar/warranties.png` | public/images/menubar/warranties.svg | T31 | done | Master loads SVG icons |
 | `public/index.php` | (none) | T3 | dropped | Plan decision 8: dotenv loader, dump() helper, ENVIRONMENT=development default |
@@ -179,7 +179,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `84762fbfa` | Exclude deleted expenses from the balance sheet. | T33, T34 | done | Exclude deleted expenses from balance sheet |
 | `0d87abb17` | Assign suppliers by item category. | T6, T11, T33, T40 | todo | T6 supplier lab/x-ray categories; T33 daily summary done. Remaining: receiving totals |
 | `6ddb2cbc2` | Fix medical item pricing. | T14 | ported | Medical item pricing calculation |
-| `6f60f6b2e` | Add customer and supplier statement reports and fix their totals. | T35, T36 | todo | Customer and supplier statements |
+| `6f60f6b2e` | Add customer and supplier statement reports and fix their totals. | T35, T36 | todo | T35 customer statement done. Remaining: supplier statement |
 | `0916796d4` | Add a labors module so the shop can record labor work and payments. | T28, T29 | done | Labors module |
 | `00b3c80fe` | Add customer payment screens and related supplier payment changes. | T18 | ported | Customer payment screens |
 | `5aff05766` | Fix barcode generation on PHP 7.4. | T45 | dropped | EAN-8 PHP 7.4 barcode view; master uses picqer |

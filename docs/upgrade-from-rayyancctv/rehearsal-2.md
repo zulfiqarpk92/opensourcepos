@@ -59,3 +59,10 @@ For all 78 suppliers the ledger of 2025 (242 entries) has the opening and closin
 | 12 | 154,112.64 | 154,112.64 | equal |
 
 Five payments (40,224.00) point to a receiving of another supplier (2) or to a deleted receiving (3). They count for the supplier who was paid, as in the fork.
+
+## Customer and supplier statements (T35, T36)
+
+The statements use the data of the ledgers above, so the comparison there covers them. They keep the fork's columns but not its balances, which were not a running
+balance: "Previous" shrank when a customer paid later, an order discount counted as still owed, the grand balance was empty when nothing was due in the range, and a
+receiving with two payments counted twice. Payments have their own rows on their own date. The sale type and payment type filters are gone, because a filtered
+statement has no meaningful balance.
