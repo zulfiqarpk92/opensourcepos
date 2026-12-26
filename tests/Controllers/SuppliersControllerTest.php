@@ -52,6 +52,18 @@ class SuppliersControllerTest extends CIUnitTestCase
         $this->assertEqualsCanonicalizing($supplierIds, array_map('intval', array_column($suggestions, 'value')));
     }
 
+    public function testGetSearch_SortsByBalance(): void
+    {
+        $this->loginAsSuppliersEmployee($this->createSuppliersEmployee());
+        $company = 'Balance' . uniqid();
+        $suppliers = [$this->createSupplier('5.00'), $this->createSupplier('120.00'), $this->createSupplier('40.00')];
+        Database::connect()->table('suppliers')->whereIn('person_id', $suppliers)->update(['company_name' => $company]);
+
+        $list = json_decode((string) $this->get('/suppliers/search', ['search' => $company, 'sort' => 'total_due', 'order' => 'asc', 'limit' => 2, 'offset' => 1])->getJSON(), true);
+
+        $this->assertSame([$suppliers[2], $suppliers[1]], array_map('intval', array_column($list['rows'], 'people.person_id')));
+    }
+
     public function testPostAddPayment_SavesPayment(): void
     {
         $this->loginAsSuppliersEmployee($this->createSuppliersEmployee());

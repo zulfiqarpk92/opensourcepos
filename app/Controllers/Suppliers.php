@@ -56,10 +56,16 @@ class Suppliers extends Persons
         $sort = $this->sanitizeSortColumn(supplier_headers(), $this->request->getGet('sort', FILTER_SANITIZE_FULL_SPECIAL_CHARS), 'people.person_id');
         $order = $this->request->getGet('order', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
-        $suppliers = $this->supplier->search($search, $limit, $offset, $sort, $order);
         $total_rows = $this->supplier->get_found_rows($search);
-        $supplierRows = $suppliers->getResult();
-        $this->attachSupplierBalances($supplierRows);
+
+        if (in_array($sort, ['total_purchases', 'total_payments', 'total_due'], true)) {
+            $supplierRows = $this->supplier->search($search, 0, 0, 'people.person_id', 'asc')->getResult();
+            $this->attachSupplierBalances($supplierRows);
+            $supplierRows = $this->pageSortedByAmount($supplierRows, $sort, $order, (int) $limit, (int) $offset);
+        } else {
+            $supplierRows = $this->supplier->search($search, $limit, $offset, $sort, $order)->getResult();
+            $this->attachSupplierBalances($supplierRows);
+        }
 
         $data_rows = [];
 

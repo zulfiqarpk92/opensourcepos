@@ -46,6 +46,17 @@ abstract class Persons extends Secure_Controller
     }
 
     /**
+     * Sorts rows by an amount the database cannot sort by, and returns the requested page.
+     */
+    protected function pageSortedByAmount(array $rows, string $column, ?string $order, int $limit, int $offset): array
+    {
+        $direction = strtolower((string) $order) === 'desc' ? -1 : 1;
+        usort($rows, static fn (object $first, object $second): int => $direction * bccomp($first->{$column}, $second->{$column}, 2));
+
+        return $limit > 0 ? array_slice($rows, $offset, $limit) : $rows;
+    }
+
+    /**
      * Capitalize segments of a name, and put the rest into lower case.
      * You can pass the characters you want to use as delimiters as exceptions.
      * The function supports UTF-8 strings

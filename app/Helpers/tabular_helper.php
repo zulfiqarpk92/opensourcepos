@@ -362,7 +362,9 @@ function customer_headers(): array
         ['first_name'       => lang('Common.first_name')],
         ['email'            => lang('Common.email')],
         ['phone_number'     => lang('Common.phone_number')],
-        ['total'            => lang('Common.total_spent'), 'sortable' => false],
+        ['total'            => lang('Common.total_spent')],
+        ['payment'          => lang('Customers.payments')],
+        ['balance'          => lang('Common.balance')],
     ];
 }
 
@@ -447,7 +449,7 @@ function ledger_link(string $type, int $personId): string
 /**
  * Get the html data row for the customer
  */
-function get_customer_data_row(object $person, object $stats): array
+function get_customer_data_row(object $person): array
 {
     $controller = get_controller();
 
@@ -457,7 +459,9 @@ function get_customer_data_row(object $person, object $stats): array
         'first_name'       => $person->first_name,
         'email'            => empty($person->email) ? '' : mailto(esc($person->email), esc($person->email)),
         'phone_number'     => $person->phone_number,
-        'total'            => to_currency($stats->total),
+        'total'            => to_currency($person->total),
+        'payment'          => to_currency($person->payment),
+        'balance'          => to_currency($person->balance),
         'messages'         => empty($person->phone_number)
             ? ''
             : anchor(

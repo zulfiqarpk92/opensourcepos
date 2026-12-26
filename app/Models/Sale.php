@@ -1847,6 +1847,33 @@ class Sale extends Model
     }
 
     /**
+     * Spreads a cash payment over the customer's unpaid sales, oldest first.
+     *
+     * @return array<int, string>|false The amount added to each sale, or false when the customer does not owe that much
+     */
+    public function addCashPaymentToUnpaidSales(int $customerId, string $amount, string $reference, string $paymentTime, int $employeeId): array|false
+    {
+        if (bccomp($amount, '0', 2) <= 0 || !$this->db->transBegin()) {
+            return false;
+        }
+
+        $added = [];
+
+        foreach ($this->getCustomerSales($customerId, true) as $sale) {
+            $part = bccomp($amount, $sale['balance'], 2) > 0 ? $sale['balance'] : $amount;
+
+            if (bccomp($amount, '0', 2) <= 0 || $this->addCashPayment((int) $sale['sale_id'], $part, $reference, $paymentTime, $employeeId) === false) {
+                break;
+            }
+
+            $added[(int) $sale['sale_id']] = $part;
+            $amount = bcsub($amount, $part, 2);
+        }
+
+        return $this->finishTransaction(bccomp($amount, '0', 2) === 0) ? $added : false;
+    }
+
+    /**
      * Records a payment on a completed sale and lowers what is still due by the same amount.
      *
      * @return false|int The new payment id, or false when the sale does not owe that much
@@ -2004,7 +2031,34 @@ class Sale extends Model
      */
     public function getCompletedSaleTotalsForCustomer(int $customerId, ?string $asOf = null, ?int $excludedSaleId = null): array
     {
-        if ($customerId <= 0) {
+        return $this->completedSaleTotals([$customerId], $asOf, $excludedSaleId);
+    }
+
+    /**
+     * Completed sales and the payments on them, added up per customer.
+     *
+     * @return array<int, array{sales: string, paid: string}>
+     */
+    public function getAccountTotalsByCustomer(array $customerIds): array
+    {
+        $totals = array_fill_keys(array_map('intval', $customerIds), ['sales' => '0.00', 'paid' => '0.00']);
+
+        foreach ($this->completedSaleTotals(array_keys($totals)) as $row) {
+            $totals[(int) $row['customer_id']]['sales'] = bcadd($totals[(int) $row['customer_id']]['sales'], $row['total'], 2);
+        }
+
+        foreach ($this->appliedPayments(array_keys($totals)) as $row) {
+            $totals[(int) $row['customer_id']]['paid'] = bcadd($totals[(int) $row['customer_id']]['paid'], $row['amount'], 2);
+        }
+
+        return $totals;
+    }
+
+    private function completedSaleTotals(array $customerIds, ?string $asOf = null, ?int $excludedSaleId = null): array
+    {
+        $customerIds = array_filter($customerIds, static fn (int $id): bool => $id > 0);
+
+        if ($customerIds === []) {
             return [];
         }
 
@@ -2029,12 +2083,12 @@ class Sale extends Model
             $total .= ' + IFNULL(tax_totals.amount, 0)';
         }
 
-        $customerSales = $this->db->table('sales')->select('sale_id')->where('customer_id', $customerId)->getCompiledSelect();
+        $customerSales = $this->db->table('sales')->select('sale_id')->whereIn('customer_id', $customerIds)->getCompiledSelect();
         $joins         = array_map(static fn (BaseBuilder $query): string => $query->where("sale_id IN ({$customerSales})", null, false)->getCompiledSelect(), $joins);
         $builder       = $this->db->table('sales')
-            ->select('sales.sale_id, sales.sale_time, sales.sale_type, sales.invoice_number, sales.comment')
+            ->select('sales.sale_id, sales.customer_id, sales.sale_time, sales.sale_type, sales.invoice_number, sales.comment')
             ->select("ROUND({$total}, {$decimals}) AS total", false)
-            ->where('sales.customer_id', $customerId)
+            ->whereIn('sales.customer_id', $customerIds)
             ->where('sales.sale_status', COMPLETED)
             ->orderBy('sales.sale_time')
             ->orderBy('sales.sale_id');
@@ -2062,15 +2116,22 @@ class Sale extends Model
      */
     public function getAppliedPaymentsForCustomer(int $customerId, ?string $asOf = null, ?int $excludedSaleId = null): array
     {
-        if ($customerId <= 0) {
+        return $this->appliedPayments([$customerId], $asOf, $excludedSaleId);
+    }
+
+    private function appliedPayments(array $customerIds, ?string $asOf = null, ?int $excludedSaleId = null): array
+    {
+        $customerIds = array_filter($customerIds, static fn (int $id): bool => $id > 0);
+
+        if ($customerIds === []) {
             return [];
         }
 
         $builder = $this->db->table('sales_payments')
-            ->select('sales_payments.payment_id, sales_payments.sale_id, sales_payments.payment_type, sales_payments.payment_time, sales_payments.reference_code, sales.invoice_number')
+            ->select('sales_payments.payment_id, sales_payments.sale_id, sales.customer_id, sales_payments.payment_type, sales_payments.payment_time, sales_payments.reference_code, sales.invoice_number')
             ->select($this->db->prefixTable('sales_payments') . '.payment_amount - ' . $this->db->prefixTable('sales_payments') . '.cash_refund AS amount', false)
             ->join('sales', 'sales.sale_id = sales_payments.sale_id')
-            ->where('sales.customer_id', $customerId)
+            ->whereIn('sales.customer_id', $customerIds)
             ->where('sales.sale_status', COMPLETED)
             ->where('sales_payments.cash_adjustment', CASH_ADJUSTMENT_FALSE)
             ->where('sales_payments.payment_type !=', lang('Sales.due'))

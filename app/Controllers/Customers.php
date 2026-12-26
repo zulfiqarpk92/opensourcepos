@@ -10,7 +10,6 @@ use CodeIgniter\Events\Events;
 use CodeIgniter\HTTP\DownloadResponse;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
-use stdClass;
 
 class Customers extends Persons
 {
@@ -45,21 +44,9 @@ class Customers extends Persons
     {
         $person = $this->customer->getInfo($row_id);
 
-        // Retrieve the total amount the customer spent so far together with min, max and average values
-        $stats = $this->customer->get_stats($person->person_id);
+        $this->attachBalances([$person]);
 
-        if (empty($stats)) {
-            // Create object with empty properties.
-            $stats = new stdClass();
-            $stats->total = 0;
-            $stats->min = 0;
-            $stats->max = 0;
-            $stats->average = 0;
-            $stats->avg_discount = 0;
-            $stats->quantity = 0;
-        }
-
-        $data_row = get_customer_data_row($person, $stats);
+        $data_row = get_customer_data_row($person);
 
         return $this->response->setJSON($data_row);
     }
@@ -76,27 +63,18 @@ class Customers extends Persons
         $sort = $this->sanitizeSortColumn(customer_headers(), $this->request->getGet('sort', FILTER_SANITIZE_FULL_SPECIAL_CHARS), 'people.person_id');
         $order = $this->request->getGet('order', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
-        $customers = $this->customer->search($search, $limit, $offset, $sort, $order);
         $total_rows = $this->customer->get_found_rows($search);
 
-        $data_rows = [];
-
-        foreach ($customers->getResult() as $person) {
-            // Retrieve the total amount the customer spent so far together with min, max and average values
-            $stats = $this->customer->get_stats($person->person_id);
-            if (empty($stats)) {
-                // Create object with empty properties.
-                $stats = new stdClass();
-                $stats->total = 0;
-                $stats->min = 0;
-                $stats->max = 0;
-                $stats->average = 0;
-                $stats->avg_discount = 0;
-                $stats->quantity = 0;
-            }
-
-            $data_rows[] = get_customer_data_row($person, $stats);
+        if (in_array($sort, ['total', 'payment', 'balance'], true)) {
+            $customers = $this->customer->search($search, 0, 0, 'people.person_id', 'asc')->getResult();
+            $this->attachBalances($customers);
+            $customers = $this->pageSortedByAmount($customers, $sort, $order, (int) $limit, (int) $offset);
+        } else {
+            $customers = $this->customer->search($search, $limit, $offset, $sort, $order)->getResult();
+            $this->attachBalances($customers);
         }
+
+        $data_rows = array_map(get_customer_data_row(...), $customers);
 
         return $this->response->setJSON(['total' => $total_rows, 'rows' => $data_rows]);
     }
@@ -210,19 +188,11 @@ class Customers extends Persons
             (string) $this->request->getPost('payment_date', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
         );
 
-        $dueSales   = $this->sale->getCustomerSales($customerId, true);
-        $chosenSale = null;
-
-        foreach ($dueSales as $sale) {
-            if ((int) $sale['sale_id'] === $saleId) {
-                $chosenSale = $sale;
-                break;
-            }
-        }
+        $dueSaleIds = array_map('intval', array_column($this->sale->getCustomerSales($customerId, true), 'sale_id'));
 
         if (
             !$this->customer->exists($customerId)
-            || $chosenSale === null
+            || ($saleId !== 0 && !in_array($saleId, $dueSaleIds, true))
             || $amount === false
             || (float) $amount <= 0.0
             || $reference === ''
@@ -236,15 +206,16 @@ class Customers extends Persons
         }
 
         $canonicalAmount = number_format((float) $amount, 2, '.', '');
-        $paymentId       = $this->sale->addCashPayment(
-            $saleId,
-            $canonicalAmount,
-            $reference,
-            $paymentDate->format('Y-m-d H:i:s'),
-            $employeeId,
-        );
+        $paymentTime     = $paymentDate->format('Y-m-d H:i:s');
 
-        if ($paymentId === false) {
+        if ($saleId === 0) {
+            $added = $this->sale->addCashPaymentToUnpaidSales($customerId, $canonicalAmount, $reference, $paymentTime, $employeeId);
+        } else {
+            $isAdded = $this->sale->addCashPayment($saleId, $canonicalAmount, $reference, $paymentTime, $employeeId) !== false;
+            $added   = $isAdded ? [$saleId => $canonicalAmount] : false;
+        }
+
+        if ($added === false) {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Customers.error_adding_payment') . ' ' . $customerName,
@@ -252,11 +223,30 @@ class Customers extends Persons
             ]);
         }
 
+        $lines = [lang('Customers.successful_adding_payment') . ' ' . $customerName];
+
+        foreach ($added as $paidSaleId => $paidAmount) {
+            $lines[] = esc(lang('Customers.payment_applied', ['amount' => to_currency($paidAmount), 'sale' => "POS {$paidSaleId}"]));
+        }
+
         return $this->response->setJSON([
             'success' => true,
-            'message' => lang('Customers.successful_adding_payment') . ' ' . $customerName,
+            'message' => implode('<br>', $lines),
             'id'      => $customerId,
         ]);
+    }
+
+    private function attachBalances(array $customers): void
+    {
+        $totals = $this->sale->getAccountTotalsByCustomer(array_map(static fn (object $customer): int => (int) $customer->person_id, $customers));
+
+        foreach ($customers as $customer) {
+            $account           = $totals[(int) $customer->person_id];
+            $opening           = number_format((float) ($customer->init_balance ?? 0), 2, '.', '');
+            $customer->total   = bcadd($opening, $account['sales'], 2);
+            $customer->payment = $account['paid'];
+            $customer->balance = bcsub($customer->total, $customer->payment, 2);
+        }
     }
 
     private function parsedInitBalance(): string

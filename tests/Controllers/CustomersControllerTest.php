@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Controllers;
 
 use App\Models\Customer;
+use App\Models\Sale;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
@@ -75,6 +76,64 @@ class CustomersControllerTest extends CIUnitTestCase
             ->getRowArray();
         $this->assertNotNull($due);
         $this->assertSame('25.00', number_format((float) $due['payment_amount'], 2, '.', ''));
+    }
+
+    public function testPostAddPayment_SpreadsAmountOverUnpaidSales(): void
+    {
+        $employeeId = $this->createCustomersEmployee();
+        $this->loginAsCustomersEmployee($employeeId);
+        $customerId = $this->createCustomer();
+        $newest = $this->createDueSale($customerId, $employeeId, '30.00');
+        $oldest = $this->createDueSale($customerId, $employeeId, '50.00');
+        $middle = $this->createDueSale($customerId, $employeeId, '20.00');
+
+        foreach ([$oldest => '2026-01-01', $middle => '2026-01-02', $newest => '2026-01-03'] as $saleId => $day) {
+            Database::connect()->table('sales')->where('sale_id', $saleId)->update(['sale_time' => $day . ' 10:00:00']);
+        }
+
+        $settings = config(OSPOS::class)->settings;
+        $payment = [
+            'sale_id'      => '0',
+            'payment_date' => date($settings['dateformat'] . ' ' . $settings['timeformat']),
+            'reference'    => 'SPREAD',
+        ];
+        $dueAmounts = static fn (): array => array_map(static fn (int $saleId): string => model(Sale::class)->getDueTotal($saleId), [$oldest, $middle, $newest]);
+
+        $tooMuch = json_decode($this->post('/customers/addPayment/' . $customerId, $payment + ['amount_tendered' => '100.01'])->getJSON(), true);
+        $this->assertFalse($tooMuch['success']);
+        $this->assertSame(['50.00', '20.00', '30.00'], $dueAmounts());
+        $this->assertSame(0, Database::connect()->table('sales_payments')->where('reference_code', 'SPREAD')->countAllResults());
+
+        $result = json_decode($this->post('/customers/addPayment/' . $customerId, $payment + ['amount_tendered' => '75.00'])->getJSON(), true);
+        $this->assertTrue($result['success']);
+        $this->assertStringContainsString("POS {$middle}", $result['message']);
+        $this->assertSame(['0.00', '0.00', '25.00'], $dueAmounts());
+    }
+
+    public function testGetSearch_SortsByBalance(): void
+    {
+        $employeeId = $this->createCustomersEmployee();
+        $this->loginAsCustomersEmployee($employeeId);
+        $company = 'Balance' . uniqid();
+        $customers = ['5.00' => $this->createCustomer(), '120.00' => $this->createCustomer(), '40.00' => $this->createCustomer()];
+        Database::connect()->table('customers')->whereIn('person_id', $customers)->update(['company_name' => $company]);
+        Database::connect()->table('customers')->where('person_id', $customers['120.00'])->update(['init_balance' => '20.00']);
+        $this->createDueSale($customers['5.00'], $employeeId, '5.00');
+        $this->createDueSale($customers['120.00'], $employeeId, '100.00');
+        $partlyPaid = $this->createDueSale($customers['40.00'], $employeeId, '200.00');
+        $this->assertNotFalse(model(Sale::class)->addCashPayment($partlyPaid, '160.00', 'PART', date('Y-m-d H:i:s'), $employeeId));
+
+        $list = json_decode((string) $this->get('/customers/search', ['search' => $company, 'sort' => 'balance', 'order' => 'desc', 'limit' => 2, 'offset' => 0])->getJSON(), true);
+
+        $this->assertSame(3, (int) $list['total']);
+        $this->assertSame([$customers['120.00'], $customers['40.00']], array_map('intval', array_column($list['rows'], 'people.person_id')));
+        $this->assertSame([to_currency('120.00'), to_currency('40.00')], array_column($list['rows'], 'balance'));
+        $this->assertSame([to_currency('120.00'), to_currency('200.00')], array_column($list['rows'], 'total'));
+        $this->assertSame([to_currency('0.00'), to_currency('160.00')], array_column($list['rows'], 'payment'));
+
+        $row = json_decode((string) $this->get('/customers/row/' . $customers['40.00'])->getJSON(), true);
+        $this->assertSame(to_currency('40.00'), $row['balance']);
+        $this->assertSame('40.00', model(Customer::class)->get_closing_balance($customers['40.00']));
     }
 
     public function testGetAddPayment_LetsPickerReadAfternoonTimes(): void

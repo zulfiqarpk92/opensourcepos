@@ -28,12 +28,12 @@ $outstandingSales = 0.0;
             <?= form_label(lang('Customers.sale_id'), 'sale_id', ['class' => 'required control-label col-xs-3']) ?>
             <div class="col-xs-8">
                 <?php
-                $saleOptions = [];
+                $saleOptions = ['0' => lang('Customers.all_unpaid_sales')];
                 foreach ($sales as $sale) {
                     $saleOptions[(string) $sale['sale_id']] = $sale['sale_id'] . ' — ' . to_currency($sale['balance']);
                     $outstandingSales += (float) $sale['balance'];
                 }
-                echo form_dropdown('sale_id', $saleOptions, '', ['class' => 'form-control input-sm', 'id' => 'sale_id']);
+                echo form_dropdown('sale_id', $saleOptions, '0', ['class' => 'form-control input-sm', 'id' => 'sale_id']);
                 ?>
             </div>
         </div>
