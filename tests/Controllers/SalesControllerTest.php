@@ -2428,6 +2428,39 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertSame([$itemId, 8.0, -1.0], [(int) $line['item_id'], (float) $line['price'], (float) $line['quantity']]);
     }
 
+    public function testPostAdd_ReturnsPickedItemWhenSaleHasSameNumber(): void
+    {
+        $employeeId = $this->createReportsSalesEmployee();
+        $itemId = $this->createPricedItem('10.00', '8.00');
+        $db = Database::connect();
+        $db->table('sales')->where('sale_id', $itemId)->countAllResults() > 0
+            || $db->table('sales')->insert(['sale_id' => $itemId, 'sale_time' => '2026-01-10 09:15:30', 'employee_id' => $employeeId, 'comment' => '', 'sale_status' => COMPLETED, 'sale_type' => SALE_TYPE_POS]);
+        $this->loginAs($employeeId);
+        $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
+
+        $this->post('/sales/add', ['item' => (string) $itemId])->assertStatus(200);
+
+        $cart = array_values(Services::session()->get('sales_cart'));
+        $this->assertCount(1, $cart);
+        $this->assertSame([$itemId, 10.0, -1.0], [(int) $cart[0]['item_id'], (float) $cart[0]['price'], (float) $cart[0]['quantity']]);
+    }
+
+    public function testPostAdd_ReturnsSaleByPlainNumberWithoutMatchingItem(): void
+    {
+        $employeeId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($employeeId);
+        $db = Database::connect();
+        $saleId = $sale['itemId'] + 100000;
+        $db->table('sales')->insert(['sale_id' => $saleId, 'sale_time' => '2026-01-10 09:15:30', 'employee_id' => $employeeId, 'comment' => '', 'sale_status' => COMPLETED, 'sale_type' => SALE_TYPE_POS]);
+        $db->table('sales_items')->insert(['sale_id' => $saleId, 'item_id' => $sale['itemId'], 'line' => 1, 'quantity_purchased' => 2, 'item_cost_price' => '0.75', 'item_unit_price' => '5.00', 'item_location' => 1]);
+        $this->loginAs($employeeId);
+        $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
+
+        $this->post('/sales/add', ['item' => (string) $saleId])->assertStatus(200);
+
+        $this->assertSame([-2.0], array_map(floatval(...), array_column(array_values(Services::session()->get('sales_cart')), 'quantity')));
+    }
+
     public function testPostAdd_SellsItemWhoseNumberEndsWithSuffix(): void
     {
         $itemId = $this->createPricedItem('10.00', '8.00');
