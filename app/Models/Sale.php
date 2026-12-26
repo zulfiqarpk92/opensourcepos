@@ -1712,8 +1712,9 @@ class Sale extends Model
         }
 
         $adjustRow = $this->db->table('sales_payments')
-            ->select('ROUND(IFNULL(SUM(cash_adjustment), 0), ' . $decimals . ') AS cash_adjustment', false)
+            ->select('ROUND(IFNULL(SUM(payment_amount), 0), ' . $decimals . ') AS cash_adjustment', false)
             ->whereIn('sale_id', $saleIds)
+            ->where('cash_adjustment', CASH_ADJUSTMENT_TRUE)
             ->get()
             ->getRowArray();
 
@@ -1730,6 +1731,7 @@ class Sale extends Model
         $builder = $this->db->table('sales_payments')
             ->select('ROUND(IFNULL(SUM(payment_amount - cash_refund), 0), 2) AS paid', false)
             ->whereIn('sale_id', $saleIds)
+            ->where('cash_adjustment', CASH_ADJUSTMENT_FALSE)
             ->where('payment_type !=', lang('Sales.due'));
 
         if ($asOf !== null && $asOf !== '') {

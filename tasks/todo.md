@@ -413,7 +413,10 @@ field and a closing-balance calculation used by the receipt (T26) and statements
 **Estimated scope:** S
 
 ## Checkpoint 3
-- [ ] All tests pass; supplier and customer balances match the fork on the rehearsal DB for 5 suppliers and 5 customers
+- [x] All tests pass; supplier and customer balances match the fork on the rehearsal DB for 5 suppliers and 5 customers
+      Accepted by the owner 26 Dec 2026 with the fork's customer ledger (`Ledger_customer`: opening + sales − real payments) as the
+      reference. All 542 customers on `ospos_rehearsal` match it. The fork's customer list and receipt use remaining Due instead and
+      differ for 22 customers (e.g. 453: 125482.95 vs 125498.95, a 16.00 cash refund that never increased the Due).
 
 ---
 

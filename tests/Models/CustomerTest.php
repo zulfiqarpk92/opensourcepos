@@ -61,6 +61,17 @@ class CustomerTest extends CIUnitTestCase
         $this->assertSame('190.00', model(Customer::class)->get_closing_balance($customerId, null));
     }
 
+    public function testGetClosingBalance_SettlesCashRoundedSale(): void
+    {
+        $customerId = $this->createCustomer('0.00');
+        $this->createCompletedSale($customerId, '99.97', '2026-01-10 10:00:00', [
+            ['type' => lang('Sales.cash'), 'amount' => '100.00', 'time' => '2026-01-10 10:00:00'],
+            ['type' => lang('Sales.cash_adjustment'), 'amount' => '0.03', 'time' => '2026-01-10 10:00:00', 'adjustment' => CASH_ADJUSTMENT_TRUE],
+        ]);
+
+        $this->assertSame('0.00', model(Customer::class)->get_closing_balance($customerId, null));
+    }
+
     private function createCustomer(string $initBalance): int
     {
         $db = Database::connect();
@@ -87,7 +98,7 @@ class CustomerTest extends CIUnitTestCase
     }
 
     /**
-     * @param list<array{type: string, amount: string, time: string}> $payments
+     * @param list<array{type: string, amount: string, time: string, adjustment?: int}> $payments
      */
     private function createCompletedSale(int $customerId, string $amount, string $saleTime, array $payments, string $quantity = '1.000', string $discount = '0.00', int $discountType = PERCENT): int
     {
@@ -133,7 +144,7 @@ class CustomerTest extends CIUnitTestCase
                 'payment_type'    => $payment['type'],
                 'payment_amount'  => $payment['amount'],
                 'cash_refund'     => 0,
-                'cash_adjustment' => 0,
+                'cash_adjustment' => $payment['adjustment'] ?? CASH_ADJUSTMENT_FALSE,
                 'employee_id'     => 1,
                 'payment_time'    => $payment['time'],
                 'reference_code'  => '',
