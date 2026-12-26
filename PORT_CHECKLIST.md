@@ -34,7 +34,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/config/routes.php` | app/Config/Routes.php | T32, T39 | todo | Specific report routes before catch-alls |
 | `application/controllers/Config.php` | app/Controllers/Config.php | T11 | ported | Settings; cleanup_db/restore_db dropped |
 | `application/controllers/Customers.php` | app/Controllers/Customers.php | T18, T19 | ported | Customer payments, opening balance, and closing balance |
-| `application/controllers/Expenses.php` | app/Controllers/Expenses.php | T27 | todo | Monthly expense flag |
+| `application/controllers/Expenses.php` | app/Controllers/Expenses.php | T27 | done | Monthly expense flag |
 | `application/controllers/Items.php` | app/Controllers/Items.php | T12, T13, T14, T15 | ported | T12 dropped: master already rejects a repeated CSV barcode. T13 wholesale save/import done. T14 medical pricing save done. T15 product/service filters and postRestore done |
 | `application/controllers/Labors.php` | app/Controllers/Labors.php | T29 | todo | Labors controller |
 | `application/controllers/Login.php` | app/Controllers/Login.php | T9 | todo | Show migration errors on login; check master first |
@@ -74,7 +74,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/migrations/sqlscripts/3.3.2_warranties.sql` | app/Database/Migrations/20261218000004_RayyanWarranties.php | T30 | todo | Warranties table |
 | `application/migrations/sqlscripts/3.3.2_wholesale.sql` | app/Database/Migrations/20210421000000_RayyanSupplierCategoryToInt.php; app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T6, T8 | ported | T6 converted text categories; T8 added remaining columns; category VARCHAR and modules.active dropped |
 | `application/models/Customer.php` | app/Models/Customer.php | T18, T19 | ported | T18 payments live on Sale. T19 `get_closing_balance` uses Sale totals and applied payments |
-| `application/models/Expense.php` | app/Models/Expense.php | T27 | todo | Monthly flag |
+| `application/models/Expense.php` | app/Models/Expense.php | T27 | done | Monthly flag |
 | `application/models/Inventory.php` | app/Models/Inventory.php | T21 | ported | source/source_id |
 | `application/models/Item.php` | app/Models/Item.php | T13, T14, T15, T21 | ported | T13 wholesale done. T14 medical fields allowed. T15 product/service search and undelete_list done. T21 receiving cost done |
 | `application/models/Labor.php` | app/Models/Labor.php | T28 | todo | Labors model |
@@ -97,7 +97,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/configs/locale_config.php` | app/Views/configs/locale_config.php | T11 | ported | Cash-only payments; Asia/Karachi already on master |
 | `application/views/customers/add_payment.php` | app/Views/customers/add_payment.php | T18 | ported | Customer payment dialog lists unpaid sales and records against the chosen sale |
 | `application/views/customers/form.php` | app/Views/customers/form.php | T18, T19 | ported | Payments tab, opening balance field, and closing balance |
-| `application/views/expenses/form.php` | app/Views/expenses/form.php | T27 | todo | Monthly flag |
+| `application/views/expenses/form.php` | app/Views/expenses/form.php | T27 | done | Monthly flag |
 | `application/views/items/form.php` | app/Views/items/form.php | T13, T14 | ported | Wholesale and medical pricing fields; wholesale stays visible when medical pricing is on |
 | `application/views/items/form_bulk.php` | app/Views/items/form_bulk.php | T13 | ported | Bulk wholesale price |
 | `application/views/labors/add_payment.php` | app/Views/labors/add_payment.php | T29 | todo | Labor payment dialog |
@@ -172,7 +172,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `b9a9bfc7c` | Allow restoring deleted items. | T15 | ported | Restore uses master restore POST plus feat/restore-deleted-records undelete_list; bulk undelete checkbox not ported |
 | `7bc5a475c` | Filter the items list by product or service. | T11, T15 | ported | Items product/service filter; T11 locale helper already done |
 | `af8958884` | Merge pending database migrations into one upgrade path. | T7 | ported | Merged supplier payment migrations |
-| `fdb7290cc` | Add a daily summary report. | T8, T27, T33 | todo | T8 monthly expense column; remaining expense UI and daily summary |
+| `fdb7290cc` | Add a daily summary report. | T8, T27, T33 | todo | T8 monthly expense column, T27 expense form. Remaining: daily summary |
 | `5af7a7219` | Add opening balances and related lab, receiving, and report changes. | T6, T8, T11, T14, T17, T19, T23, T27, T33 | todo | T6 lab categories; T8 opening-balance columns and config keys; T14 item medical fields; T17 supplier opening/outstanding balance; T19 customer opening/closing balance; T23 receiving payments; remaining T27 and reports |
 | `5041f7c38` | Make the shop screens usable on mobile. | T41 | todo | Mobile layout and CSS |
 | `00c27a90f` | Keep temporary receiving items until the receiving is saved. | T21 | ported | Keep temporary receiving items until save |

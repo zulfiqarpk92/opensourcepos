@@ -32,6 +32,7 @@ return [
     'info'                       => '費用信息',
     'ip_address'                 => '',
     'is_deleted'                 => '已刪除',
+    'is_monthly'                 => '',
     'name_required'              => '費用名稱必填',
     'new'                        => '新費用',
     'new_supplier'               => '',

@@ -32,6 +32,7 @@ return [
     'info'                       => 'Gider Bilgisi',
     'ip_address'                 => '',
     'is_deleted'                 => 'Silinmiş',
+    'is_monthly'                 => '',
     'name_required'              => 'Gider Adı gereklidir',
     'new'                        => 'Yeni Gider',
     'new_supplier'               => '',

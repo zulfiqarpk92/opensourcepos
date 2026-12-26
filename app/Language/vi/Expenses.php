@@ -32,6 +32,7 @@ return [
     'info'                       => 'Thông tin Chi phí',
     'ip_address'                 => '',
     'is_deleted'                 => 'Đã xoá',
+    'is_monthly'                 => '',
     'name_required'              => 'Tên chi phí là bắt buộc',
     'new'                        => 'Chi phí mới',
     'new_supplier'               => '',

@@ -32,6 +32,7 @@ return [
     'info'                       => 'معلومات عن المصاريف',
     'ip_address'                 => '',
     'is_deleted'                 => 'ممسوحة',
+    'is_monthly'                 => '',
     'name_required'              => 'خانة مطلوبة: اسم المصاريف',
     'new'                        => 'مصاريف جديدة',
     'new_supplier'               => '',

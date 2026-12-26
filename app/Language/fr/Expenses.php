@@ -32,6 +32,7 @@ return [
     'info'                       => 'Info de frais',
     'ip_address'                 => '',
     'is_deleted'                 => 'Supprimé',
+    'is_monthly'                 => '',
     'name_required'              => 'Nom de frais requis',
     'new'                        => 'Nouvelle dépense',
     'new_supplier'               => '',

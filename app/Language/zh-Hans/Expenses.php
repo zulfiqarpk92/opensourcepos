@@ -32,6 +32,7 @@ return [
     'info'                       => '',
     'ip_address'                 => '',
     'is_deleted'                 => '',
+    'is_monthly'                 => '',
     'name_required'              => '名称是必填的',
     'new'                        => '新支出',
     'new_supplier'               => '',

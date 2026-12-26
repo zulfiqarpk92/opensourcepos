@@ -32,6 +32,7 @@ return [
     'info'                       => 'Informații cheltuială',
     'ip_address'                 => '',
     'is_deleted'                 => 'Ștearsă',
+    'is_monthly'                 => '',
     'name_required'              => 'Numele cheltuielii este obligatoriu',
     'new'                        => 'Cheltuială nouă',
     'new_supplier'               => '',

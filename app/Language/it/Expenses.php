@@ -32,6 +32,7 @@ return [
     'info'                       => 'Spesa Info',
     'ip_address'                 => '',
     'is_deleted'                 => 'Eliminato',
+    'is_monthly'                 => '',
     'name_required'              => 'Nome Spesa obbligatorio',
     'new'                        => 'Nuova Spesa',
     'new_supplier'               => '',

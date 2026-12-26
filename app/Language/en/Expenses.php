@@ -32,6 +32,7 @@ return [
     'info'                       => 'Expense Info',
     'ip_address'                 => '',
     'is_deleted'                 => 'Deleted',
+    'is_monthly'                 => 'Monthly Expense',
     'name_required'              => 'Expense Name required',
     'new'                        => 'New Expense',
     'new_supplier'               => '',

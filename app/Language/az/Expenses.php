@@ -32,6 +32,7 @@ return [
     'info'                       => 'Xərc Məlumatı',
     'ip_address'                 => 'IP Ünvanı',
     'is_deleted'                 => 'Silinib',
+    'is_monthly'                 => '',
     'name_required'              => 'Xərc adı tələb olunur',
     'new'                        => 'Yeni Xərc',
     'new_supplier'               => 'Yeni Təchizatçı',

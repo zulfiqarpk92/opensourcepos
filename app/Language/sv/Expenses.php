@@ -32,6 +32,7 @@ return [
     'info'                       => 'Utgifter info',
     'ip_address'                 => '',
     'is_deleted'                 => 'Raderad',
+    'is_monthly'                 => '',
     'name_required'              => 'Expense Kategori namn krävs',
     'new'                        => 'Ny kostnad',
     'new_supplier'               => '',

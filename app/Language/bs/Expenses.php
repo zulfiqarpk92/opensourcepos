@@ -32,6 +32,7 @@ return [
     'info'                       => 'Informacije o troškovima',
     'ip_address'                 => '',
     'is_deleted'                 => 'Izbrisano',
+    'is_monthly'                 => '',
     'name_required'              => 'Naziv troška je obavezan',
     'new'                        => 'Novi trošak',
     'new_supplier'               => '',

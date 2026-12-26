@@ -32,6 +32,7 @@ return [
     'info'                       => 'Ausgaben Info',
     'ip_address'                 => '',
     'is_deleted'                 => 'Gelöscht',
+    'is_monthly'                 => '',
     'name_required'              => 'Ausgaben Name erforderlich',
     'new'                        => 'Neue Ausgabe',
     'new_supplier'               => '',

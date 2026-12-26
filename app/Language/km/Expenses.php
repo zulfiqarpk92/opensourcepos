@@ -32,6 +32,7 @@ return [
     'info'                       => 'ពត៌មានចំណាយ',
     'ip_address'                 => '',
     'is_deleted'                 => 'បានលប់',
+    'is_monthly'                 => '',
     'name_required'              => 'តំរូវអោយបំពេញឈ្មោះចំណាយ',
     'new'                        => 'ចំណាយថ្មី',
     'new_supplier'               => '',

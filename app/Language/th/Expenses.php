@@ -32,6 +32,7 @@ return [
     'info'                       => 'ข้อมูลค่าใช้จ่าย',
     'ip_address'                 => '',
     'is_deleted'                 => 'ถูกลบ',
+    'is_monthly'                 => '',
     'name_required'              => 'ต้องระบุชื่อค่าใช้จ่าย',
     'new'                        => 'เพิ่มค่าใช้จ่ายใหม่',
     'new_supplier'               => '',

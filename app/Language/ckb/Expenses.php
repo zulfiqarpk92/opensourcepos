@@ -32,6 +32,7 @@ return [
     'info'                       => 'زانیاری خەرجی',
     'ip_address'                 => '',
     'is_deleted'                 => 'سڕاوەتەوە',
+    'is_monthly'                 => '',
     'name_required'              => 'ناوی خەرجی پێویستە',
     'new'                        => 'خەرجی نوێ',
     'new_supplier'               => '',

@@ -32,6 +32,7 @@ return [
     'info'                       => 'Informação da despesa',
     'ip_address'                 => '',
     'is_deleted'                 => 'Apagado',
+    'is_monthly'                 => '',
     'name_required'              => 'Nome da Despesa Requerido',
     'new'                        => 'Nova despesa',
     'new_supplier'               => '',

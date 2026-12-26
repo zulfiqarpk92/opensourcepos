@@ -32,6 +32,7 @@ return [
     'info'                       => 'Taarifa za Matumizi',
     'ip_address'                 => '',
     'is_deleted'                 => 'Imefutwa',
+    'is_monthly'                 => '',
     'name_required'              => 'Jina la Matumizi linahitajika',
     'new'                        => 'Matumizi Mpya',
     'new_supplier'               => '',

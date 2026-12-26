@@ -32,6 +32,7 @@ return [
     'info'                       => 'Info Biaya',
     'ip_address'                 => '',
     'is_deleted'                 => 'Dihapus',
+    'is_monthly'                 => '',
     'name_required'              => 'Nama Biaya harus diisi',
     'new'                        => 'Biaya baru',
     'new_supplier'               => '',

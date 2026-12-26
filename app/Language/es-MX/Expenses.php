@@ -32,6 +32,7 @@ return [
     'info'                       => 'Información de Gasto',
     'ip_address'                 => '',
     'is_deleted'                 => 'Eliminado',
+    'is_monthly'                 => '',
     'name_required'              => 'Se requiere el Nombre del Gasto',
     'new'                        => 'Nuevo Gasto',
     'new_supplier'               => '',

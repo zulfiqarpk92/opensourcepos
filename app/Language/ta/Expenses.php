@@ -32,6 +32,7 @@ return [
     'info'                       => 'செலவு தகவல்',
     'ip_address'                 => '',
     'is_deleted'                 => 'நீக்கப்பட்டது',
+    'is_monthly'                 => '',
     'name_required'              => 'செலவுக்கான பெயர் தேவை',
     'new'                        => 'புதிய செலவு',
     'new_supplier'               => '',

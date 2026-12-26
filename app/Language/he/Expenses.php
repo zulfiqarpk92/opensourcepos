@@ -32,6 +32,7 @@ return [
     'info'                       => 'תיאור הוצאות',
     'ip_address'                 => '',
     'is_deleted'                 => 'נמחק',
+    'is_monthly'                 => '',
     'name_required'              => 'נדרש שם להוצאה',
     'new'                        => 'הוצאה חדשה',
     'new_supplier'               => '',

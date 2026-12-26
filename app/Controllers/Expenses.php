@@ -165,6 +165,7 @@ class Expenses extends Secure_Controller
             'expense_category_id' => $this->request->getPost('expense_category_id', FILTER_SANITIZE_NUMBER_INT),
             'description'         => $this->request->getPost('description', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'employee_id'         => $employee_id,
+            'is_monthly'          => $this->request->getPost('is_monthly') === '1' ? 1 : 0,
             'deleted'             => $this->request->getPost('deleted') != null,
         ];
 

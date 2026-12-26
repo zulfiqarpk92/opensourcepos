@@ -32,6 +32,7 @@ return [
     'info'                       => 'Onkosten info',
     'ip_address'                 => '',
     'is_deleted'                 => 'Verwijderd',
+    'is_monthly'                 => '',
     'name_required'              => 'Onkosten naam vereist',
     'new'                        => 'Nieuwe onkosten',
     'new_supplier'               => '',

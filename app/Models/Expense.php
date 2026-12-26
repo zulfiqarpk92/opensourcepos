@@ -27,6 +27,7 @@ class Expense extends Model
         'supplier_tax_code',
         'tax_amount',
         'supplier_id',
+        'is_monthly',
     ];
 
     /**
@@ -194,6 +195,7 @@ class Expense extends Model
             expenses.description AS description,
             expenses.employee_id AS employee_id,
             expenses.deleted AS deleted,
+            expenses.is_monthly AS is_monthly,
             employees.first_name AS first_name,
             employees.last_name AS last_name,
             expense_categories.expense_category_id AS expense_category_id,

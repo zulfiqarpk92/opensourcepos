@@ -32,6 +32,7 @@ return [
     'info'                       => 'ຂໍ້ມູນຄ່າໃຊ້ຈ່າຍ',
     'ip_address'                 => '',
     'is_deleted'                 => 'ລຶບ',
+    'is_monthly'                 => '',
     'name_required'              => 'ຊື່ຄ່າໃຊ້ຈ່າຍຕ້ອງໃສ່',
     'new'                        => 'ຄ່າໃຊ້ຈ່າຍໃໝ່',
     'new_supplier'               => '',

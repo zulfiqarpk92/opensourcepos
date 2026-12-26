@@ -32,6 +32,7 @@ return [
     'info'                       => 'Інформація про Витрати',
     'ip_address'                 => '',
     'is_deleted'                 => 'Видалено',
+    'is_monthly'                 => '',
     'name_required'              => 'Потрібен опис витрат',
     'new'                        => 'Нові витрати',
     'new_supplier'               => '',

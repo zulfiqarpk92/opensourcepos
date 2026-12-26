@@ -32,6 +32,7 @@ return [
     'info'                       => 'اطلاعات هزینه',
     'ip_address'                 => '',
     'is_deleted'                 => 'حذف شده',
+    'is_monthly'                 => '',
     'name_required'              => 'نام هزینه لازم است',
     'new'                        => 'هزینه جدید',
     'new_supplier'               => '',

@@ -32,6 +32,7 @@ return [
     'info'                       => 'Onkostennota',
     'ip_address'                 => '',
     'is_deleted'                 => 'Verwijderd',
+    'is_monthly'                 => '',
     'name_required'              => 'Onkostennota verplicht',
     'new'                        => 'Nieuwe onkost',
     'new_supplier'               => '',

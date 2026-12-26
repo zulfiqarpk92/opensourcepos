@@ -32,6 +32,7 @@ return [
     'info'                       => '',
     'ip_address'                 => '',
     'is_deleted'                 => '',
+    'is_monthly'                 => '',
     'name_required'              => '',
     'new'                        => '',
     'new_supplier'               => '',

@@ -612,7 +612,7 @@ committed separately.
 **Acceptance criteria:**
 - [ ] Payments of a completed sale can be added/removed from a dialog (POST)
 - [ ] The register can price a line at the wholesale price
-- [ ] An expense can be flagged monthly; the flag persists
+- [x] An expense can be flagged monthly; the flag persists
 
 **Verification:**
 - [ ] One test each in `SalesControllerTest` and `tests/Controllers/ExpensesControllerTest.php`

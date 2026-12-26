@@ -110,6 +110,18 @@
         </div>
 
         <div class="form-group form-group-sm">
+            <?= form_label(lang('Expenses.is_monthly'), 'is_monthly', ['class' => 'control-label col-xs-3']) ?>
+            <div class="col-xs-6">
+                <?= form_checkbox([
+                    'name'    => 'is_monthly',
+                    'id'      => 'is_monthly',
+                    'value'   => '1',
+                    'checked' => (int) $expenses_info->is_monthly === 1,
+                ]) ?>
+            </div>
+        </div>
+
+        <div class="form-group form-group-sm">
             <?= form_label(lang('Expenses.payment'), 'payment_type', ['class' => 'control-label col-xs-3']) ?>
             <div class="col-xs-6">
                 <?= form_dropdown('payment_type', $payment_options, $expenses_info->payment_type, ['class' => 'form-control', 'id' => 'payment_type']) ?>
