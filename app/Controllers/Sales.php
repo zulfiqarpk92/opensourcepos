@@ -1313,6 +1313,7 @@ class Sales extends Secure_Controller
             if ($stats) {
                 $cust_stats = $this->customer->get_stats($customer_id);
                 $data['customer_total'] = empty($cust_stats) ? 0 : $cust_stats->total;
+                $data['customer_balance'] = $this->customer->get_closing_balance($customer_id);
             }
 
             $data['customer_info'] = implode("\n", [
@@ -1877,14 +1878,13 @@ class Sales extends Secure_Controller
             'sale_id'      => $saleId,
             'balance'      => (int) $sale->sale_status === COMPLETED ? $this->sale->getDueTotal($saleId) : '0',
             'has_customer' => (int) $sale->customer_id > 0,
-            'total'        => 0.0,
+            'total'        => (float) ($this->sale->getInfo($saleId)->getRow()?->amount_due ?? 0),
             'payments'     => [],
         ];
 
         foreach ($this->sale->getSalePayments($saleId)->getResultArray() as $payment) {
             $payment['amount'] = (float) $payment['payment_amount'] - (float) $payment['cash_refund'];
             $payment['is_removable'] = $data['has_customer'] && (int) $sale->sale_status === COMPLETED && $this->sale->isRemovablePayment($payment);
-            $data['total'] += $payment['amount'];
             $data['payments'][] = $payment;
         }
 

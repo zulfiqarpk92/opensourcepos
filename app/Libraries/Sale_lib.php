@@ -912,7 +912,7 @@ class Sale_lib
             }
 
             if (!$itemalreadyinsale && $item['item_id'] == $item_id && $item['item_location'] == $itemLocation
-                && ($price_mode === PRICE_MODE_KIT || $this->canJoinLine($item, $item_info, $price_override, (string) $applied_discount, $discountType))) {
+                && $this->canJoinLine($item, $item_info, $price_mode === PRICE_MODE_KIT ? null : $price_override, (string) $applied_discount, $discountType)) {
                 $itemalreadyinsale = true;
                 $updatekey = $item['line'];
                 if (!$item_info->is_serialized) {

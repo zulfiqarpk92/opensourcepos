@@ -96,10 +96,11 @@ $is_due = (float) $balance > 0.0;
         <?= view('partial/datepicker_locale') ?>
 
         const finish = function(response) {
-            dialog_support.hide();
+            $('#payment_form').closest('.modal').modal('hide');
             table_support.handle_submit('sales', response);
 
-            const params = $.param(table_support.query_params());
+            const search = $('.fixed-table-toolbar .search input').val();
+            const params = $.param($.extend({search: search}, table_support.query_params()));
             $.get('sales/search?' + params, function(result) {
                 $('#payment_summary').html(result.payment_summary);
             }, 'json');

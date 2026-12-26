@@ -2163,6 +2163,17 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertContains([lang('Sales.closing_balance'), to_currency('60.00')], $cells);
     }
 
+    public function testGetIndex_ShowsCustomerBalance(): void
+    {
+        $customerId = $this->createSaleCustomer('50.00');
+        $this->loginAs($this->createReportsSalesEmployee());
+        $this->withSession(array_merge($this->session, ['sales_customer' => $customerId]));
+
+        $body = $this->get('/sales')->getBody();
+
+        $this->assertMatchesRegularExpression('/id="customer_balance">.*?' . preg_quote(to_currency('50.00'), '/') . '/s', $body);
+    }
+
     /**
      * @return list<list<string>> Cell texts of each receipt row
      */
@@ -2203,6 +2214,18 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertStringContainsString('name="amount_tendered" value="4.00"', $body);
         $this->assertSame(1, substr_count($body, 'data-payment-id='));
         $this->assertStringContainsString("data-payment-id=\"{$sale['cashId']}\"", $body);
+    }
+
+    public function testGetPayments_ShowsSaleTotalWhenPaymentsDiffer(): void
+    {
+        [$sale, $supervisorId] = $this->createCustomerSale();
+        $this->createSalePayment($sale['saleId'], $supervisorId, lang('Sales.due'), 1.50);
+
+        $body = $this->get("/sales/payments/{$sale['saleId']}")->getBody();
+
+        $this->assertStringContainsString('>' . to_currency('10.00') . '<', $body);
+        $this->assertStringContainsString('>' . to_currency('5.50') . '<', $body);
+        $this->assertStringNotContainsString(to_currency('11.50'), $body);
     }
 
     public function testGetPayments_RequiresReportsSalesGrant(): void

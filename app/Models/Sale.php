@@ -530,8 +530,9 @@ class Sale extends Model
             return -1;
         }
 
+        $now = date('Y-m-d H:i:s');
         $salesData = [
-            'sale_time'         => $saleTime ?? date('Y-m-d H:i:s'),
+            'sale_time'         => $saleTime ?? $now,
             'customer_id'       => $customer->exists($customerId) ? $customerId : null,
             'employee_id'       => $employeeId,
             'comment'           => $comment,
@@ -648,12 +649,9 @@ class Sale extends Model
                 'cash_refund'     => $payment['cash_refund'],
                 'cash_adjustment' => $payment['cash_adjustment'],
                 'employee_id'     => $employeeId,
+                'payment_time'    => $isEdit ? $now : ($saleTime ?? $now),
                 'reference_code'  => $payment['reference_code'] ?? '',
             ];
-
-            if ($saleTime !== null && !$isEdit) {
-                $salesPaymentsData['payment_time'] = $saleTime;
-            }
 
             $builder = $this->db->table('sales_payments');
             $builder->insert($salesPaymentsData);

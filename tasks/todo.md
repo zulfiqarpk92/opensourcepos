@@ -632,7 +632,14 @@ Existing upstream bug, not fixed: an employee with the `expenses` right but not 
 (`Employee::has_module_grant()` takes the second for a sub-right of the first).
 
 ## Checkpoint 5
-- [ ] All tests pass. Manual: sale with line and order discount, partial payment, edit after completion, receipt correct, return keeps the invoice number
+- [x] All tests pass. Manual: sale with line and order discount, partial payment, edit after completion, receipt correct, return keeps the invoice number
+
+**Result 26 Dec 2026:** walk-through over HTTP and in the browser, 5591 tests with 0 failures, independent read-only review. Fixed on the way: the payment dialog
+stayed open after removing a payment, showed the sum of payments as the sale total and dropped the search text from the summary; a kit item could join a wholesale
+line; the register now shows the customer balance as the fork did. Payments of a new sale were stamped with the database clock (UTC) and now carry the time of the sale.
+Payments made before the port keep their old clock: 5 hours early since October 2024, 9 or 10 hours early before that.
+
+Known limitation: with customer rewards on, a discount added in the payment dialog does not take back points earned. Rewards are off in this shop.
 
 ---
 

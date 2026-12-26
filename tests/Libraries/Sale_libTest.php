@@ -7,14 +7,17 @@ namespace Tests\Libraries;
 use App\Libraries\Sale_lib;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
+use Config\Database;
 use Config\OSPOS;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\DatabaseBootstrapTrait;
+use Tests\Support\ItemFixtureTrait;
 
 class Sale_libTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
+    use ItemFixtureTrait;
 
     protected $migrate     = true;
     protected $migrateOnce = true;
@@ -41,6 +44,19 @@ class Sale_libTest extends CIUnitTestCase
         bcscale($this->priorBcscale);
 
         parent::tearDown();
+    }
+
+    public function testAddItem_KeepsKitItemOffWholesaleLine(): void
+    {
+        $itemId = (string) $this->createTestItem();
+        Database::connect()->table('items')->where('item_id', $itemId)->update(['unit_price' => '10.00', 'wsale_price' => '8.00']);
+        $discount = '0';
+        $this->saleLib->empty_cart();
+
+        $this->saleLib->add_item($itemId, 1, '1', $discount, PERCENT, PRICE_MODE_STANDARD, null, null, '8.00');
+        $this->saleLib->add_item($itemId, 1, '1', $discount, PERCENT, PRICE_MODE_KIT, PRICE_OPTION_ALL, PRINT_ALL);
+
+        $this->assertSame([8.0, 10.0], array_map('floatval', array_column($this->saleLib->get_cart(), 'price')));
     }
 
     #[DataProvider('provideGetItemTotal_AppliesDiscount')]

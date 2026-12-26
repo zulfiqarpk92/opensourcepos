@@ -298,6 +298,27 @@ class SaleTest extends CIUnitTestCase
         $this->assertSame($payments[0]['payment_amount'], (float) $savedPayments[0]['payment_amount']);
     }
 
+    public function testSaveValue_StoresPaymentAtTheTimeOfTheSale(): void
+    {
+        $timezone = date_default_timezone_get();
+        date_default_timezone_set('Asia/Karachi');
+
+        try {
+            $saleStatus = (string) COMPLETED;
+            $items = $this->buildCartLine($this->createTestItem(HAS_NO_STOCK), 1, 30.00);
+            $salesTaxes = [[], []];
+            $payment = ['payment_type' => lang('Sales.cash'), 'payment_amount' => 30.00, 'cash_refund' => 0, 'cash_adjustment' => 0];
+
+            $saleId = model(Sale::class)->save_value(NEW_ENTRY, $saleStatus, $items, NEW_ENTRY, $this->createEmployee(), '', null, null, null, SALE_TYPE_POS, [$payment], null, $salesTaxes);
+        } finally {
+            date_default_timezone_set($timezone);
+        }
+
+        $db = Database::connect($this->DBGroup);
+        $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRow();
+        $this->assertSame($sale->sale_time, $db->table('sales_payments')->where('sale_id', $saleId)->get()->getRow()->payment_time);
+    }
+
     public function testSaveValue_ReturnsFailureWhenSuspendedSaleLockQueryFails(): void
     {
         $employeeId = $this->createEmployee();

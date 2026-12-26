@@ -1,5 +1,6 @@
 <?php
 /**
+ * @var string|null $customer_balance
  * @var string $controller_name
  * @var array $modes
  * @var array $mode
@@ -354,6 +355,10 @@ helper('url');
                     <tr>
                         <th style="width: 55%;"><?= lang(ucfirst($controller_name) . '.customer_total') ?></th>
                         <th style="width: 45%; text-align: right;"><?= to_currency($customer_total) ?></th>
+                    </tr>
+                    <tr id="customer_balance">
+                        <th style="width: 55%;"><?= lang('Common.balance') ?></th>
+                        <th style="width: 45%; text-align: right;"><?= to_currency($customer_balance) ?></th>
                     </tr>
                 </table>
 
