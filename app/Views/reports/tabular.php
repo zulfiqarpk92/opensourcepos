@@ -6,7 +6,11 @@
  * @var array $headers
  * @var array $data
  * @var array $config
+ * @var bool|null $showCostProfitToggle false for reports whose cost and profit are always shown
  */
+
+$showCostProfitToggle ??= true;
+$columns = transform_headers(esc($headers), true, false);
 ?>
 
 <?= view('partial/header') ?>
@@ -21,9 +25,11 @@
 
 <div id="toolbar">
     <div class="pull-left form-inline" role="toolbar">
-        <button id="toggleCostProfitButton" class="btn btn-default btn-sm print_hide">
-            <?php echo lang('Reports.toggle_cost_and_profit'); ?>
-        </button>
+        <?php if ($showCostProfitToggle) { ?>
+            <button id="toggleCostProfitButton" class="btn btn-default btn-sm print_hide">
+                <?php echo lang('Reports.toggle_cost_and_profit'); ?>
+            </button>
+        <?php } ?>
     </div>
 </div>
 
@@ -48,13 +54,13 @@
 <script type="text/javascript">
     $(document).ready(function () {
         <?= view('partial/bootstrap_tables_locale') ?>
-        <?= view('partial/visibility_js') ?>
+        <?= $showCostProfitToggle ? view('partial/visibility_js') : '' ?>
 
         $('#table')
             .addClass("table-striped")
             .addClass("table-bordered")
             .bootstrapTable({
-                columns: applyColumnVisibility(<?= transform_headers(esc($headers), true, false) ?>),
+                columns: <?= $showCostProfitToggle ? "applyColumnVisibility({$columns})" : $columns ?>,
                 stickyHeader: true,
                 stickyHeaderOffsetLeft: $('#table').offset().left + 'px',
                 stickyHeaderOffsetRight: $('#table').offset().right + 'px',

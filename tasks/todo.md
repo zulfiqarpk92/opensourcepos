@@ -772,18 +772,23 @@ The fork's stock type filter (same source commit) is added in its own commit.
 **Description:** Commits `fdb7290cc`, `5af7a7219`, `0d87abb17`, `84762fbfa`. Source `Summary_daily.php`, `Reports::summary_daily_{store,lab,xray}`.
 
 **Acceptance criteria:**
-- [ ] Three reports: store (suppliers with category not in LAB/XRAY, expenses not in the lab/x-ray categories), lab, x-ray; columns date, sales, expenses, supplier payments, profit
-- [ ] Uses the supplier category ints from T6 instead of text names
-- [ ] Deleted expenses excluded; monthly expenses handled as in the fork
+- [x] Three reports: store (suppliers with category not in LAB/XRAY, expenses not in the lab/x-ray categories), lab, x-ray; columns date, sales, expenses, supplier payments, profit
+- [x] Uses the supplier category ints from T6 instead of text names
+- [x] Deleted expenses excluded; monthly expenses handled as in the fork
 
 **Verification:**
-- [ ] Tests with fixture data for each of the 3 variants
-- [ ] Totals equal the fork's for 2 date ranges on the rehearsal DB (record them in `rehearsal-2.md`)
-- [ ] SV
+- [x] Tests with fixture data for each of the 3 variants
+- [x] Totals equal the fork's for 2 date ranges on the rehearsal DB (record them in `rehearsal-2.md`)
+- [x] SV. Full suite 26 Dec 2026: 6018 tests, 10415 assertions, 0 failures
 
 **Dependencies:** T6, T16, T27, T32
 **Files likely touched:** `app/Models/Reports/Summary_daily.php`, `app/Controllers/Reports.php`, `app/Config/Routes.php`, `app/Language/en/Reports.php`
 **Estimated scope:** M
+
+**Notes:** Totals equal the fork's for four date ranges, see `docs/upgrade-from-rayyancctv/rehearsal-2.md`.
+The columns are Revenue, Expenses, Supplier Payments and Profit. Monthly expenses have their own total and are taken off once at the end, not spread over the days, as in the fork.
+Needs the `reports_sales` grant; the fork checked nothing. The lab and x-ray links show only when their category is set.
+A department without a configured category has no rows, and its suppliers count for the store, so no payment is lost.
 
 ## Task 34: Balance sheet / cash in hand
 

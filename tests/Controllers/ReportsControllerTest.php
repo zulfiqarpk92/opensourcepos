@@ -557,6 +557,33 @@ class ReportsControllerTest extends CIUnitTestCase
         $this->assertStringNotContainsString('stock_type_id', $this->get('/reports/summary_sales')->getBody());
     }
 
+    public function testSummaryDaily_ShowsTotalsForReportsSalesGrant(): void
+    {
+        $this->loginWithGrants(['reports_sales']);
+        $this->createSoldItem(['category' => 'Goods'], '2032-01-05 10:00:00', '40');
+        $url = '/reports/summary_daily_store/2032-01-01/2032-01-31/complete/all';
+
+        $this->assertReportShows("{$url}/0", [lang('Reports.summary_daily_store'), lang('Reports.revenue') . ': ' . to_currency('40'), lang('Reports.profit') . ': ' . to_currency('40')], ['toggleCostProfitButton', 'applyColumnVisibility']);
+        $this->assertStringContainsString('no_access', $this->get('/reports/summary_daily_store/2032-01-01/2032-01-31/complete/999')->getRedirectUrl());
+        $this->assertReportShows('/reports/summary_daily_store', ['generate_report'], []);
+
+        $this->loginWithGrants(['reports_items']);
+        $this->assertStringContainsString('no_access', $this->get($url)->getRedirectUrl());
+    }
+
+    public function testGetIndex_ShowsBusinessReportsByGrantAndSettings(): void
+    {
+        $this->loginWithGrants(['reports_sales']);
+        $this->assertReportShows('/reports', [lang('Reports.business_reports'), 'reports/summary_daily_store'], ['reports/summary_daily_lab', 'reports/summary_daily_xray']);
+
+        config(OSPOS::class)->settings['lab_category'] = 'Lab';
+        $this->assertReportShows('/reports', ['reports/summary_daily_lab'], ['reports/summary_daily_xray']);
+        config(OSPOS::class)->update_settings();
+
+        $this->loginWithGrants(['reports_items']);
+        $this->assertReportShows('/reports', [], [lang('Reports.business_reports')]);
+    }
+
     private function assertReportShows(string $url, array $shown, array $hidden): void
     {
         $response = $this->get($url);

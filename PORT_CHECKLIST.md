@@ -90,7 +90,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/reports/Ledger_supplier.php` | app/Models/Reports/Ledger_supplier.php | T38 | todo | Supplier ledger |
 | `application/models/reports/Specific_customer.php` | app/Models/Reports/Specific_customer.php | T35 | todo | Customer statement; keep existing specific-customer report |
 | `application/models/reports/Specific_supplier.php` | app/Models/Reports/Specific_supplier.php | T36 | todo | Supplier statement; keep existing specific-supplier report |
-| `application/models/reports/Summary_daily.php` | app/Models/Reports/Summary_daily.php | T33 | todo | Daily summary store/lab/x-ray |
+| `application/models/reports/Summary_daily.php` | app/Models/Reports/Summary_daily.php | T33 | done | Daily summary store/lab/x-ray |
 | `application/models/reports/Summary_report.php` | app/Models/Reports/Summary_report.php | T15, T32 | done | stock_type filter on the item and category summaries |
 | `application/views/barcodes/Ean8.php` | (none) | T45 | dropped | Plan decision 8: master uses picqer; EAN-8 checked in T45 |
 | `application/views/configs/general_config.php` | app/Views/configs/general_config.php | T11 | ported | Medical pricing and lab/x-ray settings |
@@ -172,12 +172,12 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `b9a9bfc7c` | Allow restoring deleted items. | T15 | ported | Restore uses master restore POST plus feat/restore-deleted-records undelete_list; bulk undelete checkbox not ported |
 | `7bc5a475c` | Filter the items list by product or service. | T11, T15 | ported | Items product/service filter; T11 locale helper already done |
 | `af8958884` | Merge pending database migrations into one upgrade path. | T7 | ported | Merged supplier payment migrations |
-| `fdb7290cc` | Add a daily summary report. | T8, T27, T33 | todo | T8 monthly expense column, T27 expense form. Remaining: daily summary |
+| `fdb7290cc` | Add a daily summary report. | T8, T27, T33 | done | T8 monthly expense column, T27 expense form. T33 daily summary done |
 | `5af7a7219` | Add opening balances and related lab, receiving, and report changes. | T6, T8, T11, T14, T17, T19, T23, T27, T33 | todo | T6 lab categories; T8 opening-balance columns and config keys; T14 item medical fields; T17 supplier opening/outstanding balance; T19 customer opening/closing balance; T23 receiving payments; T27 done; remaining reports |
 | `5041f7c38` | Make the shop screens usable on mobile. | T41 | todo | Mobile layout and CSS |
 | `00c27a90f` | Keep temporary receiving items until the receiving is saved. | T21 | ported | Keep temporary receiving items until save |
 | `84762fbfa` | Exclude deleted expenses from the balance sheet. | T33, T34 | todo | Exclude deleted expenses from balance sheet |
-| `0d87abb17` | Assign suppliers by item category. | T6, T11, T33, T40 | todo | T6 supplier lab/x-ray categories; remaining settings, daily summary, receiving totals |
+| `0d87abb17` | Assign suppliers by item category. | T6, T11, T33, T40 | todo | T6 supplier lab/x-ray categories; T33 daily summary done. Remaining: receiving totals |
 | `6ddb2cbc2` | Fix medical item pricing. | T14 | ported | Medical item pricing calculation |
 | `6f60f6b2e` | Add customer and supplier statement reports and fix their totals. | T35, T36 | todo | Customer and supplier statements |
 | `0916796d4` | Add a labors module so the shop can record labor work and payments. | T28, T29 | done | Labors module |

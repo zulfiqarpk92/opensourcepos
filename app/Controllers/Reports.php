@@ -15,6 +15,7 @@ use App\Models\Reports\Specific_employee;
 use App\Models\Reports\Specific_supplier;
 use App\Models\Reports\Summary_categories;
 use App\Models\Reports\Summary_customers;
+use App\Models\Reports\Summary_daily;
 use App\Models\Reports\Summary_discounts;
 use App\Models\Reports\Summary_employees;
 use App\Models\Reports\Summary_expenses_categories;
@@ -211,6 +212,39 @@ class Reports extends Secure_Controller
         ];
 
         return view('reports/tabular', $data);
+    }
+
+    public function summaryDaily(string $reportFor, string $startDate, string $endDate, string $saleType = 'complete', string $locationId = 'all'): string
+    {
+        $this->clearCache();
+
+        if ($locationId !== 'all' && !$this->stock_location->is_allowed_location((int) $locationId, 'sales')) {
+            throw new RedirectException('no_access/index/reports/reports_sales');
+        }
+
+        $summaryDaily = model(Summary_daily::class);
+        $days = $summaryDaily->getData([
+            'report_for'  => $reportFor,
+            'start_date'  => $startDate,
+            'end_date'    => $endDate,
+            'sale_type'   => $saleType,
+            'location_id' => $locationId,
+        ]);
+
+        return view('reports/tabular', [
+            'title'    => lang("Reports.summary_daily_{$reportFor}"),
+            'subtitle' => $this->_get_subtitle_report(['start_date' => $startDate, 'end_date' => $endDate]),
+            'headers'  => $summaryDaily->getDataColumns(),
+            'data'     => array_map(static fn (array $day): array => [
+                'date'      => to_date(strtotime($day['date'])),
+                'sales'     => to_currency($day['sales']),
+                'expenses'  => to_currency($day['expenses']),
+                'spayments' => to_currency($day['spayments']),
+                'profit'    => to_currency($day['profit']),
+            ], $days),
+            'summary_data'         => $summaryDaily->summarize($days),
+            'showCostProfitToggle' => false,
+        ]);
     }
 
     /**

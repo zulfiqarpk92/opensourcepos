@@ -3,6 +3,7 @@
  * @var int   $person_id
  * @var array $permission_ids
  * @var array $grants
+ * @var array $config
  */
 
 $detailed_reports = [
@@ -14,9 +15,12 @@ $detailed_reports = [
     'reports_suppliers'  => 'specific',
 ];
 
-/** Report name, URL prefix, required grant and title of the reports made for this shop */
+/** Report name, URL prefix, required grant, title and, if it depends on one, the setting of the reports made for this shop */
 $business_reports = array_filter([
-], static fn (array $report): bool => in_array($report[2], $permission_ids, true));
+    ['daily_store', 'summary', 'reports_sales', 'Reports.summary_daily_store'],
+    ['daily_lab', 'summary', 'reports_sales', 'Reports.summary_daily_lab', $config['lab_category'] ?? ''],
+    ['daily_xray', 'summary', 'reports_sales', 'Reports.summary_daily_xray', $config['xray_category'] ?? ''],
+], static fn (array $report): bool => in_array($report[2], $permission_ids, true) && trim($report[4] ?? 'always') !== '');
 ?>
 
 <?= view('partial/header') ?>
