@@ -468,6 +468,23 @@ function parse_decimals(string $number, ?int $decimals = null): mixed
 }
 
 /**
+ * Whether the whole text is one number of the shop's locale. parse_decimals() reads '5O0' as 5.
+ */
+function isDecimalText(string $number): bool
+{
+    $config = config(OSPOS::class)->settings;
+    $formatter = new NumberFormatter($config['number_locale'], NumberFormatter::DECIMAL);
+
+    if (empty($config['thousands_separator'])) {
+        $formatter->setTextAttribute(NumberFormatter::GROUPING_SEPARATOR_SYMBOL, '');
+    }
+
+    $offset = 0;
+
+    return $formatter->parse($number, NumberFormatter::TYPE_DOUBLE, $offset) !== false && $offset === mb_strlen($number);
+}
+
+/**
  * Time locale conversion utility
  */
 function dateformat_momentjs(string $php_format): string

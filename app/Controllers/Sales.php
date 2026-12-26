@@ -333,7 +333,10 @@ class Sales extends Secure_Controller
                 $this->dinner_table->swap_tables($released_dinner_table, $occupied_dinner_table);
             }
 
-            $this->sale_lib->set_dinner_table($occupied_dinner_table);
+            // The dropped order stays at its table, so the new cart must not take that table over
+            if (!$isCartDropped || !$this->dinner_table->is_occupied((int) $occupied_dinner_table)) {
+                $this->sale_lib->set_dinner_table($occupied_dinner_table);
+            }
         }
 
         $stock_location = $this->request->getPost('stock_location', FILTER_SANITIZE_NUMBER_INT);
@@ -1629,7 +1632,7 @@ class Sales extends Secure_Controller
     private function hasLocationAccess(int $saleId): bool
     {
         foreach (array_unique(array_column($this->sale->getSaleItems($saleId)->getResultArray(), 'item_location')) as $locationId) {
-            if (!$this->stock_location->is_allowed_location((int) $locationId, 'sales')) {
+            if (!$this->stock_location->isAllowedForDocument((int) $locationId, 'sales')) {
                 return false;
             }
         }
@@ -1782,7 +1785,7 @@ class Sales extends Secure_Controller
     {
         $personId = $this->session->get('person_id');
 
-        if (!$this->employee->has_grant('reports_sales', $personId)) {
+        if (!$this->employee->has_grant('reports_sales', $personId) || !$this->hasLocationAccess($saleId)) {
             return redirect()->to('no_access/sales/reports_sales');
         }
 
@@ -1847,6 +1850,12 @@ class Sales extends Secure_Controller
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
         } else {
             $saleIds = $saleId == NEW_ENTRY ? $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT) : [$saleId];
+
+            foreach ((array) $saleIds as $id) {
+                if (!$this->hasLocationAccess((int) $id)) {
+                    return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
+                }
+            }
 
             if ($this->sale->delete_list($saleIds, $employeeId, $updateInventory)) {
                 return $this->response->setJSON([

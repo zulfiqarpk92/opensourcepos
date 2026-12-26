@@ -113,6 +113,15 @@ class Stock_location extends Model
         return $builder->get()->getNumRows() == 1;
     }
 
+    /**
+     * Whether the employee may open a stored sale or receiving of this location. A removed location has no grants left to check.
+     */
+    public function isAllowedForDocument(int $locationId, string $moduleId): bool
+    {
+        return $this->is_allowed_location($locationId, $moduleId)
+            || $this->db->table('stock_locations')->where(['location_id' => $locationId, 'deleted' => 1])->countAllResults() > 0;
+    }
+
     public function getDefaultLocationId(string $moduleId = 'items'): ?int
     {
         $builder = $this->db->table('stock_locations');

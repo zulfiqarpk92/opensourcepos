@@ -53,7 +53,7 @@ abstract class Persons extends Secure_Controller
         $raw = trim((string) $this->request->getPost('init_balance'));
         $parsed = $raw === '' ? 0.0 : parse_decimals($raw);
 
-        return $parsed === false ? null : number_format((float) $parsed, 2, '.', '');
+        return $parsed === false || !isDecimalText($raw) ? null : number_format((float) $parsed, 2, '.', '');
     }
 
     /**

@@ -1857,6 +1857,11 @@ class Sale extends Model
             return false;
         }
 
+        // Lock before the first plain read, or a second payment made at the same time would still see the old debt
+        $this->db->query(
+            'SELECT sale_id FROM ' . $this->db->prefixTable('sales') . ' WHERE customer_id = ? ORDER BY sale_id FOR UPDATE',
+            [$customerId]
+        );
         $added = [];
 
         foreach ($this->getCustomerSales($customerId, true) as $sale) {

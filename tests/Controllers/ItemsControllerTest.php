@@ -2569,6 +2569,17 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->assertSame([10.0, -10.0], array_map('floatval', array_column($db->table('inventory')->where('trans_items', $itemId)->orderBy('trans_id')->get()->getResultArray(), 'trans_inventory')));
     }
 
+    public function testPostSave_BalancesNegativeStockOfDeletedItem(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $form = ['quantity_1' => '-5'] + $this->baseItemPostData();
+        $itemId = (int) json_decode($this->post('/items/save', $form)->getJSON(), true)['id'];
+
+        $this->post("/items/save/{$itemId}", $form + ['is_deleted' => '1'])->assertStatus(200);
+
+        $this->assertSame([-5.0, 5.0], array_map('floatval', array_column(Database::connect()->table('inventory')->where('trans_items', $itemId)->orderBy('trans_id')->get()->getResultArray(), 'trans_inventory')));
+    }
+
     public function testPostRestore_RestoresDeletedItem(): void
     {
         $this->loginAsItemsEmployee($this->createItemsEmployee());

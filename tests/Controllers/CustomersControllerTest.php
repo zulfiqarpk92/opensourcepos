@@ -207,11 +207,13 @@ class CustomersControllerTest extends CIUnitTestCase
         $table = Database::connect()->table('customers');
         $table->where('person_id', $personId)->update(['init_balance' => '5000.00']);
 
-        $result = json_decode($this->post("/customers/save/{$personId}", ['init_balance' => 'Rs 500'])->getJSON(), true);
+        foreach (['Rs 500', '5O0', '12abc'] as $unreadable) {
+            $result = json_decode($this->post("/customers/save/{$personId}", ['init_balance' => $unreadable])->getJSON(), true);
 
-        $this->assertFalse($result['success']);
-        $this->assertSame(lang('Common.init_balance_number'), $result['message']);
-        $this->assertSame('5000.00', $table->where('person_id', $personId)->get()->getRow()->init_balance);
+            $this->assertFalse($result['success']);
+            $this->assertSame(lang('Common.init_balance_number'), $result['message']);
+            $this->assertSame('5000.00', $table->where('person_id', $personId)->get()->getRow()->init_balance);
+        }
     }
 
     public function testGetView_PreselectsGenderForNewRecord(): void

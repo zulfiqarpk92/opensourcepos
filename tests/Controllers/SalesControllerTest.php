@@ -1568,6 +1568,28 @@ class SalesControllerTest extends CIUnitTestCase
         }
     }
 
+    public function testPostChangeMode_LeavesOccupiedTableToDroppedOrder(): void
+    {
+        $config = config(OSPOS::class);
+        $original = $config->settings['dinner_table_enable'] ?? '0';
+        $config->settings['dinner_table_enable'] = '1';
+        $db = Database::connect();
+        $db->table('dinner_tables')->insert(['name' => 'T' . bin2hex(random_bytes(4)), 'status' => 1, 'deleted' => 0]);
+        $tableId = (int) $db->insertID();
+
+        try {
+            $this->loginAs($this->createCashierEmployee());
+            $this->withSession(array_merge($this->session, ['sales_mode' => 'sale', 'dinner_table' => $tableId]));
+
+            $this->post('/sales/changeMode', ['mode' => 'return', 'dinner_table' => (string) $tableId])->assertStatus(200);
+
+            $this->assertNotSame($tableId, (int) session('dinner_table'));
+            $this->assertSame('1', (string) $db->table('dinner_tables')->where('dinner_table_id', $tableId)->get()->getRow()->status);
+        } finally {
+            $config->settings['dinner_table_enable'] = $original;
+        }
+    }
+
     public function testPostChangeMode_KeepsCartWhenQuoteBecomesSale(): void
     {
         $this->loginAs($this->createCashierEmployee());
@@ -2610,6 +2632,24 @@ class SalesControllerTest extends CIUnitTestCase
         $this->post('/sales/savePayment/' . $sale['saleId'])->assertStatus(403);
         $this->post('/sales/removePayment/' . $sale['saleId'] . '/1')->assertStatus(403);
         $this->post('/sales/save/' . $sale['saleId'])->assertStatus(403);
+        $this->get('/sales/edit/' . $sale['saleId'])->assertRedirect();
+
+        $this->assertTrue(model(Stock_location::class)->delete((int) $location['location_id']));
+        $this->get('/sales/payments/' . $sale['saleId'])->assertStatus(200);
+    }
+
+    public function testPostDelete_RejectsSaleFromLocationNotAllowed(): void
+    {
+        $location = ['location_name' => 'SaleOther_' . bin2hex(random_bytes(8)), 'deleted' => 0];
+        $this->assertTrue(model(Stock_location::class)->saveValue($location, NEW_ENTRY));
+        $supervisorId = $this->createReportsSalesEmployee();
+        Database::connect()->table('grants')->ignore(true)->insert(['permission_id' => 'sales_delete', 'person_id' => $supervisorId, 'menu_group' => '--']);
+        $sale = $this->createPaidSale($supervisorId, locationId: (int) $location['location_id']);
+        $this->loginAs($supervisorId);
+
+        $this->post('/sales/delete', ['ids' => [(string) $sale['saleId']]])->assertStatus(403);
+
+        $this->assertSame(COMPLETED, (int) model(Sale::class)->getSaleStatus($sale['saleId']));
     }
 
     public function testPostCancel_LeavesEditedSaleUnchanged(): void

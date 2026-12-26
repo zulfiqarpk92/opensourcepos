@@ -94,7 +94,7 @@ class Inventory extends Model
         $isReset = true;
         $inventorySums = $this->get_inventory_sum($itemId);
         foreach ($inventorySums as $inventorySum) {
-            if ($inventorySum['sum'] > 0) {
+            if ((float) $inventorySum['sum'] !== 0.0) {
                 $employee = model(Employee::class);
 
                 $isReset = $isReset && $this->insert([

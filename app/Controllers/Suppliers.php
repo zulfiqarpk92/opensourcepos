@@ -112,7 +112,8 @@ class Suppliers extends Persons
             $info->gender = '1';
         }
 
-        $data['categories']      = $this->supplier->get_categories();
+        $category                = (int) ($info->category ?? GOODS_SUPPLIER);
+        $data['categories']      = $this->supplier->get_categories() + [$category => $this->supplier->get_category_name($category)];
         $data['payment_headers'] = [
             'payment_time'    => lang('Suppliers.payment_time'),
             'receiving_id'    => lang('Suppliers.receiving_id'),

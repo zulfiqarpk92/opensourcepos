@@ -118,7 +118,7 @@
                             'name'  => 'init_balance',
                             'id'    => 'init_balance',
                             'class' => 'form-control input-sm',
-                            'value' => to_currency_no_money($person_info->init_balance ?? '0.00'),
+                            'value' => to_decimals($person_info->init_balance ?? '0.00'),
                         ]) ?>
                     </div>
                 </div>

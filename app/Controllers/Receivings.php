@@ -326,7 +326,7 @@ class Receivings extends Secure_Controller
     {
         $personId = $this->session->get('person_id');
 
-        if (!$this->employee->has_grant('reports_receivings', $personId)) {
+        if (!$this->employee->has_grant('reports_receivings', $personId) || !$this->hasLocationAccess((int) $receiving_id)) {
             return redirect()->to('no_access/receivings/reports_receivings');
         }
 
@@ -392,7 +392,7 @@ class Receivings extends Secure_Controller
         $locationIds = array_unique(array_column($this->receiving->get_receiving_items($receivingId)->getResultArray(), 'item_location'));
 
         foreach ($locationIds as $locationId) {
-            if (!$this->stock_location->is_allowed_location((int) $locationId, 'receivings')) {
+            if (!$this->stock_location->isAllowedForDocument((int) $locationId, 'receivings')) {
                 return false;
             }
         }
