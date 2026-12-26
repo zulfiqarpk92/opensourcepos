@@ -160,4 +160,35 @@ class ReceivingTest extends CIUnitTestCase
         $this->assertSame('35.00', $receivingModel->getTotalPurchasesBySupplier($supplierId));
         $this->assertSame('0.00', $receivingModel->getTotalPurchasesBySupplier(0));
     }
+
+    public function testGetTotalPurchasesBySupplier_SubtractsLineDiscountsUpToADate(): void
+    {
+        $supplierId = $this->createSupplier();
+        $itemId     = $this->createTestItem(HAS_STOCK);
+        $first      = $this->insertReceiving($supplierId, '2031-01-31 23:59:59', [
+            ['item_id' => $itemId, 'quantity_purchased' => 2, 'receiving_quantity' => 10, 'item_unit_price' => 5, 'discount' => 7, 'discount_type' => FIXED],
+            ['item_id' => $itemId, 'quantity_purchased' => 1, 'receiving_quantity' => 1, 'item_unit_price' => 50, 'discount' => 10, 'discount_type' => PERCENT],
+        ]);
+        $this->insertReceiving($supplierId, '2031-02-01 00:00:00', [['item_id' => $itemId, 'quantity_purchased' => 1, 'receiving_quantity' => 1, 'item_unit_price' => 4]]);
+        $model = model(Receiving::class);
+
+        $this->assertSame('142.00', $model->getTotalPurchasesBySupplier($supplierId));
+        $this->assertSame('138.00', $model->getTotalPurchasesBySupplier($supplierId, '2031-01-31 23:59:59'));
+
+        $purchases = $model->getPurchasesBySupplier($supplierId);
+        $this->assertSame([$first, 138.0, 21.0], [(int) $purchases[0]['receiving_id'], (float) $purchases[0]['total_amount'], (float) $purchases[0]['quantity']]);
+    }
+
+    private function insertReceiving(int $supplierId, string $time, array $lines): int
+    {
+        $db = \Config\Database::connect();
+        $db->table('receivings')->insert(['receiving_time' => $time, 'supplier_id' => $supplierId, 'employee_id' => $this->createEmployee(), 'comment' => '']);
+        $receivingId = (int) $db->insertID();
+
+        foreach ($lines as $number => $line) {
+            $db->table('receivings_items')->insert($line + ['receiving_id' => $receivingId, 'line' => $number + 1, 'item_cost_price' => 0, 'discount' => 0, 'discount_type' => PERCENT, 'item_location' => self::LOCATION_ID]);
+        }
+
+        return $receivingId;
+    }
 }

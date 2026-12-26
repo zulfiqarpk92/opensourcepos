@@ -118,7 +118,7 @@ class Suppliers extends Persons
         ];
         $data['purchases']           = (int) $supplier_id > 0 ? $this->formatSupplierPurchases((int) $supplier_id) : [];
         $data['outstanding_balance'] = (int) $supplier_id > 0
-            ? to_currency($this->outstandingBalance((int) $supplier_id, (string) ($info->init_balance ?? '0')))
+            ? to_currency($this->supplier->getOutstandingBalance((int) $supplier_id))
             : to_currency('0.00');
 
         return view("suppliers/form", $data);
@@ -246,15 +246,6 @@ class Suppliers extends Persons
         }
 
         return $purchases;
-    }
-
-    private function outstandingBalance(int $supplierId, string $initBalance): string
-    {
-        $opening   = number_format((float) $initBalance, 2, '.', '');
-        $purchases = $this->receiving->getTotalPurchasesBySupplier($supplierId);
-        $payments  = $this->supplierPayment->sumBySupplier($supplierId);
-
-        return bcsub(bcadd($opening, $purchases, 2), $payments, 2);
     }
 
     private function attachSupplierBalances(array $suppliers): void

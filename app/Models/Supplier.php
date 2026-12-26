@@ -338,4 +338,16 @@ class Supplier extends Person
 
         return lang('Suppliers.cost');
     }
+
+    /**
+     * What the shop owes a supplier: opening balance plus receivings minus payments, up to and including $asOf when given.
+     */
+    public function getOutstandingBalance(int $supplierId, ?string $asOf = null): string
+    {
+        $opening   = number_format((float) $this->getInfo($supplierId)->init_balance, 2, '.', '');
+        $purchases = model(Receiving::class)->getTotalPurchasesBySupplier($supplierId, $asOf);
+        $payments  = model(Supplier_payment::class)->sumBySupplier($supplierId, $asOf);
+
+        return bcsub(bcadd($opening, $purchases, 2), $payments, 2);
+    }
 }

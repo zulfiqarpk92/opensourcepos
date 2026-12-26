@@ -77,13 +77,20 @@ class Supplier_payment extends Model
             ->getResultArray();
     }
 
-    public function sumBySupplier(int $supplierId): string
+    /**
+     * With $asOf, only payments up to and including that time count.
+     */
+    public function sumBySupplier(int $supplierId, ?string $asOf = null): string
     {
-        $row = $this->db->table('suppliers_payments')
+        $builder = $this->db->table('suppliers_payments')
             ->selectSum('amount_tendered')
-            ->where('supplier_id', $supplierId)
-            ->get()
-            ->getRowArray();
+            ->where('supplier_id', $supplierId);
+
+        if ($asOf !== null) {
+            $builder->where('payment_date <=', $asOf);
+        }
+
+        $row = $builder->get()->getRowArray();
 
         return number_format((float) ($row['amount_tendered'] ?? 0), 2, '.', '');
     }

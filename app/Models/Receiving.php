@@ -51,62 +51,70 @@ class Receiving extends Model
             return [];
         }
 
-        $dbPrefix   = $this->db->getPrefix();
-        $itemsTable = $dbPrefix . 'receivings_items';
+        $itemTotals  = $this->itemTotalsSql();
+        $receivingId = $this->db->prefixTable('receivings') . '.receiving_id';
 
         return $this->db->table('receivings')
             ->select('receivings.receiving_id, receivings.receiving_time, receivings.reference')
-            ->select('SUM(`' . $itemsTable . '`.`quantity_purchased` * `' . $itemsTable . '`.`receiving_quantity`) AS quantity', false)
-            ->select('SUM(`' . $itemsTable . '`.`quantity_purchased` * `' . $itemsTable . '`.`receiving_quantity` * `' . $itemsTable . '`.`item_unit_price`) AS total_amount', false)
-            ->join('receivings_items', 'receivings_items.receiving_id = receivings.receiving_id', 'left')
+            ->select('item_totals.unit_quantity AS quantity, item_totals.total_amount', false)
+            ->join("({$itemTotals}) AS item_totals", "item_totals.receiving_id = {$receivingId}", 'left', false)
             ->where('receivings.supplier_id', $supplierId)
-            ->groupBy(['receivings.receiving_id', 'receivings.receiving_time', 'receivings.reference'])
             ->orderBy('receivings.receiving_time', 'ASC')
             ->get()
             ->getResultArray();
     }
 
-    public function getTotalPurchasesBySupplier(int $supplierId): string
+    /**
+     * With $asOf, only receivings up to and including that time count.
+     */
+    public function getTotalPurchasesBySupplier(int $supplierId, ?string $asOf = null): string
     {
-        if ($supplierId <= 0) {
-            return '0.00';
-        }
-
-        $dbPrefix   = $this->db->getPrefix();
-        $itemsTable = $dbPrefix . 'receivings_items';
-        $row        = $this->db->table('receivings')
-            ->select('SUM(`' . $itemsTable . '`.`quantity_purchased` * `' . $itemsTable . '`.`receiving_quantity` * `' . $itemsTable . '`.`item_unit_price`) AS total_purchases', false)
-            ->join('receivings_items', 'receivings_items.receiving_id = receivings.receiving_id', 'inner')
-            ->where('receivings.supplier_id', $supplierId)
-            ->get()
-            ->getRowArray() ?? [];
-
-        return number_format((float) ($row['total_purchases'] ?? 0), 2, '.', '');
+        return $this->getPurchaseTotalsBySuppliers([$supplierId], $asOf)[$supplierId] ?? '0.00';
     }
 
-    public function getPurchaseTotalsBySuppliers(array $supplierIds): array
+    public function getPurchaseTotalsBySuppliers(array $supplierIds, ?string $asOf = null): array
     {
         $supplierIds = array_values(array_filter(array_map('intval', $supplierIds), static fn (int $id): bool => $id > 0));
         if ($supplierIds === []) {
             return [];
         }
 
-        $dbPrefix   = $this->db->getPrefix();
-        $itemsTable = $dbPrefix . 'receivings_items';
-        $totals     = [];
-
-        foreach ($this->db->table('receivings')
+        $itemTotals  = $this->itemTotalsSql();
+        $receivingId = $this->db->prefixTable('receivings') . '.receiving_id';
+        $builder     = $this->db->table('receivings')
             ->select('receivings.supplier_id')
-            ->select('SUM(`' . $itemsTable . '`.`quantity_purchased` * `' . $itemsTable . '`.`receiving_quantity` * `' . $itemsTable . '`.`item_unit_price`) AS total_purchases', false)
-            ->join('receivings_items', 'receivings_items.receiving_id = receivings.receiving_id', 'inner')
+            ->select('SUM(item_totals.total_amount) AS total_purchases', false)
+            ->join("({$itemTotals}) AS item_totals", "item_totals.receiving_id = {$receivingId}", 'inner', false)
             ->whereIn('receivings.supplier_id', $supplierIds)
-            ->groupBy('receivings.supplier_id')
-            ->get()
-            ->getResultArray() as $row) {
-            $totals[(int) $row['supplier_id']] = number_format((float) ($row['total_purchases'] ?? 0), 2, '.', '');
+            ->groupBy('receivings.supplier_id');
+
+        if ($asOf !== null) {
+            $builder->where('receivings.receiving_time <=', $asOf);
+        }
+
+        $totals = [];
+
+        foreach ($builder->get()->getResultArray() as $row) {
+            $totals[(int) $row['supplier_id']] = number_format((float) $row['total_purchases'], 2, '.', '');
         }
 
         return $totals;
+    }
+
+    /**
+     * Value of everything received, after discounts, including receivings without a supplier.
+     */
+    public function getTotalPurchases(): string
+    {
+        $itemTotals  = $this->itemTotalsSql();
+        $receivingId = $this->db->prefixTable('receivings') . '.receiving_id';
+        $row         = $this->db->table('receivings')
+            ->select('SUM(item_totals.total_amount) AS total_purchases', false)
+            ->join("({$itemTotals}) AS item_totals", "item_totals.receiving_id = {$receivingId}", 'inner', false)
+            ->get()
+            ->getRowArray();
+
+        return number_format((float) ($row['total_purchases'] ?? 0), 2, '.', '');
     }
 
     public function getFoundRows(string $search, array $filters): int
@@ -150,14 +158,23 @@ class Receiving extends Model
     /**
      * Items and payments are summed per receiving before joining so their rows cannot multiply each other.
      */
-    private function listBuilder(string $search, array $filters): BaseBuilder
+    /**
+     * SQL for the quantities and the discounted total of each receiving.
+     */
+    private function itemTotalsSql(): string
     {
-        $lineTotal  = 'item_unit_price * quantity_purchased * receiving_quantity';
-        $itemTotals = $this->db->table('receivings_items')
-            ->select('receiving_id, SUM(quantity_purchased) AS quantity')
+        $lineTotal = 'item_unit_price * quantity_purchased * receiving_quantity';
+
+        return $this->db->table('receivings_items')
+            ->select('receiving_id, SUM(quantity_purchased) AS quantity, SUM(quantity_purchased * receiving_quantity) AS unit_quantity', false)
             ->select('ROUND(SUM(CASE WHEN discount_type = ' . PERCENT . " THEN {$lineTotal} * (1 - discount / 100) ELSE {$lineTotal} - discount END), " . totals_decimals() . ') AS total_amount', false)
             ->groupBy('receiving_id')
             ->getCompiledSelect();
+    }
+
+    private function listBuilder(string $search, array $filters): BaseBuilder
+    {
+        $itemTotals = $this->itemTotalsSql();
         $paymentTotals = $this->db->table('suppliers_payments')
             ->select('receiving_id, SUM(amount_tendered) AS total_payment')
             ->groupBy('receiving_id')
