@@ -869,15 +869,18 @@ Opens from a book icon in the customer list, which needs the `reports` and `repo
 **Description:** Commit `027318aa3`. `Reports::supplier_ledger`, `Ledger_supplier.php`, reusing `ledger.php`.
 
 **Acceptance criteria:**
-- [ ] Debit/credit ledger with opening and closing balance for a supplier and date range; closing balance equals the supplier form balance (T17)
+- [x] Debit/credit ledger with opening and closing balance for a supplier and date range; closing balance equals the supplier form balance (T17)
 
 **Verification:**
-- [ ] Test like T37
-- [ ] SV
+- [x] Test like T37
+- [x] SV. Full suite 26 Dec 2026: 6048 tests, 10518 assertions, 0 failures
 
 **Dependencies:** T17, T37
 **Files likely touched:** `app/Models/Reports/Ledger_supplier.php`, `app/Controllers/Reports.php`, `app/Config/Routes.php`
 **Estimated scope:** S
+
+**Notes:** Closing balances equal the supplier form for all 78 suppliers of the production copy, see `rehearsal-2.md`. A positive balance is what the shop owes, so receivings are debits, as in the fork.
+Opens from a book icon in the supplier list, which needs the `reports` and `reports_suppliers` grants.
 
 ## Task 39: Installation & maintenance report
 

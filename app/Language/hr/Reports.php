@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Zbrojni izvještaj',
     'supplied_by'                             => 'Nabavljeno od',
     'supplier'                                => 'Dobavljač',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Dobavljači',
     'suppliers_summary_report'                => 'Zbrojni izvještaj po dobavljačima',
     'tax'                                     => 'Porez',

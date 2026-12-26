@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Laporan Ringkas',
     'supplied_by'                             => 'Pemasok',
     'supplier'                                => 'Pemasok',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Pemasok',
     'suppliers_summary_report'                => 'Laporan Ringkasan Pemasok',
     'tax'                                     => 'Pajak',

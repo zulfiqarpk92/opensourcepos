@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Сводные отчеты',
     'supplied_by'                             => 'Кем поставлено',
     'supplier'                                => 'Поставщик',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Поставщики',
     'suppliers_summary_report'                => 'Сводный отчет по поставщикам',
     'tax'                                     => 'Налог',

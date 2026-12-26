@@ -183,7 +183,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 - [ ] T35 Customer statement
 - [ ] T36 Supplier statement
 - [x] T37 Customer ledger
-- [ ] T38 Supplier ledger
+- [x] T38 Supplier ledger
 - [ ] T39 Installation & maintenance report
 - [ ] T40 Detailed receivings grouping fix
 ### Checkpoint 7: report totals match the old app

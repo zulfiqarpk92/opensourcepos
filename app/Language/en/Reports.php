@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Summary Reports',
     'supplied_by'                             => 'Supplied by',
     'supplier'                                => 'Supplier',
+    'supplier_ledger'                         => 'Supplier Ledger',
     'suppliers'                               => 'Suppliers',
     'suppliers_summary_report'                => 'Suppliers Summary Report',
     'tax'                                     => 'Tax',

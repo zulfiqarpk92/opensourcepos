@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => '',
     'supplied_by'                             => '',
     'supplier'                                => '',
+    'supplier_ledger'                         => '',
     'suppliers'                               => '',
     'suppliers_summary_report'                => '',
     'tax'                                     => '',

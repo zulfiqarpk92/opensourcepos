@@ -524,6 +524,10 @@ function get_suppliers_manage_table_headers(): string
 
     $headers[] = ['add_payment' => '', 'sortable' => false, 'escape' => false];
 
+    if ($employee->has_grant('reports', $session->get('person_id')) && $employee->has_grant('reports_suppliers', $session->get('person_id'))) {
+        $headers[] = ['ledger' => '', 'sortable' => false, 'escape' => false];
+    }
+
     return transform_headers($headers);
 }
 
@@ -566,6 +570,7 @@ function get_supplier_data_row(object $supplier): array
                 'title'           => lang('Suppliers.add_payment'),
             ]
         ),
+        'ledger'           => ledger_link('supplier', (int) $supplier->person_id),
         'edit'             => anchor(
             "$controller/view/$supplier->person_id",
             '<span class="glyphicon glyphicon-edit"></span>',

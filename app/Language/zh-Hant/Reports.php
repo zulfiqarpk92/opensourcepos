@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => '摘要報表',
     'supplied_by'                             => '付款人',
     'supplier'                                => '供應商',
+    'supplier_ledger'                         => '',
     'suppliers'                               => '供應商',
     'suppliers_summary_report'                => '供應商摘要報告',
     'tax'                                     => '稅額',

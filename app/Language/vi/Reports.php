@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Báo cáo tổng thể',
     'supplied_by'                             => 'Cung cấp bởi',
     'supplier'                                => 'Nhà cung cấp',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Nhà cung cấp',
     'suppliers_summary_report'                => 'Báo cáo tổng thể Nhà cung cấp',
     'tax'                                     => 'Thuế',

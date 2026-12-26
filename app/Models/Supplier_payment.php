@@ -59,13 +59,17 @@ class Supplier_payment extends Model
         return $row ?: null;
     }
 
-    public function getBySupplier(int $supplierId): array
+    public function getBySupplier(int $supplierId, ?string $asOf = null): array
     {
-        return $this->db->table('suppliers_payments')
+        $builder = $this->db->table('suppliers_payments')
             ->where('supplier_id', $supplierId)
-            ->orderBy('payment_date', 'asc')
-            ->get()
-            ->getResultArray();
+            ->orderBy('payment_date', 'asc');
+
+        if ($asOf !== null) {
+            $builder->where('payment_date <=', $asOf);
+        }
+
+        return $builder->get()->getResultArray();
     }
 
     public function getByReceiving(int $receivingId): array

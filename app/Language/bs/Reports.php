@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Zbirni izvještaji',
     'supplied_by'                             => 'Nabavljeno od',
     'supplier'                                => 'Dobavljač',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Dobavljači',
     'suppliers_summary_report'                => 'Zbirni izvještaj po dobavljačima',
     'tax'                                     => 'Porez',

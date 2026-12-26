@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'סיכום דוחות',
     'supplied_by'                             => 'מסופק על ידי',
     'supplier'                                => 'ספק',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'ספקים',
     'suppliers_summary_report'                => 'דוח סיכום הספקים',
     'tax'                                     => 'מס',

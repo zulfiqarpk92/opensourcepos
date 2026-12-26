@@ -596,6 +596,19 @@ class ReportsControllerTest extends CIUnitTestCase
         $this->assertStringContainsString('no_access', $this->get($url)->getRedirectUrl());
     }
 
+    public function testSupplierLedger_RequiresReportsSuppliersGrant(): void
+    {
+        $this->loginWithGrants(['reports_suppliers']);
+        $supplierId = $this->createAccount('suppliers');
+        Database::connect()->table('suppliers_payments')->insert(['supplier_id' => $supplierId, 'amount_tendered' => '25.50', 'payment_date' => '2033-01-31 23:59:59']);
+        $url = "/reports/supplier_ledger/2033-01-01/2033-01-31/{$supplierId}";
+
+        $this->assertReportShows($url, [lang('Reports.supplier_ledger'), 'O\'Neil &lt;b&gt; &amp; Co', 'SPAY-', lang('Reports.closing_balance') . ': ' . to_currency('50')], []);
+
+        $this->loginWithGrants(['reports_customers']);
+        $this->assertStringContainsString('no_access', $this->get($url)->getRedirectUrl());
+    }
+
     #[DataProvider('provideInvalidAccountRequests')]
     public function testCustomerLedger_RejectsInvalidRequest(string $start, string $end, bool $exists): void
     {

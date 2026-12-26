@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'گزارش های خلاصه',
     'supplied_by'                             => 'تأمین شده توسط',
     'supplier'                                => 'تامین کننده',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'تهیه کنندگان',
     'suppliers_summary_report'                => 'گزارش خلاصه تهیه کنندگان',
     'tax'                                     => 'مالیات',

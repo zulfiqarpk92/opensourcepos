@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => '',
     'supplied_by'                             => '',
     'supplier'                                => 'Beszállító',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Beszállítók',
     'suppliers_summary_report'                => 'Beszállítók összegző riport',
     'tax'                                     => 'Adó',

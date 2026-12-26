@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Підсумкові звіти',
     'supplied_by'                             => 'Постачається (ким)',
     'supplier'                                => 'Постачальник',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Постачальники',
     'suppliers_summary_report'                => 'Підсумковий звіт про постачальників',
     'tax'                                     => 'Податок',

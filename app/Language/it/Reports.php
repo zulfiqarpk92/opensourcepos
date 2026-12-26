@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Resoconto Riassuntivo',
     'supplied_by'                             => 'Fornito da',
     'supplier'                                => 'Fornitore',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Fornitori',
     'suppliers_summary_report'                => 'Resoconto Riassuntivo Fornitori',
     'tax'                                     => 'Imposte',

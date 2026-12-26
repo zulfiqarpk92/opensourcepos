@@ -38,7 +38,7 @@ $amount = static fn (string $value): string => bccomp($value, '0', 2) === 0 ? ''
             </tr>
             <?php foreach ($ledger['entries'] as $entry) {
                 $rowClass = bccomp($entry['credit'], '0', 2) > 0 ? ' class="account-credit"' : '';
-                $comment  = $entry['isDocument'] ? $entry['comment'] : lang('Reports.payment') . ': ' . $entry['comment'] . (isset($entry['against']) ? ' ' . lang('Reports.against_document', ['document' => $entry['against']]) : '');
+                $comment  = $entry['isDocument'] ? $entry['comment'] : lang('Reports.payment') . ($entry['comment'] === '' ? '' : ': ' . $entry['comment']) . (isset($entry['against']) ? ' ' . lang('Reports.against_document', ['document' => $entry['against']]) : '');
                 $lines    = $entry['items'] ?: [null];
                 $span     = count($lines) > 1 ? ' rowspan="' . count($lines) . '"' : '';
 

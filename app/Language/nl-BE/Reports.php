@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Samenvatting Rapporten',
     'supplied_by'                             => 'Geleverd door',
     'supplier'                                => 'Leverancier',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Leveranciers',
     'suppliers_summary_report'                => 'Rapport Overzicht Leveranciers',
     'tax'                                     => 'VAT',

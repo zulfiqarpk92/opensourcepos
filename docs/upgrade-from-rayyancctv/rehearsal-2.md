@@ -47,3 +47,15 @@ Payments count on their own recorded date, as in the fork. Seven payments are re
 sale only because the old server recorded payment times up to 10 hours early until September 2024. The balance is right from the day of the sale on.
 
 Differences from the fork: on the same day sales come before payments, sale comments are shown, and the last age columns are "61-90" and "over 90" days.
+
+## Supplier ledger (T38)
+
+For all 78 suppliers the ledger of 2025 (242 entries) has the opening and closing balance of the supplier form at those dates.
+
+| Supplier, 2026-07-01 to 2026-12-26 | Opening | Closing | Fork ledger |
+|---|---|---|---|
+| 2 | 811,602.27 | 1,494,614.62 | equal |
+| 509 | 32,479.14 | 20,479.14 | equal |
+| 12 | 154,112.64 | 154,112.64 | equal |
+
+Five payments (40,224.00) point to a receiving of another supplier (2) or to a deleted receiving (3). They count for the supplier who was paid, as in the fork.

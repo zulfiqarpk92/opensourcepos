@@ -11,6 +11,7 @@ use App\Models\Reports\Detailed_sales;
 use App\Models\Reports\Inventory_low;
 use App\Models\Reports\Inventory_summary;
 use App\Models\Reports\Ledger_customer;
+use App\Models\Reports\Ledger_supplier;
 use App\Models\Reports\Specific_customer;
 use App\Models\Reports\Specific_discount;
 use App\Models\Reports\Specific_employee;
@@ -245,6 +246,25 @@ class Reports extends Secure_Controller
             'endDate'   => $endDate,
             'ledger'    => model(Ledger_customer::class)->getData(['customer_id' => (int) $customerId, 'start_date' => $startDate, 'end_date' => $endDate]),
         ] + $this->accountPerson($this->customer->getInfo((int) $customerId)));
+    }
+
+    public function supplierLedger(string $startDate, string $endDate, string $supplierId): string
+    {
+        [$startDate, $endDate] = $this->accountRange($startDate, $endDate);
+
+        if (!$this->supplier->exists((int) $supplierId)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        $this->clearCache();
+
+        return view('reports/ledger', [
+            'title'     => lang('Reports.supplier_ledger'),
+            'route'     => 'reports/supplier_ledger',
+            'startDate' => $startDate,
+            'endDate'   => $endDate,
+            'ledger'    => model(Ledger_supplier::class)->getData(['supplier_id' => (int) $supplierId, 'start_date' => $startDate, 'end_date' => $endDate]),
+        ] + $this->accountPerson($this->supplier->getInfo((int) $supplierId)));
     }
 
     /**

@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'تقارير ملخصة',
     'supplied_by'                             => 'مورده بواسطة',
     'supplier'                                => 'المورد',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'الموردين',
     'suppliers_summary_report'                => 'تقرير ملخص الموردين',
     'tax'                                     => 'الضريبة',

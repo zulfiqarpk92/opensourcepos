@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Rapports sommaires',
     'supplied_by'                             => 'Fournit par',
     'supplier'                                => 'Fournisseur',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Fournisseurs',
     'suppliers_summary_report'                => 'Rapport Résumé Fournisseurs',
     'tax'                                     => 'Taxe',

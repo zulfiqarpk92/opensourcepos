@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'สรุปรายงาน',
     'supplied_by'                             => 'ผบิตโดย',
     'supplier'                                => 'ผู้ผลิต',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'ผู้ผลิต',
     'suppliers_summary_report'                => 'รายงานสรุปผู้ผลิต',
     'tax'                                     => 'ภาษี',

@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Özet Raporları',
     'supplied_by'                             => 'Sağlayıcı',
     'supplier'                                => 'Sağlayıcı',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Sağlayıcılar',
     'suppliers_summary_report'                => 'Sağlayıcı Özet Raporu',
     'tax'                                     => 'Vergi',

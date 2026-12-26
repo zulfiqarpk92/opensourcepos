@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Yekun Hesabatlar',
     'supplied_by'                             => 'Təchizatçı',
     'supplier'                                => 'Təchizatçı',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Təchizatçılar',
     'suppliers_summary_report'                => 'Təchizatçıların Yekun Hesabatı',
     'tax'                                     => 'Vergi',

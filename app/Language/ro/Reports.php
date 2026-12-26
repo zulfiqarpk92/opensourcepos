@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Rapoarte sumare',
     'supplied_by'                             => 'Furnizat de',
     'supplier'                                => 'Furnizor',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Furnizori',
     'suppliers_summary_report'                => 'Raport sumar furnizori',
     'tax'                                     => 'Taxă',

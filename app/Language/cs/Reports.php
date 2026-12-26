@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Souhrnné sestavy',
     'supplied_by'                             => 'Dodáno',
     'supplier'                                => 'Dodavatel',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Dodavatelé',
     'suppliers_summary_report'                => 'Přehled dodavatelů',
     'tax'                                     => 'DPH',

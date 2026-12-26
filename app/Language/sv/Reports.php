@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Sammanfattande rapporter',
     'supplied_by'                             => 'Levererades av',
     'supplier'                                => 'Leverantör',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Leverantörer',
     'suppliers_summary_report'                => 'Sammanfattningsrapport för leverantörer',
     'tax'                                     => 'Skatt',

@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'ڕاپۆرتی پوختەکان',
     'supplied_by'                             => 'دابینکردنی لەلایەن',
     'supplier'                                => 'دابینکار',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'دابینکەران',
     'suppliers_summary_report'                => 'ڕاپۆرتی پوختەی دابینکەران',
     'tax'                                     => 'باج',

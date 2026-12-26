@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Berichte (summarisch)',
     'supplied_by'                             => 'Geliefert von',
     'supplier'                                => 'Lieferant',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Lieferanten',
     'suppliers_summary_report'                => 'Bericht: Lieferanten (summarisch)',
     'tax'                                     => 'MWSt',

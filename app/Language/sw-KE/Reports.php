@@ -156,6 +156,7 @@ return [
     'summary_reports'                         => 'Ripoti za Muhtasari',
     'supplied_by'                             => 'Imesambazwa na',
     'supplier'                                => 'Msambazaji',
+    'supplier_ledger'                         => '',
     'suppliers'                               => 'Wasambazaji',
     'suppliers_summary_report'                => 'Ripoti ya Muhtasari wa Wasambazaji',
     'tax'                                     => 'Kodi',

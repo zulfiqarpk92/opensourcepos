@@ -87,7 +87,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/reports/Detailed_installation.php` | app/Models/Reports/Detailed_installation.php | T39 | todo | Installation report |
 | `application/models/reports/Detailed_receivings.php` | app/Models/Reports/Detailed_receivings.php | T40 | todo | Receiving quantity grouping |
 | `application/models/reports/Ledger_customer.php` | app/Models/Reports/Ledger_customer.php | T37 | done | Customer ledger |
-| `application/models/reports/Ledger_supplier.php` | app/Models/Reports/Ledger_supplier.php | T38 | todo | Supplier ledger |
+| `application/models/reports/Ledger_supplier.php` | app/Models/Reports/Ledger_supplier.php | T38 | done | Supplier ledger |
 | `application/models/reports/Specific_customer.php` | app/Models/Reports/Specific_customer.php | T35 | todo | Customer statement; keep existing specific-customer report |
 | `application/models/reports/Specific_supplier.php` | app/Models/Reports/Specific_supplier.php | T36 | todo | Supplier statement; keep existing specific-supplier report |
 | `application/models/reports/Summary_daily.php` | app/Models/Reports/Summary_daily.php | T33 | done | Daily summary store/lab/x-ray |
@@ -120,7 +120,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/reports/balance_sheet.php` | app/Views/reports/balance_sheet.php | T34 | done | Balance sheet view |
 | `application/views/reports/customer_details.php` | app/Views/reports/customer_details.php | T35 | todo | Customer statement view |
 | `application/views/reports/date_input.php` | app/Views/reports/date_input.php | T32 | done | Current-month default |
-| `application/views/reports/ledger.php` | app/Views/reports/ledger.php | T37, T38 | todo | Shared ledger view |
+| `application/views/reports/ledger.php` | app/Views/reports/ledger.php | T37, T38 | done | Shared ledger view |
 | `application/views/reports/listing.php` | app/Views/reports/listing.php | T32, T33, T34, T35, T36, T37, T38, T39 | todo | Report menu links |
 | `application/views/reports/supplier_details.php` | app/Views/reports/supplier_details.php | T36 | todo | Supplier statement view |
 | `application/views/reports/tabular.php` | app/Views/reports/tabular.php | T33, T39 | todo | Tabular report rendering |
@@ -190,7 +190,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `a8ea0052f` | Fix return sales so the original invoice number is preserved. | T12 | dropped | Master already keeps the original invoice number when a sale is returned |
 | `d8099dacb` | Show sale discounts on receipts and allow receiving cost price updates. | T11, T21, T26 | done | T21 receiving cost/new price, T26 receipt discounts |
 | `135119cc7` | Add order-level discounts and fix the discount field on receipts. | T19, T25, T26 | done | T19 closing balance subtracts discount payments with other applied payments. T25 order-level discounts done. T26 receipt discount field done |
-| `027318aa3` | Add customer and supplier ledger reports and keep sale edits from dropping payments. | T24, T37, T38 | todo | T24 sale edits keep payments. Remaining: ledgers |
+| `027318aa3` | Add customer and supplier ledger reports and keep sale edits from dropping payments. | T24, T37, T38 | done | T24 sale edits keep payments. T37 and T38 ledgers done |
 | `a7b0dbe2d` | Allow setting the sale and receiving date when creating or editing. | T22, T24 | ported | Receiving date (T22) and sale date (T24) |
 | `fe2c619b3` | Add a warranties module so the shop can track items sent to vendors for repair. | T30, T31 | done | Warranties module |
 | `f6e243b12` | Add an Installation & Maintenance report to the Reports page. | T39 | todo | Installation & Maintenance report |
