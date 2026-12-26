@@ -13,6 +13,7 @@
  * @var float $amount_change
  * @var string $barcode
  * @var array $config
+ * @var bool $receivings_list_allowed
  */
 ?>
 
@@ -31,6 +32,9 @@ echo view('partial/print_receipt', ['print_after_sale', $print_after_sale, 'sele
         <div class="btn btn-info btn-sm" id="show_print_button"><?= '<span class="glyphicon glyphicon-print">&nbsp;</span>' . lang('Common.print') ?></div>
     </a>
     <?= anchor("receivings", '<span class="glyphicon glyphicon-save">&nbsp;</span>' . lang('Receivings.register'), ['class' => 'btn btn-info btn-sm', 'id' => 'show_sales_button']) ?>
+    <?php if ($receivings_list_allowed) { ?>
+        <?= anchor('receivings/manage', '<span class="glyphicon glyphicon-list-alt">&nbsp;</span>' . esc(lang('Receivings.takings')), ['class' => 'btn btn-info btn-sm', 'id' => 'receivings_takings_button']) ?>
+    <?php } ?>
 </div>
 
 <div id="receipt_wrapper">

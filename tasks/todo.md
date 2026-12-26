@@ -442,17 +442,22 @@ field and a closing-balance calculation used by the receipt (T26) and statements
 ## Task 21: Receiving save behavior
 
 **Description:** Commits `f023cd56a`, `e418d3089`, `cc924bcd4` (currency), `00c27a90f`, `d8099dacb` (cost price). On save: update the item
-cost price (and the new price if `receiving_calculate_new_price`), convert currency, write `inventory.source = 'receiving'` and `source_id`,
+cost price (and the new price if `receiving_calculate_new_price`), write `inventory.source = 'receiving'` and `source_id`,
 don't reduce quantities twice on returns, keep temporary items until save.
+**Plan change (owner, 26 Dec 2026):** currency conversion and its test `testPostComplete_ConvertsCurrency` were dropped. `cc924bcd4` names it in
+its title only: no branch has a rate, conversion code, setting or column, and production is all PKR.
 
 **Acceptance criteria:**
-- [ ] After saving a receiving, the item cost price, stock and inventory rows (with source) are correct
-- [ ] A return reduces stock exactly once
-- [ ] Saving uses manual transactions (`transBegin`/`transCommit`/`transRollback`) as described in `AGENTS.md`
+- [x] After saving a receiving, the item cost price, stock and inventory rows (with source) are correct
+- [x] A return reduces stock exactly once
+- [x] Saving uses manual transactions (`transBegin`/`transCommit`/`transRollback`) as described in `AGENTS.md`
 
 **Verification:**
-- [ ] `ReceivingsControllerTest` / `tests/Libraries/Receiving_libTest.php`: `testPostComplete_UpdatesCostPrice`, `testPostComplete_ReturnReducesStockOnce`, `testPostComplete_ConvertsCurrency`
-- [ ] SV
+- [x] `ReceivingsControllerTest`: `testPostComplete_UpdatesCostPrice`, `testPostComplete_ReturnReducesStockOnce`
+- [x] SV. Full suite 26 Dec 2026: 5495 tests, 8941 assertions, 0 failures.
+
+**Differences from the fork:** a return never changes the item's cost or retail price (the fork reset both to the returned line's price);
+the retail price moves only when `receiving_calculate_new_price` is on (it is on in production; the fork ignored the setting).
 
 **Dependencies:** T8, T20
 **Files likely touched:** `app/Libraries/Receiving_lib.php`, `app/Models/Receiving.php`, `app/Models/Inventory.php`, `app/Controllers/Receivings.php`, test

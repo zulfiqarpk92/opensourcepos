@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Controllers;
 
+use App\Models\Inventory;
 use App\Models\Stock_location;
+use CodeIgniter\Config\Factories;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
+use CodeIgniter\Test\TestResponse;
 use Config\Database;
 use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
@@ -152,6 +155,200 @@ class ReceivingsControllerTest extends CIUnitTestCase
         $response->assertStatus(200);
         $this->assertSame($receivingId, (int) json_decode($response->getJSON(), true)['receiving_id']);
         $this->get('/receivings/row/99999999')->assertStatus(404);
+    }
+
+    public function testPostComplete_UpdatesCostPrice(): void
+    {
+        $this->loginAsReceivingsManager();
+        $itemId = $this->createItem(['cost_price' => '100.00', 'unit_price' => '150.00'], '5');
+
+        $this->setReceivingSettings(['receiving_calculate_new_price' => '1']);
+        $receivingId = $this->receive($itemId, '3', '120.00');
+
+        $this->assertSame(['120.00', '170.00'], $this->itemPrices($itemId));
+        $this->assertSame(8.0, $this->stock($itemId));
+        $this->assertSame([['3.000', 'RECV ' . $receivingId, 'receiving', $receivingId]], $this->inventoryRows($itemId));
+        $line = Database::connect()->table('receivings_items')->where('receiving_id', $receivingId)->get()->getRowArray();
+        $this->assertSame(['100.00', '120.00'], [$line['item_cost_price'], $line['item_unit_price']]);
+
+        $this->receive($itemId, '1', '90.00');
+        $this->assertSame(['90.00', '140.00'], $this->itemPrices($itemId));
+
+        $this->setReceivingSettings(['receiving_calculate_new_price' => '0']);
+        $this->receive($itemId, '1', '95.00');
+        $this->assertSame(['95.00', '140.00'], $this->itemPrices($itemId));
+    }
+
+    public function testPostComplete_AveragesCostPrice(): void
+    {
+        $this->loginAsReceivingsManager();
+        $this->setReceivingSettings(['receiving_calculate_average_price' => '1', 'receiving_calculate_new_price' => '1']);
+        $itemId = $this->createItem(['cost_price' => '100.00', 'unit_price' => '150.00'], '5');
+
+        $this->receive($itemId, '5', '120.00');
+        $this->assertSame(['110.00', '150.00'], $this->itemPrices($itemId));
+
+        $oversold = $this->createItem(['cost_price' => '100.00', 'unit_price' => '150.00'], '-5');
+        $this->receive($oversold, '5', '120.00');
+        $this->assertSame(['100.00', '150.00'], $this->itemPrices($oversold));
+        $this->assertSame(0.0, $this->stock($oversold));
+    }
+
+    public function testPostComplete_ReturnReducesStockOnce(): void
+    {
+        $this->loginAsReceivingsManager();
+        $this->setReceivingSettings(['receiving_calculate_new_price' => '1']);
+        $itemId      = $this->createItem(['cost_price' => '50.00', 'unit_price' => '80.00', 'receiving_quantity' => '10'], '5');
+        $receivingId = $this->receive($itemId, '1.5', '60.00', '10');
+        $this->assertSame(20.0, $this->stock($itemId));
+
+        Database::connect()->table('items')->where('item_id', $itemId)->update(['cost_price' => '70.00', 'unit_price' => '90.00']);
+        $this->step('/receivings/changeMode', ['mode' => 'return']);
+        $this->step('/receivings/add', ['item' => "RECV {$receivingId}"]);
+        $returnId = $this->complete();
+
+        $this->assertSame(5.0, $this->stock($itemId));
+        $this->assertSame(['-15.000', 'RECV ' . $returnId, 'receiving', $returnId], $this->inventoryRows($itemId)[1]);
+        $this->assertSame(['70.00', '90.00'], $this->itemPrices($itemId));
+    }
+
+    public function testPostAdd_ReturnsItemKitQuantitiesAsNegative(): void
+    {
+        $this->loginAsReceivingsManager();
+        $db     = Database::connect();
+        $itemId = $this->createItem([], '5');
+        $db->table('item_kits')->insert(['name' => 'Kit ' . uniqid(), 'description' => '']);
+        $kitId = (int) $db->insertID();
+        $db->table('item_kit_items')->insert(['item_kit_id' => $kitId, 'item_id' => $itemId, 'quantity' => 2, 'kit_sequence' => 0]);
+
+        $this->step('/receivings/changeMode', ['mode' => 'return']);
+        $this->step('/receivings/add', ['item' => "KIT {$kitId}"]);
+        $this->complete();
+
+        $this->assertSame(3.0, $this->stock($itemId));
+    }
+
+    public function testPostAdd_RejectsUnknownReturnReceipt(): void
+    {
+        $this->loginAsReceivingsManager();
+        $this->step('/receivings/changeMode', ['mode' => 'return']);
+
+        $this->step('/receivings/add', ['item' => 'RECV abc'])->assertSee(lang('Receivings.unable_to_add_item'));
+    }
+
+    public function testPostComplete_KeepsTemporaryItemWithoutStock(): void
+    {
+        $this->loginAsReceivingsManager();
+        $itemId = $this->createItem(['item_type' => ITEM_TEMP, 'stock_type' => HAS_NO_STOCK, 'receiving_quantity' => '0', 'cost_price' => '25.00'], '0');
+
+        $this->get('/receivings');
+        $this->assertSame(1, $_SESSION['allow_temp_items']);
+        $this->withSession($_SESSION);
+
+        $this->step('/receivings/add', ['item' => (string) $itemId]);
+        $this->assertSame(25.0, (float) $_SESSION['recv_cart'][1]['total']);
+        $this->assertTrue((bool) $_SESSION['recv_cart'][1]['allow_alt_description']);
+        $receivingId = $this->complete();
+
+        $this->assertSame(1, Database::connect()->table('receivings_items')->where(['receiving_id' => $receivingId, 'item_id' => $itemId])->countAllResults());
+        $this->assertSame(0, (int) Database::connect()->table('items')->where('item_id', $itemId)->get()->getRow()->deleted);
+        $this->assertSame([], $this->inventoryRows($itemId));
+        $this->assertSame(0.0, $this->stock($itemId));
+    }
+
+    public function testPostComplete_RollsBackWhenSaveFails(): void
+    {
+        $this->loginAsReceivingsManager();
+        $itemId    = $this->createItem([], '5');
+        $inventory = new class () extends Inventory {
+            public function insert($row = null, bool $returnID = true)
+            {
+                return false;
+            }
+        };
+        Factories::injectMock('models', Inventory::class, $inventory);
+        $before = Database::connect()->table('receivings')->countAllResults();
+
+        $this->step('/receivings/add', ['item' => (string) $itemId]);
+        $response = $this->step('/receivings/complete', ['payment_type' => lang('Sales.cash')]);
+
+        $response->assertSee(lang('Receivings.transaction_failed'));
+        $this->assertSame($before, Database::connect()->table('receivings')->countAllResults());
+        $this->assertSame(5.0, $this->stock($itemId));
+        $this->assertCount(1, $_SESSION['recv_cart']);
+        $this->assertSame(0, Database::connect()->transDepth);
+    }
+
+    private function step(string $uri, array $params = []): TestResponse
+    {
+        $response = $this->post($uri, $params);
+        $response->assertStatus(200);
+        $this->withSession($_SESSION);
+
+        return $response;
+    }
+
+    private function receive(int $itemId, string $quantity, string $price, string $pack = '1'): int
+    {
+        $this->step('/receivings/add', ['item' => (string) $itemId]);
+        $this->step('/receivings/editItem/1', [
+            'price'              => $price,
+            'quantity'           => $quantity,
+            'discount'           => '0',
+            'discount_type'      => (string) FIXED,
+            'receiving_quantity' => $pack,
+            'description'        => '',
+        ]);
+
+        return $this->complete();
+    }
+
+    private function complete(array $params = []): int
+    {
+        $this->step('/receivings/complete', $params + ['payment_type' => lang('Sales.cash')])->assertSee('receivings_takings_button');
+
+        return (int) Database::connect()->table('receivings')->selectMax('receiving_id')->get()->getRow()->receiving_id;
+    }
+
+    private function setReceivingSettings(array $settings): void
+    {
+        $config           = config(OSPOS::class);
+        $config->settings = $settings + ['quantity_decimals' => '3'] + $config->settings;
+    }
+
+    private function createItem(array $fields, string $stock): int
+    {
+        $db = Database::connect();
+        $db->table('items')->insert($fields + ['name' => 'Recv Item ' . uniqid(), 'category' => 'Test', 'description' => '', 'cost_price' => '10.00', 'unit_price' => '15.00', 'receiving_quantity' => '1']);
+        $itemId = (int) $db->insertID();
+        $db->table('item_quantities')->insert(['item_id' => $itemId, 'location_id' => 1, 'quantity' => $stock]);
+
+        return $itemId;
+    }
+
+    /**
+     * @return array{0: string, 1: string}
+     */
+    private function itemPrices(int $itemId): array
+    {
+        $item = Database::connect()->table('items')->where('item_id', $itemId)->get()->getRowArray();
+
+        return [$item['cost_price'], $item['unit_price']];
+    }
+
+    private function stock(int $itemId): float
+    {
+        return (float) Database::connect()->table('item_quantities')->where(['item_id' => $itemId, 'location_id' => 1])->get()->getRow()->quantity;
+    }
+
+    /**
+     * @return list<array{0: string, 1: string, 2: string, 3: int}>
+     */
+    private function inventoryRows(int $itemId): array
+    {
+        $rows = Database::connect()->table('inventory')->where('trans_items', $itemId)->orderBy('trans_id')->get()->getResultArray();
+
+        return array_map(static fn (array $row): array => [$row['trans_inventory'], $row['trans_comment'], $row['source'], (int) $row['source_id']], $rows);
     }
 
     private function loginAsReceivingsManager(): void

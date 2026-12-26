@@ -47,6 +47,8 @@ class Receivings extends Secure_Controller
 
     public function getIndex(): string
     {
+        $this->session->set('allow_temp_items', 1);
+
         return $this->_reload();
     }
 
@@ -240,7 +242,7 @@ class Receivings extends Secure_Controller
         if ($mode == 'return' && $this->receiving->is_valid_receipt($item_id_or_number_or_item_kit_or_receipt)) {
             $this->receiving_lib->return_entire_receiving($item_id_or_number_or_item_kit_or_receipt);
         } elseif ($this->item_kit->is_valid_item_kit($item_id_or_number_or_item_kit_or_receipt)) {
-            $this->receiving_lib->add_item_kit($item_id_or_number_or_item_kit_or_receipt, $item_location, $discount, $discountType);
+            $this->receiving_lib->add_item_kit($item_id_or_number_or_item_kit_or_receipt, $item_location, $discount, $discountType, $mode === 'return');
         } elseif (!$this->receiving_lib->add_item($item_id_or_number_or_item_kit_or_receipt, $quantity, $item_location, $discount,  $discountType)) {
             $data['error'] = lang('Receivings.unable_to_add_item');
         }
@@ -424,17 +426,18 @@ class Receivings extends Secure_Controller
         }
 
         // SAVE receiving to database
-        $receivingId = $this->receiving->save_value($data['cart'], $supplier_id, $employee_id, $data['comment'], $data['reference'], $data['payment_type'], $data['stock_location']);
-        $data['receiving_id'] = 'RECV ' . $receivingId;
+        $receivingId = $this->saveReceiving($data, $supplier_id, $employee_id);
 
         if ($receivingId === NEW_ENTRY) {
-            $data['error_message'] = lang('Receivings.transaction_failed');
-        } else {
-            $data['barcode'] = $this->barcode_lib->generate_receipt_barcode($data['receiving_id']);
-            $pluginData = decodePluginData($this->request->getPost('plugin_data'));
-            triggerPluginEvent('receiving_completed', $receivingId, $data['mode'], $pluginData);
+            return $this->_reload(['error' => lang('Receivings.transaction_failed')]);
         }
 
+        $data['receiving_id'] = 'RECV ' . $receivingId;
+        $data['barcode'] = $this->barcode_lib->generate_receipt_barcode($data['receiving_id']);
+        $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+        triggerPluginEvent('receiving_completed', $receivingId, $data['mode'], $pluginData);
+
+        $data['receivings_list_allowed'] = $this->employee->has_grant('reports_receivings', $this->session->get('person_id'));
         $data['print_after_sale'] = $this->receiving_lib->is_print_after_sale();
 
         $view = view("receivings/receipt", $data);
@@ -442,6 +445,28 @@ class Receivings extends Secure_Controller
         $this->receiving_lib->clear_all();
 
         return $view;
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    private function saveReceiving(array $data, int $supplierId, int $employeeId): int
+    {
+        $db = $this->receiving->db;
+
+        if (!$db->transBegin()) {
+            return NEW_ENTRY;
+        }
+
+        $receivingId = $this->receiving->save_value($data['cart'], $supplierId, $employeeId, $data['comment'], $data['reference'], $data['payment_type']);
+
+        if ($receivingId !== NEW_ENTRY && $db->transStatus() && $db->transCommit()) {
+            return $receivingId;
+        }
+
+        $db->transRollback();
+
+        return NEW_ENTRY;
     }
 
     /**
@@ -511,6 +536,7 @@ class Receivings extends Secure_Controller
         }
 
         $data['print_after_sale'] = false;
+        $data['receivings_list_allowed'] = true;
 
         $view = view("receivings/receipt", $data);
 

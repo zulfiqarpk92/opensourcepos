@@ -24,6 +24,8 @@ class Inventory extends Model
         'trans_comment',
         'trans_inventory',
         'trans_location',
+        'source',
+        'source_id',
     ];
 
     public function update($comment = null, $inventory_data = null): bool

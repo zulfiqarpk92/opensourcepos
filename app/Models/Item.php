@@ -1456,6 +1456,11 @@ class Item extends Model
         $oldTotalQuantity = $builder->get()->getRow()->quantity;
 
         $totalQuantity = $oldTotalQuantity + $itemsReceived;
+
+        if ((float) $totalQuantity === 0.0) {
+            return true;
+        }
+
         $averagePrice = bcdiv(bcadd(bcmul((string)$itemsReceived, (string)$newPrice), bcmul((string)$oldTotalQuantity, (string)$oldPrice)), (string)$totalQuantity);
 
         $data = ['cost_price' => $averagePrice];

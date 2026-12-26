@@ -186,7 +186,7 @@ class Receiving_lib
         $this->session->remove('recv_stock_destination');
     }
 
-    public function add_item(string $itemId, int $quantity = 1, ?int $itemLocation = null, float $discount = 0, int $discountType = 0, ?float $price = null, ?string $description = null, ?string $serialNumber = null, ?float $receivingQuantity = null, ?int $receivingId = null, bool $includeDeleted = false): bool
+    public function add_item(string $itemId, float $quantity = 1, ?int $itemLocation = null, float $discount = 0, int $discountType = 0, ?float $price = null, ?string $description = null, ?string $serialNumber = null, ?float $receivingQuantity = null, ?int $receivingId = null, bool $includeDeleted = false): bool
     {
         $config = config(OSPOS::class)->settings;
         $itemInfo = $this->item->get_info_by_id_or_number($itemId, $includeDeleted);
@@ -216,7 +216,7 @@ class Receiving_lib
         $insertKey = $maxKey + 1;
         $itemInfo = $this->item->getInfo((int) $itemId);
 
-        $price = $price != null ? $price : $itemInfo->cost_price;
+        $price ??= $itemInfo->cost_price;
 
         if ($config['multi_pack_enabled']) {
             $itemInfo->name .= NAME_SEPARATOR . $itemInfo->pack_name;
@@ -235,6 +235,10 @@ class Receiving_lib
             $receivingQuantity = $itemInfo->receiving_quantity;
         }
 
+        if ((float) $receivingQuantity === 0.0) {
+            $receivingQuantity = 1;
+        }
+
         $attributeLinks = $this->attribute->get_link_values((int) $itemId, 'receiving_id', $receivingId, Attribute::SHOW_IN_RECEIVINGS)->getRowObject();
 
         $item = [
@@ -249,7 +253,7 @@ class Receiving_lib
                 'serialnumber'               => $serialNumber != null ? $serialNumber : '',
                 'attribute_values'           => $attributeLinks->attribute_values,
                 'attribute_dtvalues'         => $attributeLinks->attribute_dtvalues,
-                'allow_alt_description'      => $itemInfo->allow_alt_description,
+                'allow_alt_description'      => $itemInfo->allow_alt_description || (int) $itemInfo->item_type === ITEM_TEMP,
                 'is_serialized'              => $itemInfo->is_serialized,
                 'quantity'                   => $quantity,
                 'discount'                   => $discount,
@@ -307,15 +311,15 @@ class Receiving_lib
         $this->set_cart($items);
     }
 
-    public function return_entire_receiving(int $receiptReceivingId): void
+    public function return_entire_receiving(string $receiptReceivingId): void
     {
         // RECV #
         $pieces = explode(' ', $receiptReceivingId);
 
-        if (preg_match("/(RECV|KIT)/", $pieces[0])) {
-            $receivingId = $pieces[1];
+        if (count($pieces) === 2 && $pieces[0] === 'RECV') {
+            $receivingId = (int) $pieces[1];
         } else {
-            $receivingId = $this->receiving->get_receiving_by_reference($receiptReceivingId)->getRow()->receiving_id;
+            $receivingId = (int) $this->receiving->get_receiving_by_reference($receiptReceivingId)->getRow()->receiving_id;
         }
 
         $this->empty_cart();
@@ -326,17 +330,18 @@ class Receiving_lib
             $this->add_item($row->item_id, -$row->quantity_purchased, $row->item_location, $row->discount, $row->discount_type, $row->item_unit_price, $row->description, $row->serialnumber, $row->receiving_quantity, $receivingId, true);
         }
 
-        $this->set_supplier($this->receiving->get_supplier($receivingId)->person_id);
+        $this->set_supplier((int) $this->receiving->get_supplier($receivingId)->person_id);
     }
 
-    public function add_item_kit(string $external_item_kit_id, int $item_location, float $discount, int $discountType): void
+    public function add_item_kit(string $external_item_kit_id, int $item_location, float $discount, int $discountType, bool $isReturn = false): void
     {
         // KIT #
         $pieces = explode(' ', $external_item_kit_id);
         $item_kit_id = count($pieces) > 1 ? $pieces[1] : $external_item_kit_id;
 
         foreach ($this->item_kit_items->get_info($item_kit_id) as $item_kit_item) {
-            $this->add_item($item_kit_item['item_id'], $item_kit_item['quantity'], $item_location, $discount, $discountType);
+            $quantity = $isReturn ? -$item_kit_item['quantity'] : $item_kit_item['quantity'];
+            $this->add_item($item_kit_item['item_id'], $quantity, $item_location, $discount, $discountType);
         }
     }
 

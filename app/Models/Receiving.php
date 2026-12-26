@@ -201,8 +201,8 @@ class Receiving extends Model
             // RECV #
             $pieces = explode(' ', $receipt_receiving_id);
 
-            if (count($pieces) == 2 && preg_match('/(RECV|KIT)/', $pieces[0])) {
-                return $this->exists($pieces[1]);
+            if (count($pieces) === 2 && $pieces[0] === 'RECV') {
+                return ctype_digit($pieces[1]) && $this->exists((int) $pieces[1]);
             } else {
                 return $this->get_receiving_by_reference($receipt_receiving_id)->getNumRows() > 0;
             }
@@ -228,19 +228,19 @@ class Receiving extends Model
     }
 
     /**
+     * Writes several tables, so callers run it inside a transaction on this model's connection and roll back on NEW_ENTRY.
+     *
      * @throws ReflectionException
      */
-    public function save_value(array $items, int $supplier_id, int $employeeId, string $comment, string $reference, ?string $payment_type, int $receivingId = NEW_ENTRY): int
+    public function save_value(array $items, int $supplier_id, int $employeeId, string $comment, string $reference, ?string $payment_type): int
     {
-        $attribute = model(Attribute::class);
-        $inventory = model('Inventory');
-        $item = model(Item::class);
-        $itemQuantity = model(Item_quantity::class);
-        $supplier = model(Supplier::class);
-
-        if (count($items) == 0) {
-            return -1;
+        if (count($items) === 0) {
+            return NEW_ENTRY;
         }
+
+        $attribute = model(Attribute::class);
+        $item = model(Item::class);
+        $supplier = model(Supplier::class);
 
         $receivings_data = [
             'receiving_time' => date('Y-m-d H:i:s'),
@@ -251,22 +251,19 @@ class Receiving extends Model
             'reference'      => $reference,
         ];
 
-        // Run these queries as a transaction, we want to make sure we do all or nothing
-        $this->db->transStart();
+        if (!$this->db->table('receivings')->insert($receivings_data)) {
+            return NEW_ENTRY;
+        }
 
-        $builder = $this->db->table('receivings');
-        $builder->insert($receivings_data);
-        $receivingId = $this->db->insertID();
+        $receivingId = (int) $this->db->insertID();
 
-        $builder = $this->db->table('receivings_items');
-
-        foreach ($items as $line => $item_data) {
-            $config = config(OSPOS::class)->settings;
-            $cur_item_info = $item->getInfo($item_data['item_id']);
+        foreach ($items as $item_data) {
+            $itemId        = (int) $item_data['item_id'];
+            $cur_item_info = $item->getInfo($itemId);
 
             $receivings_items_data = [
                 'receiving_id'       => $receivingId,
-                'item_id'            => $item_data['item_id'],
+                'item_id'            => $itemId,
                 'line'               => $item_data['line'],
                 'description'        => $item_data['description'],
                 'serialnumber'       => $item_data['serialnumber'],
@@ -279,46 +276,77 @@ class Receiving extends Model
                 'item_location'      => $item_data['item_location'],
             ];
 
-            $builder->insert($receivings_items_data);
-
-            $items_received = $item_data['receiving_quantity'] != 0 ? $item_data['quantity'] * $item_data['receiving_quantity'] : $item_data['quantity'];
-
-            // Update cost price, if changed AND is set in config as wanted
-            if ($cur_item_info->cost_price != $item_data['price'] && $config['receiving_calculate_average_price']) {
-                $item->change_cost_price($item_data['item_id'], $items_received, $item_data['price'], $cur_item_info->cost_price);
+            if (!$this->db->table('receivings_items')->insert($receivings_items_data)) {
+                return NEW_ENTRY;
             }
 
-            // Update stock quantity
-            $item_quantity_value = $itemQuantity->get_item_quantity($item_data['item_id'], $item_data['item_location']);
-            $itemQuantity->save_value(
-                [
-                    'quantity'    => $item_quantity_value->quantity + $items_received,
-                    'item_id'     => $item_data['item_id'],
-                    'location_id' => $item_data['item_location'],
-                ],
-                $item_data['item_id'],
-                $item_data['item_location']
-            );
+            if ((int) $cur_item_info->stock_type === HAS_STOCK) {
+                $itemsReceived = $this->stockQuantity($item_data['quantity'], $item_data['receiving_quantity']);
 
-            $recv_remarks = 'RECV ' . $receivingId;
-            $invData = [
-                'trans_date'      => date('Y-m-d H:i:s'),
-                'trans_items'     => $item_data['item_id'],
-                'trans_user'      => $employeeId,
-                'trans_location'  => $item_data['item_location'],
-                'trans_comment'   => $recv_remarks,
-                'trans_inventory' => $items_received,
-            ];
+                // The average cost is calculated from the stock held before this receiving is added to it
+                if (!$this->updateItemPrices($cur_item_info, $itemsReceived, (float) $item_data['price'])
+                    || !$this->moveStock($itemId, (int) $item_data['item_location'], $itemsReceived, $receivingId, $employeeId, 'RECV ' . $receivingId)) {
+                    return NEW_ENTRY;
+                }
+            }
 
-            $inventory->insert($invData, false);
-            $attribute->copy_attribute_links($item_data['item_id'], 'receiving_id', $receivingId);
+            $attribute->copy_attribute_links($itemId, 'receiving_id', $receivingId);
         }
 
-        $this->db->transComplete();
-
-        return $this->db->transStatus() ? $receivingId : -1;
+        return $receivingId;
     }
 
+    private function stockQuantity(float|int|string $quantity, float|int|string $packQuantity): float
+    {
+        return (float) $packQuantity !== 0.0 ? (float) $quantity * (float) $packQuantity : (float) $quantity;
+    }
+
+    private function updateItemPrices(object $itemInfo, float $itemsReceived, float $price): bool
+    {
+        $config    = config(OSPOS::class)->settings;
+        $item      = model(Item::class);
+        $itemId    = (int) $itemInfo->item_id;
+        $costPrice = (float) $itemInfo->cost_price;
+
+        if ($price === $costPrice) {
+            return true;
+        }
+
+        if ((bool) $config['receiving_calculate_average_price']) {
+            return $item->change_cost_price($itemId, $itemsReceived, $price, $costPrice);
+        }
+
+        // Goods going back to a supplier at an old price say nothing about the current cost
+        if ($itemsReceived <= 0.0) {
+            return true;
+        }
+
+        $itemData = ['cost_price' => $price];
+
+        if ((bool) ($config['receiving_calculate_new_price'] ?? false)) {
+            $itemData['unit_price'] = (float) $itemInfo->unit_price + $price - $costPrice;
+        }
+
+        return $item->save_value($itemData, $itemId);
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    private function moveStock(int $itemId, int $locationId, float $quantity, int $receivingId, int $employeeId, string $comment): bool
+    {
+        return model(Item_quantity::class)->changeQuantity($itemId, $locationId, $quantity)
+            && model(Inventory::class)->insert([
+                'trans_date'      => date('Y-m-d H:i:s'),
+                'trans_items'     => $itemId,
+                'trans_user'      => $employeeId,
+                'trans_location'  => $locationId,
+                'trans_comment'   => $comment,
+                'trans_inventory' => $quantity,
+                'source'          => 'receiving',
+                'source_id'       => $receivingId,
+            ], false) !== false;
+    }
 
     /**
      * @throws ReflectionException

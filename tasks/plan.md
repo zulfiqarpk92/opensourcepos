@@ -14,7 +14,7 @@ custom tables and columns, without losing data.
 
 The customizations cover supplier and customer payments and opening balances, editing completed sales
 and receivings, order-level discounts, wholesale and "medical" item pricing, a receivings list,
-currency conversion on receivings, a monthly-expense flag, two new modules (Labors, Warranties), and
+a monthly-expense flag, two new modules (Labors, Warranties), and
 seven reports (daily summary store/lab/x-ray, balance sheet, customer/supplier statements,
 customer/supplier ledgers, installation & maintenance), plus mobile layout tweaks.
 
@@ -157,7 +157,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 
 ### Phase 4: Receivings
 - [x] T20 Receivings list (manage page)
-- [ ] T21 Receiving save: cost price update, currency conversion, inventory source, return quantity, temp items
+- [x] T21 Receiving save: cost price update, inventory source, return quantity, temp items
 - [ ] T22 Edit a completed receiving + set receiving date
 - [ ] T23 Receiving delete consistency, receiving payments, cash refund
 ### Checkpoint 4
