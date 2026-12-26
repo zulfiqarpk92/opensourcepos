@@ -610,7 +610,7 @@ fork printed 2.5% as 3%). A paid sale no longer prints "-0.00" as change.
 committed separately.
 
 **Acceptance criteria:**
-- [ ] Payments of a completed sale can be added/removed from a dialog (POST)
+- [x] Payments of a completed sale can be added/removed from a dialog (POST)
 - [ ] The register can price a line at the wholesale price
 - [x] An expense can be flagged monthly; the flag persists
 

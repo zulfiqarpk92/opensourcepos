@@ -1809,6 +1809,110 @@ class Sales extends Secure_Controller
     }
 
     /**
+     * Payments of a sale, with a form to add one. Used in app/Views/sales/manage.php
+     */
+    public function getPayments(int $saleId): ResponseInterface|string
+    {
+        if (!$this->employee->has_grant('reports_sales', $this->session->get('person_id'))) {
+            return redirect()->to('no_access/sales/reports_sales');
+        }
+
+        $sale = $this->sale->getHeader($saleId);
+
+        if ($sale === null) {
+            return $this->response->setStatusCode(404)->setJSON([]);
+        }
+
+        $data = [
+            'sale_id'      => $saleId,
+            'balance'      => (int) $sale->sale_status === COMPLETED ? $this->sale->getDueTotal($saleId) : '0',
+            'has_customer' => (int) $sale->customer_id > 0,
+            'total'        => 0.0,
+            'payments'     => [],
+        ];
+
+        foreach ($this->sale->getSalePayments($saleId)->getResultArray() as $payment) {
+            $payment['amount'] = (float) $payment['payment_amount'] - (float) $payment['cash_refund'];
+            $payment['is_removable'] = $data['has_customer'] && (int) $sale->sale_status === COMPLETED && $this->sale->isRemovablePayment($payment);
+            $data['total'] += $payment['amount'];
+            $data['payments'][] = $payment;
+        }
+
+        $data['payment_options'] = [lang('Sales.cash') => lang('Sales.cash'), PAYMENT_TYPE_ORDER_DISCOUNT => lang('Sales.bill_discount')];
+
+        return view('sales/add_payment', $data);
+    }
+
+    /**
+     * Adds a payment to a completed sale. Used in app/Views/sales/add_payment.php
+     */
+    public function postSavePayment(int $saleId): ResponseInterface
+    {
+        $employeeId = (int) $this->session->get('person_id');
+
+        if (!$this->employee->has_grant('reports_sales', $employeeId)) {
+            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
+        }
+
+        $sale = $this->sale->getHeader($saleId);
+
+        if ($sale === null) {
+            return $this->response->setStatusCode(404)->setJSON([]);
+        }
+
+        $balance = (int) $sale->sale_status === COMPLETED ? $this->sale->getDueTotal($saleId) : '0';
+        $type = (string) $this->request->getPost('payment_type');
+        $parsedAmount = parse_decimals((string) $this->request->getPost('amount_tendered'));
+        $amount = number_format((float) $parsedAmount, 2, '.', '');
+        $reference = (string) $this->request->getPost('reference', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $date = date_create_from_format($this->config['dateformat'] . ' ' . $this->config['timeformat'], (string) $this->request->getPost('payment_date'));
+        $isValid = $parsedAmount !== false && bccomp($amount, '0', 2) > 0 && $date !== false && mb_strlen($reference) <= 40
+            && in_array($type, [lang('Sales.cash'), PAYMENT_TYPE_ORDER_DISCOUNT], true);
+        $isSaved = false;
+
+        if (bccomp($balance, '0', 2) <= 0) {
+            $message = lang('Sales.payment_not_due');
+        } elseif ($isValid && bccomp($amount, $balance, 2) > 0) {
+            $message = lang('Sales.payment_exceeds_balance', ['balance' => to_currency($balance)]);
+        } else {
+            $isSaved = $isValid && $this->sale->addDuePayment($saleId, $type, $amount, $reference, $date->format('Y-m-d H:i:s'), $employeeId) !== false;
+            $message = lang($isSaved ? 'Sales.payment_added' : 'Sales.payment_failed', ['sale' => "POS {$saleId}"]);
+        }
+
+        return $this->response->setJSON(['success' => $isSaved, 'message' => $message, 'id' => $saleId]);
+    }
+
+    /**
+     * Removes a payment from a completed sale; the amount becomes due again. Used in app/Views/sales/add_payment.php
+     */
+    public function postRemovePayment(int $saleId, int $paymentId): ResponseInterface
+    {
+        $employeeId = (int) $this->session->get('person_id');
+
+        if (!$this->employee->has_grant('reports_sales', $employeeId)) {
+            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
+        }
+
+        $sale = $this->sale->getHeader($saleId);
+
+        if ($sale === null) {
+            return $this->response->setStatusCode(404)->setJSON([]);
+        }
+
+        if ((int) $sale->customer_id <= 0) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Sales.payment_needs_customer'), 'id' => $saleId]);
+        }
+
+        $isRemoved = $this->sale->removeDuePayment($saleId, $paymentId, $employeeId);
+
+        return $this->response->setJSON([
+            'success' => $isRemoved,
+            'message' => lang($isRemoved ? 'Sales.payment_removed' : 'Sales.payment_remove_failed', ['sale' => "POS {$saleId}"]),
+            'id'      => $saleId,
+        ]);
+    }
+
+    /**
      * This saves the sale from the update sale view (sales/form).
      * It only updates the sales table and payments.
      * @throws ReflectionException

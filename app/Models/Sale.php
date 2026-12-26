@@ -1844,70 +1844,150 @@ class Sale extends Model
 
     public function addCashPayment(int $saleId, string $cashAmount, string $reference, string $paymentTime, int $employeeId): false|int
     {
-        if ((float) $cashAmount <= 0.0) {
+        return $this->addDuePayment($saleId, lang('Sales.cash'), $cashAmount, $reference, $paymentTime, $employeeId);
+    }
+
+    /**
+     * Records a payment on a completed sale and lowers what is still due by the same amount.
+     *
+     * @return false|int The new payment id, or false when the sale does not owe that much
+     */
+    public function addDuePayment(int $saleId, string $paymentType, string $amount, string $reference, string $paymentTime, int $employeeId): false|int
+    {
+        if (bccomp($amount, '0', 2) <= 0 || !$this->db->transBegin()) {
             return false;
         }
 
-        $duePayment = null;
+        $paymentId = false;
 
-        foreach ($this->getSalePayments($saleId)->getResultArray() as $payment) {
-            if ($payment['payment_type'] === lang('Sales.due')) {
-                $duePayment = $payment;
-                break;
-            }
+        if ($this->lockSale($saleId, COMPLETED) && bccomp($amount, $this->getDueTotal($saleId), 2) <= 0) {
+            $isSaved = $this->lowerDuePayments($saleId, $amount) && $this->db->table('sales_payments')->insert([
+                'sale_id'         => $saleId,
+                'payment_type'    => $paymentType,
+                'payment_amount'  => $amount,
+                'cash_refund'     => 0,
+                'cash_adjustment' => CASH_ADJUSTMENT_FALSE,
+                'employee_id'     => $employeeId,
+                'payment_time'    => $paymentTime,
+                'reference_code'  => $reference,
+            ]);
+            $paymentId = $isSaved ? (int) $this->db->insertID() : false;
         }
 
-        if ($duePayment === null || bccomp($cashAmount, number_format((float) $duePayment['payment_amount'], 2, '.', ''), 2) > 0) {
-            return false;
-        }
+        return $this->finishTransaction($paymentId !== false) ? $paymentId : false;
+    }
 
+    /**
+     * Removes a payment from a completed sale and adds its amount back to what is due.
+     */
+    public function removeDuePayment(int $saleId, int $paymentId, int $employeeId): bool
+    {
         if (!$this->db->transBegin()) {
             return false;
         }
 
-        $inserted = $this->db->table('sales_payments')->insert([
+        $isRemoved = false;
+
+        if ($this->lockSale($saleId, COMPLETED)) {
+            $payments = array_column($this->getSalePayments($saleId)->getResultArray(), null, 'payment_id');
+            $payment = $payments[$paymentId] ?? null;
+
+            $isRemoved = $payment !== null
+                && $this->isRemovablePayment($payment)
+                && $this->db->table('sales_payments')->where('payment_id', $paymentId)->delete()
+                && $this->raiseDuePayment($saleId, bcsub((string) $payment['payment_amount'], (string) $payment['cash_refund'], 2), $employeeId);
+        }
+
+        return $this->finishTransaction($isRemoved);
+    }
+
+    /**
+     * Gift card and reward payments also move card values and points, so they are removed by editing the sale.
+     */
+    public function isRemovablePayment(array $payment): bool
+    {
+        $type = explode(':', (string) $payment['payment_type'], 2)[0];
+
+        return !in_array($type, [lang('Sales.due'), lang('Sales.giftcard'), lang('Sales.rewards')], true)
+            && (int) $payment['cash_adjustment'] === CASH_ADJUSTMENT_FALSE
+            && bccomp((string) $payment['payment_amount'], (string) $payment['cash_refund'], 2) > 0;
+    }
+
+    /**
+     * What is still due on a sale, from its Due payments.
+     */
+    public function getDueTotal(int $saleId): string
+    {
+        $row = $this->db->table('sales_payments')
+            ->selectSum('payment_amount', 'due')
+            ->where(['sale_id' => $saleId, 'payment_type' => lang('Sales.due')])
+            ->get()->getRow();
+
+        return number_format((float) ($row?->due ?? 0), 2, '.', '');
+    }
+
+    private function lowerDuePayments(int $saleId, string $amount): bool
+    {
+        foreach ($this->getDuePayments($saleId) as $due) {
+            if (bccomp($amount, '0', 2) <= 0) {
+                break;
+            }
+
+            $remaining = bcsub((string) $due['payment_amount'], $amount, 2);
+            $builder = $this->db->table('sales_payments')->where('payment_id', $due['payment_id']);
+            $isPartlyPaid = bccomp($remaining, '0', 2) > 0;
+
+            if (!($isPartlyPaid ? $builder->update(['payment_amount' => $remaining]) : $builder->delete())) {
+                return false;
+            }
+
+            $amount = $isPartlyPaid ? '0' : ltrim($remaining, '-');
+        }
+
+        return true;
+    }
+
+    private function raiseDuePayment(int $saleId, string $amount, int $employeeId): bool
+    {
+        $due = $this->getDuePayments($saleId)[0] ?? null;
+
+        if ($due !== null) {
+            return $this->db->table('sales_payments')->where('payment_id', $due['payment_id'])
+                ->update(['payment_amount' => bcadd((string) $due['payment_amount'], $amount, 2)]);
+        }
+
+        return $this->db->table('sales_payments')->insert([
             'sale_id'         => $saleId,
-            'payment_type'    => lang('Sales.cash'),
-            'payment_amount'  => $cashAmount,
+            'payment_type'    => lang('Sales.due'),
+            'payment_amount'  => $amount,
             'cash_refund'     => 0,
-            'cash_adjustment' => 0,
+            'cash_adjustment' => CASH_ADJUSTMENT_FALSE,
             'employee_id'     => $employeeId,
-            'payment_time'    => $paymentTime,
-            'reference_code'  => $reference,
+            'payment_time'    => $this->getHeader($saleId)->sale_time,
+            'reference_code'  => '',
         ]);
+    }
 
-        if (!$inserted) {
-            $this->db->transRollback();
+    private function getDuePayments(int $saleId): array
+    {
+        return $this->db->table('sales_payments')
+            ->where(['sale_id' => $saleId, 'payment_type' => lang('Sales.due')])
+            ->orderBy('payment_id')
+            ->get()->getResultArray();
+    }
 
-            return false;
+    /**
+     * Ends a manual transaction. Returns true only when it was committed.
+     */
+    private function finishTransaction(bool $isSuccessful): bool
+    {
+        if ($isSuccessful && $this->db->transStatus() && $this->db->transCommit()) {
+            return true;
         }
 
-        $paymentId = (int) $this->db->insertID();
-        $remaining = bcsub(number_format((float) $duePayment['payment_amount'], 2, '.', ''), $cashAmount, 2);
+        $this->db->transRollback();
 
-        if (bccomp($remaining, '0', 2) > 0) {
-            $updated = $this->db->table('sales_payments')
-                ->where('payment_id', $duePayment['payment_id'])
-                ->update(['payment_amount' => $remaining]);
-        } else {
-            $updated = $this->db->table('sales_payments')
-                ->where('payment_id', $duePayment['payment_id'])
-                ->delete();
-        }
-
-        if (!$updated || !$this->db->transStatus()) {
-            $this->db->transRollback();
-
-            return false;
-        }
-
-        if (!$this->db->transCommit()) {
-            $this->db->transRollback();
-
-            return false;
-        }
-
-        return $paymentId;
+        return false;
     }
 
     public function getCompletedSalesTotalForCustomer(int $customerId, ?string $asOf = null, ?int $excludedSaleId = null): string

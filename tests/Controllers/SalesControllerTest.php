@@ -2194,6 +2194,135 @@ class SalesControllerTest extends CIUnitTestCase
         return $customerId;
     }
 
+    public function testGetPayments_ShowsPaymentsAndBalance(): void
+    {
+        [$sale] = $this->createCustomerSale();
+
+        $body = $this->get("/sales/payments/{$sale['saleId']}")->getBody();
+
+        $this->assertStringContainsString('name="amount_tendered" value="4.00"', $body);
+        $this->assertSame(1, substr_count($body, 'data-payment-id='));
+        $this->assertStringContainsString("data-payment-id=\"{$sale['cashId']}\"", $body);
+    }
+
+    public function testGetPayments_RequiresReportsSalesGrant(): void
+    {
+        [$sale] = $this->createCustomerSale();
+        $this->loginAs($this->createCashierEmployee());
+
+        $this->get("/sales/payments/{$sale['saleId']}")->assertRedirect();
+        $this->withSession();
+        $this->savePayment($sale['saleId'], '1')['response']->assertStatus(403);
+        $this->withSession();
+        $this->post("/sales/removePayment/{$sale['saleId']}/{$sale['cashId']}")->assertStatus(403);
+        $this->assertSame([6.0, 4.0], $this->paidAmounts($sale['saleId']));
+    }
+
+    public function testPostSavePayment_LowersDue(): void
+    {
+        [$sale, $supervisorId] = $this->createCustomerSale();
+        $secondDueId = $this->createSalePayment($sale['saleId'], $supervisorId, lang('Sales.due'), 3.00);
+
+        $this->assertTrue($this->savePayment($sale['saleId'], '5')['json']['success']);
+        $this->assertSame([6.0, 2.0, 5.0], $this->paidAmounts($sale['saleId']));
+        $this->assertSame([$sale['cashId'], $secondDueId], array_slice(array_map('intval', array_column($this->salePayments($sale['saleId']), 'payment_id')), 0, 2));
+
+        $this->assertTrue($this->savePayment($sale['saleId'], '2', PAYMENT_TYPE_ORDER_DISCOUNT)['json']['success']);
+        $payments = $this->salePayments($sale['saleId']);
+        $this->assertSame([6.0, 5.0, 2.0], array_map('floatval', array_column($payments, 'payment_amount')));
+        $this->assertSame('Discount', $payments[2]['payment_type']);
+        $this->assertSame('2026-01-20 08:30:00', $payments[2]['payment_time']);
+        $this->assertSame((string) $supervisorId, (string) $payments[2]['employee_id']);
+    }
+
+    public function testPostSavePayment_RejectsInvalidPayments(): void
+    {
+        [$sale] = $this->createCustomerSale();
+        $saleId = $sale['saleId'];
+
+        $this->assertSame(lang('Sales.payment_exceeds_balance', ['balance' => to_currency('4.00')]), $this->savePayment($saleId, '4.01')['json']['message']);
+
+        foreach ([['0'], ['-1'], ['abc'], ['1', lang('Sales.due')], ['1', lang('Sales.cash'), 'tomorrow'], ['1', lang('Sales.cash'), null, str_repeat('x', 41)]] as $fields) {
+            $this->assertFalse($this->savePayment($saleId, ...$fields)['json']['success']);
+        }
+
+        Database::connect()->table('sales')->where('sale_id', $saleId)->update(['sale_status' => SUSPENDED]);
+        $this->assertSame(lang('Sales.payment_not_due'), $this->savePayment($saleId, '1')['json']['message']);
+        $this->assertSame([6.0, 4.0], $this->paidAmounts($saleId));
+        $this->savePayment(999999, '1')['response']->assertStatus(404);
+    }
+
+    public function testPostRemovePayment_AddsAmountBackToDue(): void
+    {
+        [$sale, $supervisorId] = $this->createCustomerSale();
+        $saleId = $sale['saleId'];
+        Database::connect()->table('sales_payments')->where('payment_id', $sale['cashId'])->update(['payment_amount' => '8.00', 'cash_refund' => '2.00']);
+
+        $this->assertTrue($this->removePayment($saleId, $sale['cashId'])['success']);
+        $this->assertSame([10.0], $this->paidAmounts($saleId));
+
+        $this->savePayment($saleId, '10');
+        $this->assertTrue($this->removePayment($saleId, (int) $this->salePayments($saleId)[0]['payment_id'])['success']);
+        $due = $this->salePayments($saleId)[0];
+        $this->assertSame([lang('Sales.due'), 10.0, '2026-01-10 09:15:30'], [$due['payment_type'], (float) $due['payment_amount'], $due['payment_time']]);
+    }
+
+    public function testPostRemovePayment_RejectsPaymentsThatMustStay(): void
+    {
+        [$sale, $supervisorId] = $this->createCustomerSale();
+        $saleId = $sale['saleId'];
+        $other = $this->createPaidSale($supervisorId);
+        $giftcardId = $this->createSalePayment($saleId, $supervisorId, lang('Sales.giftcard') . ':123', 1.00);
+
+        foreach ([$sale['dueId'], $giftcardId, $other['cashId'], 999999] as $paymentId) {
+            $this->assertFalse($this->removePayment($saleId, $paymentId)['success']);
+        }
+
+        $this->assertSame(lang('Sales.payment_needs_customer'), $this->removePayment($other['saleId'], $other['cashId'])['message']);
+        $this->assertSame([6.0, 4.0, 1.0], $this->paidAmounts($saleId));
+        $this->assertSame([6.0, 4.0], $this->paidAmounts($other['saleId']));
+    }
+
+    /**
+     * @return array{array{saleId: int, itemId: int, cashId: int, dueId: int}, int}
+     */
+    private function createCustomerSale(): array
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        Database::connect()->table('sales')->where('sale_id', $sale['saleId'])->update(['customer_id' => $this->createSaleCustomer('0.00')]);
+        $this->loginAs($supervisorId);
+
+        return [$sale, $supervisorId];
+    }
+
+    private function savePayment(int $saleId, string $amount, ?string $type = null, ?string $date = null, string $reference = ''): array
+    {
+        $settings = config(OSPOS::class)->settings;
+        $response = $this->post("/sales/savePayment/{$saleId}", [
+            'amount_tendered' => $amount,
+            'payment_type'    => $type ?? lang('Sales.cash'),
+            'payment_date'    => $date ?? date($settings['dateformat'] . ' ' . $settings['timeformat'], strtotime('2026-01-20 08:30:00')),
+            'reference'       => $reference,
+        ]);
+        $this->withSession();
+
+        return ['response' => $response, 'json' => json_decode((string) $response->getJSON(), true)];
+    }
+
+    private function removePayment(int $saleId, int $paymentId): array
+    {
+        $response = $this->post("/sales/removePayment/{$saleId}/{$paymentId}");
+        $this->withSession();
+
+        return json_decode((string) $response->getJSON(), true);
+    }
+
+    private function paidAmounts(int $saleId): array
+    {
+        return array_map('floatval', array_column($this->salePayments($saleId), 'payment_amount'));
+    }
+
     public function testGetEdit_KeepsOrderDiscountPaymentType(): void
     {
         $supervisorId = $this->createReportsSalesEmployee();

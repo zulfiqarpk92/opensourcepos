@@ -84,6 +84,7 @@ function get_sales_manage_table_headers(): string
         $headers[] = ['invoice' => '', 'sortable' => false, 'escape' => false];
     }
 
+    $headers[] = ['addpay' => '', 'sortable' => false, 'escape' => false];
     $headers[] = ['receipt' => '', 'sortable' => false, 'escape' => false];
     $headers[] = ['fulledit' => '', 'sortable' => false, 'escape' => false];
 
@@ -134,6 +135,16 @@ function getSaleDataRow(object $sale): array
             'data-btn-delete' => lang('Common.delete'),
             'data-btn-submit' => lang('Common.submit'),
             'title'           => lang(ucfirst($controller) . ".update"),
+        ]
+    );
+
+    $row['addpay'] = anchor(
+        "$controller/payments/$sale->sale_id",
+        '<span class="glyphicon glyphicon-plus"></span>',
+        [
+            'class'           => 'modal-dlg print_hide',
+            'data-btn-submit' => lang('Common.submit'),
+            'title'           => lang('Sales.payments'),
         ]
     );
 
