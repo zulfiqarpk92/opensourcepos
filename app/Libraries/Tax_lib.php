@@ -88,6 +88,8 @@ class Tax_lib
         $customerInfo = $this->customer->getInfo($customerId);
         $taxes = [];
         $itemTaxes = [];
+        // Changing a completed sale must not apply tax rates that were introduced after it
+        $storedRates = $saleId === -1 && $this->sale_lib->isEditingCompletedSale() ? $this->sale->getStoredTaxRates($this->sale_lib->get_sale_id()) : [];
 
         // Charge sales tax if customer is not selected (walk-in) or customer is flagged as taxable
         if ($customerId == -1 || $customerInfo->taxable) {
@@ -98,7 +100,7 @@ class Tax_lib
                     // Start of current Base System tax calculations
 
                     if ($saleId == -1) {
-                        $taxInfo = $this->itemTaxes->get_info($item['item_id']);
+                        $taxInfo = $storedRates[(int) $item['item_id']] ?? $this->itemTaxes->get_info($item['item_id']);
                     } else {
                         $taxInfo = $this->sale->get_sales_item_taxes($saleId, $item['item_id']);
                     }

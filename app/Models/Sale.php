@@ -474,7 +474,7 @@ class Sale extends Model
                     ];
                     $success = $builder->insert($sales_payments_data);
                 } elseif ($payment_id != NEW_ENTRY) {
-                    if ($payment_amount != 0) {
+                    if ($payment_amount != 0 || $cash_refund != 0) {
                         // Update existing payment transactions (payment_type only)
                         $sales_payments_data = [
                             'payment_type'    => $payment_type,
@@ -486,7 +486,7 @@ class Sale extends Model
                         $builder->where('payment_id', $payment_id);
                         $success = $builder->update($sales_payments_data);
                     } else {
-                        // Remove existing payment transactions with a payment amount of zero
+                        // Remove existing payment transactions without an amount or a refund
                         $success = $builder->delete(['payment_id' => $payment_id]);
                     }
                 }
@@ -517,7 +517,10 @@ class Sale extends Model
         int     $saleType,
         ?array  $payments,
         ?int    $dinnerTableId,
-        ?array  &$salesTaxes
+        ?array  &$salesTaxes,
+        ?string $saleTime = null,
+        bool    $isEdit = false,
+        ?string $loadedVersion = null
     ): int {
         $config = config(OSPOS::class)->settings;
         $attribute = model(Attribute::class);
@@ -532,7 +535,7 @@ class Sale extends Model
         }
 
         $salesData = [
-            'sale_time'         => date('Y-m-d H:i:s'),
+            'sale_time'         => $saleTime ?? date('Y-m-d H:i:s'),
             'customer_id'       => $customer->exists($customerId) ? $customerId : null,
             'employee_id'       => $employeeId,
             'comment'           => $comment,
@@ -548,13 +551,38 @@ class Sale extends Model
         $this->db->transStart();
 
         if ($saleId != NEW_ENTRY) {
-            if (!$this->lockSuspendedSale($saleId)) {
+            if (!$this->lockSale($saleId, $isEdit ? COMPLETED : SUSPENDED)) {
                 $this->db->transComplete();
 
                 return -1;
             }
 
-            $this->clear_suspended_sale_detail($saleId);
+            if ($isEdit) {
+                $previousSale = $this->getHeader($saleId);
+                $previousItems = $this->getSaleItems($saleId)->getResultArray();
+                unset($salesData['employee_id']);
+
+                if ($saleTime === null) {
+                    unset($salesData['sale_time']);
+                }
+
+                if ($this->getVersion($saleId) !== $loadedVersion) {
+                    $this->db->transRollback();
+
+                    return SALE_CHANGED;
+                }
+
+                $storedPaymentIds = array_map('intval', array_column($this->getSalePayments($saleId)->getResultArray(), 'payment_id'));
+                $removedPaymentIds = array_diff($storedPaymentIds, array_map('intval', array_column($payments, 'payment_id')));
+
+                if (!$this->removePayments($saleId, $removedPaymentIds, $previousSale)) {
+                    $this->db->transRollback();
+
+                    return -1;
+                }
+            }
+
+            $this->clear_suspended_sale_detail($saleId, $isEdit);
         }
 
         $builder = $this->db->table('sales');
@@ -573,11 +601,30 @@ class Sale extends Model
             $splitPayment = explode(':', $payment['payment_type'], 2);
             $paymentPrefix = $splitPayment[0];
 
+            if ($isEdit && isset($payment['payment_id'])) {
+                $this->db->table('sales_payments')
+                    ->where(['payment_id' => $payment['payment_id'], 'sale_id' => $saleId])
+                    ->update(['payment_amount' => $payment['payment_amount']]);
+                $totalAmount = floatval($totalAmount) + floatval($payment['payment_amount']) - floatval($payment['cash_refund']);
+
+                if ($paymentPrefix === lang('Sales.rewards')) {
+                    $totalAmountUsed = floatval($totalAmountUsed) + floatval($payment['payment_amount']);
+                }
+
+                continue;
+            }
+
+            // A suspended sale can still change or be discarded, so gift cards and points are only used when it completes
+            if ((int) $saleStatus !== COMPLETED) {
+                $paymentPrefix = '';
+            }
+
             if ($paymentPrefix === lang('Sales.giftcard')) {
                 if (! $this->applyGiftcardPayment(
                     $splitPayment[1] ?? null,
                     (float) $payment['payment_amount'],
-                    $saleType,
+                    // An older return can be stored as an ordinary sale with a negative total
+                    $isEdit && (float) $payment['payment_amount'] < 0 ? SALE_TYPE_RETURN : $saleType,
                     $saleStatus
                 )) {
                     $this->db->transRollback();
@@ -604,13 +651,27 @@ class Sale extends Model
                 'reference_code'  => $payment['reference_code'] ?? '',
             ];
 
+            if ($saleTime !== null && !$isEdit) {
+                $salesPaymentsData['payment_time'] = $saleTime;
+            }
+
             $builder = $this->db->table('sales_payments');
             $builder->insert($salesPaymentsData);
 
             $totalAmount = floatval($totalAmount) + floatval($payment['payment_amount']) - floatval($payment['cash_refund']);
         }
 
-        $this->save_customer_rewards($customerId, $saleId, $totalAmount, $totalAmountUsed);
+        $previousPoints = $isEdit ? model(Rewards::class)->takeBySale($saleId) : 0.0;
+
+        if ((int) $saleStatus === COMPLETED) {
+            $this->save_customer_rewards($customerId, $saleId, $totalAmount, $totalAmountUsed);
+        }
+
+        if ($previousPoints !== 0.0 && !$customer->adjustRewardPoints((int) $previousSale->customer_id, -$previousPoints)) {
+            $this->db->transRollback();
+
+            return INSUFFICIENT_REWARD_POINTS;
+        }
 
         $customer = $customer->getInfo($customerId);
 
@@ -639,7 +700,7 @@ class Sale extends Model
             $builder = $this->db->table('sales_items');
             $builder->insert($salesItemsData);
 
-            if ($curItemInfo->stock_type == HAS_STOCK && $saleStatus == COMPLETED) {
+            if (!$isEdit && $curItemInfo->stock_type == HAS_STOCK && $saleStatus == COMPLETED) {
                 // Update stock quantity if item type is a standard stock item and the sale is a standard sale
                 if (! $itemQuantity->changeQuantity(
                     $itemData['item_id'],
@@ -670,7 +731,15 @@ class Sale extends Model
                 $inventory->insert($invData, false);
             }
 
-            $attribute->copy_attribute_links($itemData['item_id'], 'sale_id', $saleId);
+            if (!$isEdit || !in_array((int) $itemData['item_id'], array_map('intval', array_column($previousItems, 'item_id')), true)) {
+                $attribute->copy_attribute_links($itemData['item_id'], 'sale_id', $saleId);
+            }
+        }
+
+        if ($isEdit && !$this->moveStockDifference($saleId, $previousItems, $items, $employeeId)) {
+            $this->db->transRollback();
+
+            return INSUFFICIENT_STOCK;
         }
 
         if ($customerId == NEW_ENTRY || $customer->taxable) {
@@ -678,7 +747,7 @@ class Sale extends Model
             $this->save_sales_items_taxes($saleId, $salesTaxes[1]);
         }
 
-        if ($config['dinner_table_enable']) {
+        if (!$isEdit && $config['dinner_table_enable']) {
             $dinnerTable = model(Dinner_table::class);
             if ($saleStatus == COMPLETED) {
                 $dinnerTable->release($dinnerTableId);
@@ -695,7 +764,7 @@ class Sale extends Model
     /**
      * Lock the sale until the current transaction ends.
      */
-    private function lockSuspendedSale(int $saleId): bool
+    private function lockSale(int $saleId, int $expectedStatus): bool
     {
         $query = $this->db->query(
             'SELECT sale_status FROM ' . $this->db->prefixTable('sales') . ' WHERE sale_id = ? FOR UPDATE',
@@ -708,7 +777,143 @@ class Sale extends Model
 
         $sale = $query->getRow();
 
-        return $sale !== null && (int) $sale->sale_status === SUSPENDED;
+        return $sale !== null && (int) $sale->sale_status === $expectedStatus;
+    }
+
+    /**
+     * Books only the difference between the old and new lines, so an edit that keeps the quantities leaves no stock history.
+     */
+    private function moveStockDifference(int $saleId, array $previousItems, array $newItems, int $employeeId): bool
+    {
+        $changes = [];
+
+        foreach ($previousItems as $line) {
+            $changes[(int) $line['item_id']][(int) $line['item_location']] = bcadd($changes[(int) $line['item_id']][(int) $line['item_location']] ?? '0', (string) $line['quantity_purchased'], 3);
+        }
+
+        foreach ($newItems as $line) {
+            $changes[(int) $line['item_id']][(int) $line['item_location']] = bcsub($changes[(int) $line['item_id']][(int) $line['item_location']] ?? '0', (string) $line['quantity'], 3);
+        }
+
+        $item         = model(Item::class);
+        $itemQuantity = model(Item_quantity::class);
+        $inventory    = model(Inventory::class);
+
+        foreach ($changes as $itemId => $locations) {
+            if ((int) $item->getInfo($itemId)->stock_type !== HAS_STOCK) {
+                continue;
+            }
+
+            foreach ($locations as $locationId => $change) {
+                if (bccomp($change, '0', 3) === 0) {
+                    continue;
+                }
+
+                $movement = [
+                    'trans_date'      => date('Y-m-d H:i:s'),
+                    'trans_items'     => $itemId,
+                    'trans_user'      => $employeeId,
+                    'trans_location'  => $locationId,
+                    'trans_comment'   => 'POS ' . $saleId,
+                    'trans_inventory' => $change,
+                ];
+
+                if (!$itemQuantity->changeQuantity($itemId, $locationId, (float) $change) || !$inventory->insert($movement, false)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Deletes payments taken off a completed sale and gives back the gift card value or points they had used.
+     */
+    private function removePayments(int $saleId, array $paymentIds, object $sale): bool
+    {
+        foreach ($this->getSalePayments($saleId)->getResultArray() as $payment) {
+            if (!in_array((int) $payment['payment_id'], $paymentIds, true)) {
+                continue;
+            }
+
+            [$type, $giftcardNumber] = explode(':', $payment['payment_type'], 2) + [1 => ''];
+            $amount = (float) $payment['payment_amount'];
+
+            if ($type === lang('Sales.giftcard') && $amount !== 0.0) {
+                $giftcard = model(Giftcard::class);
+                $isReversed = $amount > 0.0
+                    ? $giftcard->incrementGiftcardValue($giftcardNumber, $amount)
+                    : $giftcard->decrementGiftcardValue($giftcardNumber, abs($amount));
+            } elseif ($type === lang('Sales.rewards') && $amount !== 0.0) {
+                $isReversed = model(Customer::class)->adjustRewardPoints((int) $sale->customer_id, $amount);
+            } else {
+                $isReversed = true;
+            }
+
+            if (!$isReversed || !$this->db->table('sales_payments')->where('payment_id', $payment['payment_id'])->delete()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Changes whenever the stored sale, its lines or its payments change.
+     */
+    public function getVersion(int $saleId): string
+    {
+        $rows = [$this->getHeader($saleId)];
+
+        foreach (['sales_items' => 'line', 'sales_payments' => 'payment_id'] as $table => $order) {
+            $rows[] = $this->db->table($table)->where('sale_id', $saleId)->orderBy($order)->get()->getResultArray();
+        }
+
+        return sha1(json_encode($rows, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE));
+    }
+
+    /**
+     * Tax rates the items of a sale were sold with, keyed by item id. An item sold without tax has an empty list.
+     * Empty when the customer of the sale is not taxable, because no rates were stored then.
+     *
+     * @return array<int, list<array{name: string, percent: string}>>
+     */
+    public function getStoredTaxRates(int $saleId): array
+    {
+        $items = $this->db->table('sales_items')
+            ->distinct()
+            ->select('sales_items.item_id')
+            ->join('sales', 'sales.sale_id = sales_items.sale_id')
+            ->join('customers', 'customers.person_id = sales.customer_id', 'left')
+            ->where('sales_items.sale_id', $saleId)
+            ->groupStart()
+                ->where('sales.customer_id', null)
+                ->orWhere('customers.taxable', 1)
+            ->groupEnd()
+            ->get()->getResultArray();
+        $rates = array_fill_keys(array_map('intval', array_column($items, 'item_id')), []);
+
+        if ($rates === []) {
+            return [];
+        }
+
+        $taxes = $this->db->table('sales_items_taxes')
+            ->distinct()
+            ->select('item_id, name, percent')
+            ->where('sale_id', $saleId)
+            ->get()->getResultArray();
+
+        foreach ($taxes as $tax) {
+            $rates[(int) $tax['item_id']][] = ['name' => $tax['name'], 'percent' => $tax['percent']];
+        }
+
+        return $rates;
+    }
+
+    public function getHeader(int $saleId): ?object
+    {
+        return $this->db->table('sales')->where('sale_id', $saleId)->get()->getRow();
     }
 
     private function applyGiftcardPayment(?string $giftcardNumber, float $amount, int $saleType, string $saleStatus): bool
@@ -1370,19 +1575,21 @@ class Sale extends Model
      * This clears the sales detail for a given sale_id before the detail is re-saved.
      * This allows us to reuse the same sale_id
      */
-    public function clear_suspended_sale_detail(int $saleId): bool
+    public function clear_suspended_sale_detail(int $saleId, bool $isEdit = false): bool
     {
         $this->db->transStart();
         $config = config(OSPOS::class)->settings;
 
-        if ($config['dinner_table_enable']) {
+        // The table of a completed sale may already be in use by someone else
+        if (!$isEdit && $config['dinner_table_enable']) {
             $dinnerTable = model(Dinner_table::class);
             $dinnerTableId = $this->get_dinner_table($saleId);
             $dinnerTable->release($dinnerTableId);
         }
 
-        $builder = $this->db->table('sales_payments');
-        $builder->delete(['sale_id' => $saleId]);
+        if (!$isEdit) {
+            $this->db->table('sales_payments')->delete(['sale_id' => $saleId]);
+        }
 
         $builder = $this->db->table('sales_items_taxes');
         $builder->delete(['sale_id' => $saleId]);

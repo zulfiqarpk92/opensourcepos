@@ -65,6 +65,10 @@
                 }
             }
         });
+
+        $('#table').on('click', '.edit-sale', function() {
+            $('#edit_sale_form').attr('action', '<?= esc("{$controller_name}/edit/") ?>' + $(this).data('sale-id')).submit();
+        });
      });
 </script>
 
@@ -96,6 +100,9 @@
         ]) ?>
     </div>
 </div>
+
+<?= form_open("{$controller_name}/edit", ['id' => 'edit_sale_form']) ?>
+<?= form_close() ?>
 
 <div id="table_holder">
     <table id="table"></table>

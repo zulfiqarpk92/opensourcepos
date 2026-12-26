@@ -551,7 +551,8 @@ class Sale_lib
 
         foreach ($this->getPayments() as $payments) {
             if (!$payments['cash_adjustment']) {
-                $subtotal = bcadd($payments['payment_amount'], $subtotal);
+                // Stored payments of a completed sale already had their change given back
+                $subtotal = bcadd(bcsub($payments['payment_amount'], (string) $payments['cash_refund']), $subtotal);
             }
             if (lang('Sales.cash') != $payments['payment_type'] && lang('Sales.cash_adjustment') != $payments['payment_type']) {
                 $cash_mode_eligible = CASH_MODE_FALSE;
@@ -1160,6 +1161,165 @@ class Sale_lib
         return $this->session->get('sale_id');
     }
 
+    /**
+     * True while a completed sale is loaded in the register to be changed.
+     */
+    public function isEditingCompletedSale(): bool
+    {
+        return (bool) $this->session->get('sales_edit_completed');
+    }
+
+    /**
+     * Date chosen for the sale as Y-m-d, or an empty string when none was chosen.
+     */
+    public function getSaleDate(): string
+    {
+        return $this->session->get('sales_date') ?? '';
+    }
+
+    public function setSaleDate(string $saleDate): void
+    {
+        $this->session->set('sales_date', $saleDate);
+    }
+
+    /**
+     * Version of the stored sale when the edit was opened.
+     */
+    public function getLoadedVersion(): ?string
+    {
+        return $this->session->get('sales_loaded_version');
+    }
+
+    /**
+     * Payments no longer fit a changed cart, except those of a completed sale: that money was already received.
+     */
+    public function clearPaymentsAfterCartChange(): void
+    {
+        if (!$this->isEditingCompletedSale()) {
+            $this->empty_payments();
+        }
+    }
+
+    /**
+     * Loads a completed sale with its own prices, costs and separate payments, unlike copy_entire_sale(),
+     * which merges lines of the same item and payments of the same type.
+     */
+    public function editCompletedSale(int $saleId): void
+    {
+        $this->clear_all();
+        $version = $this->sale->getVersion($saleId);
+        $sale = $this->sale->getHeader($saleId);
+        $cart = [];
+
+        foreach ($this->sale->get_sale_items_ordered($saleId)->getResult() as $row) {
+            $this->empty_cart();
+
+            if (!$this->add_item($row->item_id, $row->item_location, $row->quantity_purchased, $row->discount, $row->discount_type, PRICE_MODE_STANDARD, null, null, $row->item_unit_price, $row->description, $row->serialnumber, $saleId, true, $row->print_option)) {
+                continue;
+            }
+
+            $line = (int) $row->line;
+            $cart[$line] = array_merge(current($this->get_cart()), [
+                'line'         => $line,
+                'description'  => (string) $row->description,
+                'cost_price'   => $row->item_cost_price,
+                'print_option' => (int) $row->print_option,
+            ]);
+        }
+
+        ksort($cart);
+        $this->set_cart($cart);
+        $payments = [];
+
+        foreach ($this->sale->getSalePayments($saleId)->getResultArray() as $row) {
+            $payments[$row['payment_type'] . '~' . $row['payment_id']] = [
+                'payment_id'      => (int) $row['payment_id'],
+                'payment_type'    => $row['payment_type'],
+                'payment_amount'  => $row['payment_amount'],
+                'cash_refund'     => $row['cash_refund'],
+                'cash_adjustment' => (int) $row['cash_adjustment'],
+                'reference_code'  => $row['reference_code'],
+            ];
+        }
+
+        $this->reset_cash_rounding();
+        $this->setPayments($payments);
+        $this->session->set('sales_loaded_version', $version);
+        $this->set_customer((int) ($sale->customer_id ?? NEW_ENTRY));
+        $this->set_employee((int) $sale->employee_id);
+        $this->set_mode(match ((int) $sale->sale_type) {
+            SALE_TYPE_INVOICE => $this->config['invoice_enable'] ? 'sale_invoice' : 'sale',
+            SALE_TYPE_RETURN  => 'return',
+            default           => array_sum(array_column($cart, 'discounted_total')) < 0 ? 'return' : 'sale',
+        });
+        $this->set_sale_type((int) $sale->sale_type);
+        $this->session->set('sales_invoice_number', $sale->invoice_number);
+        $this->set_quote_number($sale->quote_number);
+        $this->set_work_order_number($sale->work_order_number);
+        $this->set_dinner_table((int) $sale->dinner_table_id);
+        $this->set_comment(html_entity_decode((string) $sale->comment, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $this->setSaleDate(date('Y-m-d', strtotime($sale->sale_time)));
+        $this->session->set('sale_id', $saleId);
+        $this->session->set('sales_edit_completed', true);
+    }
+
+    /**
+     * Makes the cash rounding row match the current total while a completed sale is edited.
+     */
+    public function syncCashAdjustment(float $amount): void
+    {
+        if (!$this->session->get('cash_rounding')) {
+            return;
+        }
+
+        $payments = $this->getPayments();
+        $adjustments = array_filter($payments, static fn (array $payment): bool => (int) $payment['cash_adjustment'] === CASH_ADJUSTMENT_TRUE);
+        $isUpToDate = count($adjustments) === ($amount === 0.0 ? 0 : 1)
+            && round(array_sum(array_column($adjustments, 'payment_amount')) - $amount, totals_decimals()) === 0.0;
+
+        if ($isUpToDate) {
+            return;
+        }
+
+        $this->setPayments(array_diff_key($payments, $adjustments));
+
+        if ($amount !== 0.0) {
+            $this->addPayment(lang('Sales.cash_adjustment'), (string) $amount, null, CASH_ADJUSTMENT_TRUE);
+        }
+    }
+
+    public function removeRewardPayments(): void
+    {
+        $this->delete_payment(lang('Sales.rewards'));
+        $this->setPayments(array_filter($this->getPayments(), static fn (array $payment): bool => $payment['payment_type'] !== lang('Sales.rewards')));
+    }
+
+    /**
+     * A lower total first reduces what the customer still owes. Only the rest is money to give back.
+     */
+    public function reduceDuePayments(string $overpaid): void
+    {
+        $payments = $this->getPayments();
+
+        foreach ($payments as $key => $payment) {
+            $sign = bccomp($overpaid, '0');
+
+            if ($payment['payment_type'] !== lang('Sales.due') || $sign === 0 || bccomp($payment['payment_amount'], '0') !== $sign) {
+                continue;
+            }
+
+            $reduction = bccomp($payment['payment_amount'], $overpaid) === $sign ? $overpaid : $payment['payment_amount'];
+            $overpaid = bcsub($overpaid, $reduction);
+            $payments[$key]['payment_amount'] = bcsub($payment['payment_amount'], $reduction);
+
+            if (bccomp($payments[$key]['payment_amount'], '0') === 0) {
+                unset($payments[$key]);
+            }
+        }
+
+        $this->setPayments($payments);
+    }
+
     public function getReturnOriginalSaleId(): int
     {
         return (int)($this->session->get('return_original_sale_id') ?? 0);
@@ -1181,7 +1341,7 @@ class Sale_lib
         $this->empty_payments();
         $this->remove_customer();
         $this->clear_cash_flags();
-        $this->session->remove('return_original_sale_id');
+        $this->session->remove(['return_original_sale_id', 'sales_edit_completed', 'sales_date', 'sales_loaded_version']);
     }
 
     public function clear_cash_flags(): void

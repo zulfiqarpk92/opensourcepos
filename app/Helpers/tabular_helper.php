@@ -85,6 +85,7 @@ function get_sales_manage_table_headers(): string
     }
 
     $headers[] = ['receipt' => '', 'sortable' => false, 'escape' => false];
+    $headers[] = ['fulledit' => '', 'sortable' => false, 'escape' => false];
 
     return transform_headers($headers);
 }
@@ -135,6 +136,14 @@ function getSaleDataRow(object $sale): array
             'title'           => lang(ucfirst($controller) . ".update"),
         ]
     );
+
+    $row['fulledit'] = form_button([
+        'type'         => 'button',
+        'class'        => 'btn btn-link btn-xs print_hide edit-sale',
+        'data-sale-id' => (int) $sale->sale_id,
+        'title'        => lang('Sales.edit_sale'),
+        'content'      => '<span class="glyphicon glyphicon-shopping-cart"></span>',
+    ]);
 
     return $row;
 }

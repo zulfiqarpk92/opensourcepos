@@ -599,6 +599,23 @@ function isValidDate(string $candidate): bool
     return $parsed !== false && $parsed->format($config['dateformat']) === $candidate;
 }
 
+/**
+ * Puts a date picked as Y-m-d together with the time of day of $storedTime, or of now.
+ * An empty date keeps that time as it is. Returns null when the date is not valid.
+ */
+function chosen_date_time(string $date, ?string $storedTime = null): ?string
+{
+    $time = strtotime($storedTime ?? 'now');
+
+    if ($date === '') {
+        return date('Y-m-d H:i:s', $time);
+    }
+
+    $parsed = DateTime::createFromFormat('!Y-m-d', $date);
+
+    return $parsed !== false && $parsed->format('Y-m-d') === $date ? $date . date(' H:i:s', $time) : null;
+}
+
 function valid_decimal(string $decimal): bool
 {
     return preg_match('/^(\d*\.)?\d+$/', $decimal) === 1;

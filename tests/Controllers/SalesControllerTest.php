@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Controllers;
 
 use App\Models\Employee;
+use App\Models\Sale;
+use App\Models\Stock_location;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
@@ -1528,5 +1530,505 @@ class SalesControllerTest extends CIUnitTestCase
         $originalAfter = $db->table('sales')->where('sale_id', $originalSaleId)->get()->getRowArray();
         $this->assertSame($invoiceNumber, (string) $originalAfter['invoice_number']);
         $this->assertSame(1, $db->table('sales')->where('invoice_number', $invoiceNumber)->countAllResults());
+    }
+
+    /**
+     * Completed sale of 2 stocked items at 5.00 with stock 8 left, paid 6.00 in cash and 4.00 due.
+     */
+    private function createPaidSale(int $employeeId, string $saleTime = '2026-01-10 09:15:30', int $locationId = 1): array
+    {
+        $db = Database::connect();
+        $itemId = $this->createTestItem();
+        $db->table('item_quantities')->where(['item_id' => $itemId, 'location_id' => $locationId])->delete();
+        $db->table('item_quantities')->insert(['item_id' => $itemId, 'location_id' => $locationId, 'quantity' => 8]);
+        $db->table('sales')->insert(['sale_time' => $saleTime, 'employee_id' => $employeeId, 'comment' => 'first', 'sale_status' => COMPLETED, 'sale_type' => SALE_TYPE_POS]);
+        $saleId = (int) $db->insertID();
+        $db->table('sales_items')->insert(['sale_id' => $saleId, 'item_id' => $itemId, 'line' => 3, 'quantity_purchased' => 2, 'item_cost_price' => '0.75', 'item_unit_price' => '5.00', 'item_location' => $locationId]);
+
+        return [
+            'saleId' => $saleId,
+            'itemId' => $itemId,
+            'cashId' => $this->createSalePayment($saleId, $employeeId, lang('Sales.cash'), 6.00),
+            'dueId'  => $this->createSalePayment($saleId, $employeeId, lang('Sales.due'), 4.00),
+        ];
+    }
+
+    private function startSaleEdit(int $saleId): void
+    {
+        $this->post("/sales/edit/$saleId")->assertStatus(200);
+        $this->withSession();
+        $this->assertTrue(Services::session()->get('sales_edit_completed'));
+    }
+
+    private function changeQuantity(int $line, string $quantity, int $keptPayments = 2, string $price = '5.00'): void
+    {
+        $this->post("/sales/editItem/$line", ['price' => $price, 'quantity' => $quantity, 'discount' => '0', 'discount_type' => (string) FIXED, 'description' => '', 'serialnumber' => '', 'location' => '1'])->assertStatus(200);
+        $this->withSession();
+        $this->assertCount($keptPayments, Services::session()->get('sales_payments'));
+    }
+
+    private function sale(int $saleId): array
+    {
+        return Database::connect()->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+    }
+
+    /**
+     * Turns a paid sale into two returned units of 5.00 with one refund.
+     */
+    private function createCompletedReturn(int $employeeId, string $refundType, int $saleType = SALE_TYPE_RETURN): array
+    {
+        $db = Database::connect();
+        $sale = $this->createPaidSale($employeeId);
+        $db->table('sales')->where('sale_id', $sale['saleId'])->update(['sale_type' => $saleType]);
+        $db->table('sales_items')->where('sale_id', $sale['saleId'])->update(['quantity_purchased' => -2]);
+        $db->table('sales_payments')->where('payment_id', $sale['dueId'])->delete();
+        $db->table('sales_payments')->where('payment_id', $sale['cashId'])->update(['payment_type' => $refundType, 'payment_amount' => -10]);
+
+        return $sale;
+    }
+
+    private function salePayments(int $saleId): array
+    {
+        return Database::connect()->table('sales_payments')->where('sale_id', $saleId)->orderBy('payment_id')->get()->getResultArray();
+    }
+
+    public function testPostComplete_EditKeepsExistingPayments(): void
+    {
+        $cashierId = $this->createReportsSalesEmployee();
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($cashierId);
+        $paymentsBefore = $this->salePayments($sale['saleId']);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+
+        $this->post('/sales/complete')->assertStatus(200);
+
+        $db = Database::connect();
+        $saved = $db->table('sales')->where('sale_id', $sale['saleId'])->get()->getRowArray();
+        $line = $db->table('sales_items')->where('sale_id', $sale['saleId'])->get()->getResultArray();
+        $this->assertSame($paymentsBefore, $this->salePayments($sale['saleId']));
+        $this->assertSame('2026-01-10 09:15:30', $saved['sale_time']);
+        $this->assertSame($cashierId, (int) $saved['employee_id']);
+        $this->assertSame(COMPLETED, (int) $saved['sale_status']);
+        $this->assertCount(1, $line);
+        $this->assertSame(3, (int) $line[0]['line']);
+        $this->assertEqualsWithDelta(0.75, (float) $line[0]['item_cost_price'], 0.001);
+        $this->assertEqualsWithDelta(8.0, $this->getItemQuantity($sale['itemId'], 1), 0.001);
+        $this->assertSame(0, $db->table('inventory')->where('trans_comment', 'POS ' . $sale['saleId'])->countAllResults());
+        $this->assertNull(Services::session()->get('sales_edit_completed'));
+    }
+
+    public function testPostComplete_EditAddsPaymentAndMovesOnlyStockDifference(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+        $this->changeQuantity(3, '3');
+        $this->post('/sales/addPayment', ['payment_type' => lang('Sales.cash'), 'amount_tendered' => '5'])->assertStatus(200);
+        $this->withSession();
+
+        $this->post('/sales/complete')->assertStatus(200);
+
+        $payments = $this->salePayments($sale['saleId']);
+        $this->assertSame([$sale['cashId'], $sale['dueId']], array_map('intval', array_slice(array_column($payments, 'payment_id'), 0, 2)));
+        $this->assertSame([6.0, 4.0, 5.0], array_map('floatval', array_column($payments, 'payment_amount')));
+        $this->assertEqualsWithDelta(7.0, $this->getItemQuantity($sale['itemId'], 1), 0.001);
+        $movements = Database::connect()->table('inventory')->where('trans_comment', 'POS ' . $sale['saleId'])->get()->getResultArray();
+        $this->assertSame([-1.0], array_map('floatval', array_column($movements, 'trans_inventory')));
+    }
+
+    public function testPostComplete_EditLowersDueBeforeGivingMoneyBack(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+        $this->changeQuantity(3, '1');
+
+        $this->post('/sales/complete')->assertStatus(200);
+
+        $payments = $this->salePayments($sale['saleId']);
+        $net = array_sum(array_column($payments, 'payment_amount')) - array_sum(array_column($payments, 'cash_refund'));
+        $this->assertNotContains(lang('Sales.due'), array_column($payments, 'payment_type'));
+        $this->assertEqualsWithDelta(6.0, (float) $payments[0]['payment_amount'], 0.001);
+        $this->assertEqualsWithDelta(5.0, $net, 0.001);
+        $this->assertEqualsWithDelta(9.0, $this->getItemQuantity($sale['itemId'], 1), 0.001);
+    }
+
+    public function testPostComplete_EditRemovesOnlyThePaymentTakenOff(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+        $this->post('/sales/deletePayment/' . base64url_encode(lang('Sales.due') . '~' . $sale['dueId']))->assertStatus(200);
+        $this->withSession();
+        $this->assertCount(2, $this->salePayments($sale['saleId']));
+
+        $this->post('/sales/complete')->assertSee(lang('Sales.amount_due_not_covered'));
+        $this->withSession();
+        $this->assertCount(2, $this->salePayments($sale['saleId']));
+
+        $this->post('/sales/addPayment', ['payment_type' => lang('Sales.cash'), 'amount_tendered' => '4'])->assertStatus(200);
+        $this->withSession();
+        $this->post('/sales/complete')->assertStatus(200);
+
+        $payments = $this->salePayments($sale['saleId']);
+        $this->assertSame($sale['cashId'], (int) $payments[0]['payment_id']);
+        $this->assertSame([lang('Sales.cash'), lang('Sales.cash')], array_column($payments, 'payment_type'));
+    }
+
+    public function testPostComplete_EditReturnsRemovedGiftcardPaymentOnce(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $giftcardNumber = $this->createGiftcard(20.00);
+        $type = lang('Sales.giftcard') . ':' . $giftcardNumber;
+        Database::connect()->table('sales_payments')->where('payment_id', $sale['dueId'])->update(['payment_type' => $type]);
+        $this->loginAs($supervisorId);
+
+        $this->startSaleEdit($sale['saleId']);
+        $this->post('/sales/complete')->assertStatus(200);
+        $this->withSession();
+        $this->assertEqualsWithDelta(20.0, $this->getGiftcardValue($giftcardNumber), 0.001);
+
+        $this->startSaleEdit($sale['saleId']);
+        $this->post('/sales/deletePayment/' . base64url_encode($type . '~' . $sale['dueId']))->assertStatus(200);
+        $this->withSession();
+        $this->post('/sales/addPayment', ['payment_type' => lang('Sales.cash'), 'amount_tendered' => '4'])->assertStatus(200);
+        $this->withSession();
+        $this->post('/sales/complete')->assertStatus(200);
+
+        $this->assertEqualsWithDelta(24.0, $this->getGiftcardValue($giftcardNumber), 0.001);
+    }
+
+    public function testPostComplete_EditRollsBackWhenGiftcardIsTooLow(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $giftcardNumber = $this->createGiftcard(1.00);
+        $type = lang('Sales.giftcard') . ':' . $giftcardNumber;
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+        $this->changeQuantity(3, '3');
+        $this->withSession(array_merge($this->session, [
+            'sales_payments' => Services::session()->get('sales_payments') + [$type => ['payment_type' => $type, 'payment_amount' => '5.00', 'cash_refund' => 0, 'cash_adjustment' => 0, 'reference_code' => null]],
+        ]));
+
+        $this->post('/sales/complete')->assertSee(lang('Sales.insufficient_giftcard_balance'));
+
+        $line = Database::connect()->table('sales_items')->where('sale_id', $sale['saleId'])->get()->getRowArray();
+        $this->assertEqualsWithDelta(2.0, (float) $line['quantity_purchased'], 0.001);
+        $this->assertCount(2, $this->salePayments($sale['saleId']));
+        $this->assertEqualsWithDelta(8.0, $this->getItemQuantity($sale['itemId'], 1), 0.001);
+        $this->assertTrue(Services::session()->get('sales_edit_completed'));
+    }
+
+    public function testPostComplete_EditRejectsSaleChangedMeanwhile(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+        Database::connect()->table('sales_payments')->where('payment_id', $sale['dueId'])->update(['payment_amount' => 1.00]);
+        $this->createSalePayment($sale['saleId'], $supervisorId, lang('Sales.cash'), 3.00);
+
+        $this->post('/sales/complete')->assertSee(lang('Sales.sale_changed'));
+
+        $this->assertSame([6.0, 1.0, 3.0], array_map('floatval', array_column($this->salePayments($sale['saleId']), 'payment_amount')));
+    }
+
+    public function testPostComplete_EditRejectsSameTotalChangeMadeMeanwhile(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+        Database::connect()->table('sales')->where('sale_id', $sale['saleId'])->update(['comment' => 'corrected by someone else']);
+
+        $this->post('/sales/complete')->assertSee(lang('Sales.sale_changed'));
+
+        $this->assertSame('corrected by someone else', $this->sale($sale['saleId'])['comment']);
+    }
+
+    public function testPostComplete_EditOfReturnLowersDueCredit(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createCompletedReturn($supervisorId, lang('Sales.due'));
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+        $this->changeQuantity(3, '-1', 1);
+
+        $this->post('/sales/complete')->assertStatus(200);
+
+        $payments = $this->salePayments($sale['saleId']);
+        $this->assertCount(1, $payments);
+        $this->assertEqualsWithDelta(-5.0, (float) $payments[0]['payment_amount'], 0.001);
+        $this->assertSame(SALE_TYPE_RETURN, (int) $this->sale($sale['saleId'])['sale_type']);
+        $this->assertEqualsWithDelta(7.0, $this->getItemQuantity($sale['itemId'], 1), 0.001);
+    }
+
+    public function testPostComplete_EditOfReturnRejectsRefundAboveReturnTotal(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createCompletedReturn($supervisorId, lang('Sales.cash'));
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+        $this->changeQuantity(3, '-1', 1);
+
+        $this->post('/sales/complete')->assertSee(lang('Sales.refund_exceeds_return'));
+
+        $line = Database::connect()->table('sales_items')->where('sale_id', $sale['saleId'])->get()->getRowArray();
+        $this->assertEqualsWithDelta(-2.0, (float) $line['quantity_purchased'], 0.001);
+        $this->assertEqualsWithDelta(-10.0, (float) $this->salePayments($sale['saleId'])[0]['payment_amount'], 0.001);
+    }
+
+    public function testPostComplete_EditAcceptsPosSaleWithNegativeTotal(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createCompletedReturn($supervisorId, lang('Sales.cash'), SALE_TYPE_POS);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+        $this->post('/sales/setComment', ['comment' => 'corrected'])->assertStatus(200);
+        $this->withSession();
+
+        $this->post('/sales/complete')->assertStatus(200);
+
+        $saved = $this->sale($sale['saleId']);
+        $this->assertSame('corrected', $saved['comment']);
+        $this->assertSame(SALE_TYPE_POS, (int) $saved['sale_type']);
+    }
+
+    public function testPostComplete_EditOfNegativePosSaleAcceptsGiftcardCredit(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createCompletedReturn($supervisorId, lang('Sales.cash'), SALE_TYPE_POS);
+        $giftcardNumber = $this->createGiftcard(20.00);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+        $this->post('/sales/deletePayment/' . base64url_encode(lang('Sales.cash') . '~' . $sale['cashId']))->assertStatus(200);
+        $this->withSession();
+        $this->post('/sales/addPayment', ['payment_type' => lang('Sales.giftcard'), 'amount_tendered' => (string) $giftcardNumber])->assertStatus(200);
+        $this->withSession();
+
+        $this->post('/sales/complete')->assertStatus(200);
+
+        $this->assertNull(Services::session()->get('sales_edit_completed'));
+        $this->assertEqualsWithDelta(30.0, $this->getGiftcardValue($giftcardNumber), 0.001);
+    }
+
+    public function testPostRemoveCustomer_KeepsNumbersOfEditedInvoice(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        Database::connect()->table('sales')->where('invoice_number', '0')->update(['invoice_number' => null]);
+        Database::connect()->table('sales')->where('sale_id', $sale['saleId'])->update(['sale_type' => SALE_TYPE_INVOICE, 'invoice_number' => '0', 'quote_number' => 'Q7']);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+        $this->post('/sales/removeCustomer')->assertStatus(200);
+        $this->withSession();
+
+        $this->post('/sales/complete')->assertStatus(200);
+
+        $saved = $this->sale($sale['saleId']);
+        $this->assertSame('0', $saved['invoice_number']);
+        $this->assertSame('Q7', $saved['quote_number']);
+        $this->assertNull(Services::session()->get('sales_edit_completed'));
+    }
+
+    public function testPostRemoveCustomer_RemovesStoredRewardPaymentOfEditedSale(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        Database::connect()->table('sales_payments')->where('payment_id', $sale['dueId'])->update(['payment_type' => lang('Sales.rewards')]);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+
+        $this->post('/sales/removeCustomer')->assertStatus(200);
+
+        $this->withSession();
+        $this->assertSame([lang('Sales.cash')], array_values(array_column(Services::session()->get('sales_payments'), 'payment_type')));
+    }
+
+    public function testPostComplete_EditKeepsTaxRateOfSale(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $db = Database::connect();
+        $db->table('sales_items_taxes')->insert(['sale_id' => $sale['saleId'], 'item_id' => $sale['itemId'], 'line' => 3, 'name' => 'VAT', 'percent' => '10.0000', 'item_tax_amount' => '1.00']);
+        $db->table('items_taxes')->insert(['item_id' => $sale['itemId'], 'name' => 'VAT', 'percent' => '25.000']);
+        $this->createSalePayment($sale['saleId'], $supervisorId, lang('Sales.cash'), 1.00);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+
+        $this->post('/sales/complete')->assertStatus(200);
+
+        $this->assertNull(Services::session()->get('sales_edit_completed'));
+        $taxes = $db->table('sales_items_taxes')->where('sale_id', $sale['saleId'])->get()->getResultArray();
+        $this->assertSame([10.0], array_map('floatval', array_column($taxes, 'percent')));
+        $this->assertSame([0.0, 0.0, 0.0], array_map('floatval', array_column($this->salePayments($sale['saleId']), 'cash_refund')));
+    }
+
+    public function testPostComplete_EditRecalculatesCashRounding(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $db = Database::connect();
+        $db->table('sales_items')->where('sale_id', $sale['saleId'])->update(['item_unit_price' => '5.01']);
+        $db->table('sales_payments')->where('payment_id', $sale['cashId'])->update(['payment_amount' => '10.00']);
+        $db->table('sales_payments')->where('payment_id', $sale['dueId'])->update(['payment_type' => lang('Sales.cash_adjustment'), 'payment_amount' => '-0.02', 'cash_adjustment' => CASH_ADJUSTMENT_TRUE]);
+        $this->loginAs($supervisorId);
+        $settings = config(OSPOS::class)->settings;
+        config(OSPOS::class)->settings = ['cash_decimals' => '1', 'cash_rounding_code' => '1'] + $settings;
+
+        try {
+            $this->startSaleEdit($sale['saleId']);
+            $this->changeQuantity(3, '4', 2, '5.01');
+            $this->post('/sales/addPayment', ['payment_type' => lang('Sales.cash'), 'amount_tendered' => '10'])->assertStatus(200);
+            $this->withSession();
+            $this->post('/sales/complete')->assertStatus(200);
+        } finally {
+            config(OSPOS::class)->settings = $settings;
+        }
+
+        $this->assertNull(Services::session()->get('sales_edit_completed'));
+        $adjustments = array_filter($this->salePayments($sale['saleId']), static fn (array $payment): bool => (int) $payment['cash_adjustment'] === CASH_ADJUSTMENT_TRUE);
+        $this->assertSame([-0.04], array_values(array_map('floatval', array_column($adjustments, 'payment_amount'))));
+    }
+
+    public function testPostSave_KeepsRefundWithoutPaymentAmount(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        Database::connect()->table('sales_payments')->where('payment_id', $sale['dueId'])->update(['payment_type' => lang('Sales.cash'), 'payment_amount' => 0, 'cash_refund' => '1.00']);
+
+        $this->assertTrue((bool) model(Sale::class)->update($sale['saleId'], [
+            'comment'  => 'second',
+            'payments' => [[
+                'payment_id'      => $sale['dueId'],
+                'payment_type'    => lang('Sales.cash'),
+                'payment_amount'  => '0.00',
+                'cash_refund'     => '1.00',
+                'cash_adjustment' => 0,
+                'employee_id'     => $supervisorId,
+            ]],
+        ]));
+
+        $this->assertSame([0.0, 1.0], array_map('floatval', array_column($this->salePayments($sale['saleId']), 'cash_refund')));
+    }
+
+    public function testPostComplete_UsesChosenSaleDate(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->loginAs($supervisorId);
+        $this->seedCartLine(1, '5.00', $itemId);
+        $this->post('/sales/addPayment', ['payment_type' => lang('Sales.cash'), 'amount_tendered' => '5'])->assertStatus(200);
+        $this->withSession();
+        $this->post('/sales/setSaleDate', ['sale_date' => '2026-02-03'])->assertStatus(200);
+        $this->withSession();
+        $this->post('/sales/complete')->assertStatus(200);
+        $this->withSession();
+
+        $db = Database::connect();
+        $saleId = (int) $db->table('sales_items')->where('item_id', $itemId)->get()->getRow()->sale_id;
+        $this->assertStringStartsWith('2026-02-03 ', $db->table('sales')->where('sale_id', $saleId)->get()->getRow()->sale_time);
+        $this->assertStringStartsWith('2026-02-03 ', $this->salePayments($saleId)[0]['payment_time']);
+        $this->assertNull(Services::session()->get('sales_date'));
+
+        $sale = $this->createPaidSale($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+        $this->post('/sales/setSaleDate', ['sale_date' => '2026-01-12'])->assertStatus(200);
+        $this->withSession();
+        $this->post('/sales/complete')->assertStatus(200);
+
+        $this->assertSame('2026-01-12 09:15:30', $db->table('sales')->where('sale_id', $sale['saleId'])->get()->getRow()->sale_time);
+    }
+
+    public function testPostSetSaleDate_RejectsInvalidDate(): void
+    {
+        $this->loginAs($this->createCashierEmployee());
+
+        foreach (['', '2026-02-30', '03/02/2026'] as $date) {
+            $result = json_decode($this->post('/sales/setSaleDate', ['sale_date' => $date])->getJSON(), true);
+            $this->assertFalse($result['success']);
+        }
+
+        $this->assertNull(Services::session()->get('sales_date'));
+    }
+
+    public function testPostEdit_RejectsEmployeeWithoutReportsSalesGrant(): void
+    {
+        $sale = $this->createPaidSale($this->createReportsSalesEmployee());
+        $this->loginAs($this->createCashierEmployee());
+
+        $this->post('/sales/edit/' . $sale['saleId'])->assertRedirectTo('no_access/sales/reports_sales');
+
+        $this->assertNull(Services::session()->get('sales_edit_completed'));
+    }
+
+    public function testPostEdit_RejectsSaleThatIsNotCompleted(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $this->loginAs($supervisorId);
+
+        foreach ([$this->createSuspendedSale($supervisorId), 999999999] as $saleId) {
+            $this->post("/sales/edit/$saleId")->assertRedirectTo('sales/manage');
+            $this->assertNull(Services::session()->get('sales_edit_completed'));
+        }
+    }
+
+    public function testPostEdit_RejectsSaleFromLocationNotAllowed(): void
+    {
+        $location = ['location_name' => 'SaleOther_' . bin2hex(random_bytes(8)), 'deleted' => 0];
+        $this->assertTrue(model(Stock_location::class)->saveValue($location, NEW_ENTRY));
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId, locationId: (int) $location['location_id']);
+        $this->loginAs($supervisorId);
+
+        $this->post('/sales/edit/' . $sale['saleId'])->assertSee(lang('Sales.not_authorized'));
+
+        $this->assertNull(Services::session()->get('sales_edit_completed'));
+    }
+
+    public function testPostCancel_LeavesEditedSaleUnchanged(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+
+        $this->post('/sales/cancel')->assertStatus(200);
+
+        $saved = Database::connect()->table('sales')->where('sale_id', $sale['saleId'])->get()->getRowArray();
+        $this->assertSame(COMPLETED, (int) $saved['sale_status']);
+        $this->assertCount(2, $this->salePayments($sale['saleId']));
+        $this->assertNull(Services::session()->get('sales_edit_completed'));
+    }
+
+    public function testPostSuspend_RejectsSaleBeingEdited(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+
+        $this->post('/sales/suspend')->assertSee(lang('Sales.edit_mode_locked'));
+
+        $this->assertSame(COMPLETED, (int) model(Sale::class)->getSaleStatus($sale['saleId']));
+        $this->assertTrue(Services::session()->get('sales_edit_completed'));
+    }
+
+    public function testPostSave_RejectsMalformedDate(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $this->loginAs($supervisorId);
+
+        $result = json_decode($this->post('/sales/save/' . $sale['saleId'], ['date' => 'nonsense'])->getJSON(), true);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame('2026-01-10 09:15:30', Database::connect()->table('sales')->where('sale_id', $sale['saleId'])->get()->getRow()->sale_time);
     }
 }

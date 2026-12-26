@@ -258,6 +258,17 @@ class Sales extends Secure_Controller
     public function postChangeMode(): ResponseInterface|string
     {
         $mode = $this->request->getPost('mode', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+
+        if ($this->sale_lib->isEditingCompletedSale()) {
+            $stockLocation = (int) $this->request->getPost('stock_location', FILTER_SANITIZE_NUMBER_INT);
+
+            if ($stockLocation > 0 && $this->stock_location->is_allowed_location($stockLocation, 'sales')) {
+                $this->sale_lib->set_sale_location($stockLocation);
+            }
+
+            return $this->reload($mode === $this->sale_lib->get_mode() ? [] : ['error' => lang('Sales.edit_mode_locked')]);
+        }
+
         $this->sale_lib->set_mode($mode);
 
         if ($mode == 'sale') {
@@ -330,6 +341,19 @@ class Sales extends Secure_Controller
      * @return ResponseInterface
      * @noinspection PhpUnused
      */
+    public function postSetSaleDate(): ResponseInterface
+    {
+        $saleDate = (string) $this->request->getPost('sale_date');
+
+        if ($saleDate === '' || chosen_date_time($saleDate) === null) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Sales.date_required')]);
+        }
+
+        $this->sale_lib->setSaleDate($saleDate);
+
+        return $this->response->setJSON(['success' => true]);
+    }
+
     public function postSetInvoiceNumber(): ResponseInterface|string
     {
         $this->sale_lib->set_invoice_number($this->request->getPost('sales_invoice_number', FILTER_SANITIZE_NUMBER_INT));
@@ -564,11 +588,11 @@ class Sales extends Secure_Controller
         $quantity = ($mode == 'return') ? -$quantity : $quantity;
         $item_location = $this->sale_lib->get_sale_location();
 
-        if ($mode == 'return' && ctype_digit(trim($item_id_or_number_or_item_kit_or_receipt))) {
+        if ($mode == 'return' && !$this->sale_lib->isEditingCompletedSale() && ctype_digit(trim($item_id_or_number_or_item_kit_or_receipt))) {
             $item_id_or_number_or_item_kit_or_receipt = 'POS ' . trim($item_id_or_number_or_item_kit_or_receipt);
         }
 
-        if ($mode == 'return' && $this->sale->isValidReceipt($item_id_or_number_or_item_kit_or_receipt)) {
+        if ($mode == 'return' && !$this->sale_lib->isEditingCompletedSale() && $this->sale->isValidReceipt($item_id_or_number_or_item_kit_or_receipt)) {
             $this->sale_lib->return_entire_sale($item_id_or_number_or_item_kit_or_receipt);
         } elseif ($this->item_kit->is_valid_item_kit($item_id_or_number_or_item_kit_or_receipt)) {
             // Add kit item to order if one is assigned
@@ -686,7 +710,7 @@ class Sales extends Secure_Controller
 
             $this->sale_lib->edit_item($line, $description, $serialnumber, $quantity, $discount, $discount_type, $price, $discounted_total);
 
-            $this->sale_lib->empty_payments();
+            $this->sale_lib->clearPaymentsAfterCartChange();
 
             $data['warning'] = $this->sale_lib->out_of_stock($this->sale_lib->get_item_id($line), $item_location);
         } else {
@@ -708,7 +732,7 @@ class Sales extends Secure_Controller
     {
         $this->sale_lib->delete_item($itemId);
 
-        $this->sale_lib->empty_payments();
+        $this->sale_lib->clearPaymentsAfterCartChange();
 
         return $this->reload();
     }
@@ -723,9 +747,14 @@ class Sales extends Secure_Controller
     {
         $this->sale_lib->clear_giftcard_remainder();
         $this->sale_lib->clear_rewards_remainder();
-        $this->sale_lib->delete_payment(lang('Sales.rewards'));
-        $this->sale_lib->clear_invoice_number();
-        $this->sale_lib->clear_quote_number();
+        $this->sale_lib->removeRewardPayments();
+
+        // A completed sale keeps its own numbers when its customer is corrected
+        if (!$this->sale_lib->isEditingCompletedSale()) {
+            $this->sale_lib->clear_invoice_number();
+            $this->sale_lib->clear_quote_number();
+        }
+
         $this->sale_lib->remove_customer();
 
         return $this->reload();
@@ -739,6 +768,12 @@ class Sales extends Secure_Controller
      */
     public function postComplete(): string
     {
+        if ($this->sale_lib->isEditingCompletedSale()) {
+            return $this->completeSaleEdit();
+        }
+
+        $saleDate = $this->sale_lib->getSaleDate();
+        $saleTime = $saleDate === '' ? null : chosen_date_time($saleDate);
         $saleId = $this->sale_lib->get_sale_id();
         $data = [];
         $data['dinner_table'] = $this->sale_lib->get_dinner_table();
@@ -746,7 +781,7 @@ class Sales extends Secure_Controller
         $data['cart'] = $this->sale_lib->get_cart();
 
         $data['include_hsn'] = (bool)$this->config['include_hsn'];
-        $time = time();
+        $time = $saleTime === null ? time() : strtotime($saleTime);
         $data['transaction_time'] = to_datetime($time);
         $data['transaction_date'] = to_date($time);
         $data['show_stock_locations'] = $this->stock_location->showLocations('sales');
@@ -875,7 +910,7 @@ class Sales extends Secure_Controller
                 $invoiceView = $invoiceType;
 
                 // Save the data to the sales table
-                $data['sale_id_num'] = $this->sale->save_value($saleId, $data['sale_status'], $data['cart'], $customerId, $employeeId, $data['comments'], $invoiceNumber, $workOrderNumber, $quoteNumber, $saleType, $data['payments'], $data['dinner_table'], $taxDetails);
+                $data['sale_id_num'] = $this->sale->save_value($saleId, $data['sale_status'], $data['cart'], $customerId, $employeeId, $data['comments'], $invoiceNumber, $workOrderNumber, $quoteNumber, $saleType, $data['payments'], $data['dinner_table'], $taxDetails, $saleTime);
                 $data['sale_id'] = 'POS ' . $data['sale_id_num'];
 
                 // Resort and filter cart lines for printing
@@ -923,7 +958,7 @@ class Sales extends Secure_Controller
                 $data['sale_status'] = SUSPENDED;
                 $saleType = SALE_TYPE_WORK_ORDER;
 
-                $data['sale_id_num'] = $this->sale->save_value($saleId, $data['sale_status'], $data['cart'], $customerId, $employeeId, $data['comments'], $invoiceNumber, $workOrderNumber, $quoteNumber, $saleType, $data['payments'], $data['dinner_table'], $taxDetails);
+                $data['sale_id_num'] = $this->sale->save_value($saleId, $data['sale_status'], $data['cart'], $customerId, $employeeId, $data['comments'], $invoiceNumber, $workOrderNumber, $quoteNumber, $saleType, $data['payments'], $data['dinner_table'], $taxDetails, $saleTime);
 
                 if ($data['sale_id_num'] === INSUFFICIENT_GIFTCARD_BALANCE) {
                     $data['error_message'] = lang('Sales.insufficient_giftcard_balance');
@@ -963,7 +998,7 @@ class Sales extends Secure_Controller
                 $data['sale_status'] = SUSPENDED;
                 $saleType = SALE_TYPE_QUOTE;
 
-                $data['sale_id_num'] = $this->sale->save_value($saleId, $data['sale_status'], $data['cart'], $customerId, $employeeId, $data['comments'], $invoiceNumber, $workOrderNumber, $quoteNumber, $saleType, $data['payments'], $data['dinner_table'], $taxDetails);
+                $data['sale_id_num'] = $this->sale->save_value($saleId, $data['sale_status'], $data['cart'], $customerId, $employeeId, $data['comments'], $invoiceNumber, $workOrderNumber, $quoteNumber, $saleType, $data['payments'], $data['dinner_table'], $taxDetails, $saleTime);
 
                 if ($data['sale_id_num'] === INSUFFICIENT_GIFTCARD_BALANCE) {
                     $data['error_message'] = lang('Sales.insufficient_giftcard_balance');
@@ -993,7 +1028,7 @@ class Sales extends Secure_Controller
                 $saleType = SALE_TYPE_POS;
             }
 
-            $data['sale_id_num'] = $this->sale->save_value($saleId, $data['sale_status'], $data['cart'], $customerId, $employeeId, $data['comments'], $invoiceNumber, $workOrderNumber, $quoteNumber, $saleType, $data['payments'], $data['dinner_table'], $taxDetails);
+            $data['sale_id_num'] = $this->sale->save_value($saleId, $data['sale_status'], $data['cart'], $customerId, $employeeId, $data['comments'], $invoiceNumber, $workOrderNumber, $quoteNumber, $saleType, $data['payments'], $data['dinner_table'], $taxDetails, $saleTime);
 
             $data['sale_id'] = 'POS ' . $data['sale_id_num'];
 
@@ -1328,6 +1363,14 @@ class Sales extends Secure_Controller
 
         $data['modes'] = $this->sale_lib->get_register_mode_options();
         $data['mode'] = $this->sale_lib->get_mode();
+        $data['editing_sale'] = $this->sale_lib->isEditingCompletedSale();
+        $data['sale_date'] = $this->sale_lib->getSaleDate() ?: date('Y-m-d');
+        $data['sale_id_num'] = $saleId;
+
+        if ($data['editing_sale']) {
+            $data['modes'] = array_intersect_key($data['modes'], [$data['mode'] => true]);
+        }
+
         $data['selected_table'] = $this->sale_lib->get_dinner_table();
         $data['empty_tables'] = $this->sale_lib->get_empty_tables($data['selected_table']);
         $data['stock_locations'] = $this->stock_location->get_allowed_locations('sales');
@@ -1420,6 +1463,126 @@ class Sales extends Secure_Controller
         }
 
         return view("sales/register", $data);
+    }
+
+    /**
+     * Loads a completed sale into the register for editing. Used in app/Views/sales/manage.php
+     *
+     * @noinspection PhpUnused
+     */
+    public function postEdit(int $saleId): ResponseInterface|string
+    {
+        if (!$this->employee->has_grant('reports_sales', $this->session->get('person_id'))) {
+            return redirect()->to('no_access/sales/reports_sales');
+        }
+
+        if ((int) ($this->sale->getHeader($saleId)?->sale_status ?? CANCELED) !== COMPLETED) {
+            return redirect()->to('sales/manage');
+        }
+
+        foreach (array_unique(array_column($this->sale->getSaleItems($saleId)->getResultArray(), 'item_location')) as $locationId) {
+            if (!$this->stock_location->is_allowed_location((int) $locationId, 'sales')) {
+                return $this->reload(['error' => lang('Sales.not_authorized')]);
+            }
+        }
+
+        $this->sale_lib->editCompletedSale($saleId);
+
+        return $this->reload();
+    }
+
+    private function completeSaleEdit(): string
+    {
+        $saleId = $this->sale_lib->get_sale_id();
+        $sale = $this->sale->getHeader($saleId);
+
+        if (!$this->employee->has_grant('reports_sales', $this->session->get('person_id'))) {
+            return $this->reload(['error' => lang('Sales.not_authorized')]);
+        }
+
+        $saleTime = $sale === null ? null : chosen_date_time($this->sale_lib->getSaleDate(), $sale->sale_time);
+        $cart = $this->sale_lib->get_cart();
+
+        if ($saleTime === null || $cart === []) {
+            return $this->reload(['error' => lang('Sales.transaction_failed')]);
+        }
+
+        $taxDetails = $this->tax_lib->get_taxes($cart);
+        $totals = $this->sale_lib->get_totals($taxDetails[0]);
+        $isReturn = $this->sale_lib->is_return_mode();
+        $invoiceNumber = $this->sale_lib->get_invoice_number();
+        $invoiceNumber = $invoiceNumber === '' ? null : $invoiceNumber;
+        $error = match (true) {
+            !$isReturn && bccomp($totals['total'], '0') < 0 => lang('Sales.negative_total_invalid'),
+            !$totals['payments_cover_total'] && !$this->sale_lib->is_invoice_mode() => lang('Sales.amount_due_not_covered'),
+            $isReturn => $this->validateGiftcardCreditForReturn($this->sale_lib->getPayments(), $totals['total']),
+            $invoiceNumber !== null && $invoiceNumber !== $sale->invoice_number && $this->sale->check_invoice_number_exists($invoiceNumber) => lang('Sales.invoice_number_duplicate', [$invoiceNumber]),
+            default => null,
+        };
+
+        if ($error !== null) {
+            return $this->reload(['error' => $error]);
+        }
+
+        if (bccomp($totals['amount_due'], '0') === ($isReturn ? 1 : -1)) {
+            $this->sale_lib->reduceDuePayments(bcmul($totals['amount_due'], '-1'));
+            $totals = $this->sale_lib->get_totals($taxDetails[0]);
+        }
+
+        $isCashMode = (bool) $this->session->get('cash_mode');
+        $change = bcmul($isCashMode ? $totals['cash_amount_due'] : $totals['amount_due'], '-1');
+
+        if ($isReturn && round((float) $change, totals_decimals()) < 0) {
+            return $this->reload(['error' => lang('Sales.refund_exceeds_return')]);
+        }
+
+        $this->sale_lib->syncCashAdjustment($isCashMode ? (float) $totals['cash_adjustment_amount'] : 0.0);
+        $payments = $this->sale_lib->getPayments();
+
+        if (round((float) $change, totals_decimals()) > 0) {
+            $cash = lang('Sales.cash');
+            $payments[$cash] ??= ['payment_type' => $cash, 'payment_amount' => 0, 'cash_adjustment' => CASH_ADJUSTMENT_FALSE];
+            $payments[$cash]['cash_refund'] = $change;
+        }
+
+        $status = (string) COMPLETED;
+        $savedId = $this->sale->save_value(
+            $saleId,
+            $status,
+            $cart,
+            $this->sale_lib->get_customer(),
+            (int) $this->session->get('person_id'),
+            $this->sale_lib->get_comment(),
+            $invoiceNumber,
+            $this->sale_lib->get_work_order_number(),
+            $this->sale_lib->get_quote_number(),
+            (int) $sale->sale_type,
+            $payments,
+            $sale->dinner_table_id === null ? null : (int) $sale->dinner_table_id,
+            $taxDetails,
+            $saleTime,
+            true,
+            $this->sale_lib->getLoadedVersion(),
+        );
+
+        if ($savedId !== $saleId) {
+            return $this->reload(['error' => match ($savedId) {
+                INSUFFICIENT_GIFTCARD_BALANCE => lang('Sales.insufficient_giftcard_balance'),
+                INSUFFICIENT_REWARD_POINTS    => lang('Sales.insufficient_reward_points'),
+                SALE_CHANGED                  => lang('Sales.sale_changed'),
+                default                       => lang('Sales.transaction_failed'),
+            }]);
+        }
+
+        $isInvoice = $this->sale_lib->is_invoice_mode();
+        $printAfterSale = (bool) $this->session->get('sales_print_after_sale');
+        $emailReceipt = $this->sale_lib->is_email_receipt();
+        $data = $this->_load_sale_data($saleId);
+        $data['print_after_sale'] = $printAfterSale;
+        $data['email_receipt'] = $emailReceipt;
+        $this->sale_lib->clear_all();
+
+        return view('sales/' . ($isInvoice ? $data['invoice_view'] : 'receipt'), $data);
     }
 
     /**
@@ -1588,7 +1751,18 @@ class Sales extends Secure_Controller
         $submittedEmployeeId = $this->request->getPost('employee_id', FILTER_SANITIZE_NUMBER_INT);
         $inventory = model(Inventory::class);
         $dateFormatter = date_create_from_format($this->config['dateformat'] . ' ' . $this->config['timeformat'], $newdate);
+
+        if ($dateFormatter === false) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Sales.date_required'), 'id' => $saleId]);
+        }
+
         $saleTime = $dateFormatter->format('Y-m-d H:i:s');
+        $storedTime = $this->sale->getHeader($saleId)?->sale_time;
+
+        // The configured time format may not show seconds, so an unchanged field must not reset them
+        if ($storedTime !== null && $newdate === to_datetime(strtotime($storedTime))) {
+            $saleTime = $storedTime;
+        }
 
         $saleData = [
             'sale_time'      => $saleTime,
@@ -1727,6 +1901,12 @@ class Sales extends Secure_Controller
     public function postCancel(): ResponseInterface|string
     {
         $saleId = $this->sale_lib->get_sale_id();
+        if ($this->sale_lib->isEditingCompletedSale()) {
+            $this->sale_lib->clear_all();
+
+            return $this->reload();
+        }
+
         if ($saleId != NEW_ENTRY && $saleId != '') {
             $sale_type = $this->sale_lib->getSaleType();
 
@@ -1772,6 +1952,10 @@ class Sales extends Secure_Controller
      */
     public function postSuspend(): ResponseInterface|string
     {
+        if ($this->sale_lib->isEditingCompletedSale()) {
+            return $this->reload(['error' => lang('Sales.edit_mode_locked')]);
+        }
+
         $saleId = $this->sale_lib->get_sale_id();
         $dinner_table = $this->sale_lib->get_dinner_table();
         $cart = $this->sale_lib->get_cart();

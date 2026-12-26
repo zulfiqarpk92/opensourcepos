@@ -1287,4 +1287,31 @@ class SaleTest extends CIUnitTestCase
         $this->assertSame(INSUFFICIENT_GIFTCARD_BALANCE, $result);
         $this->assertSame($salesCountBefore, $this->countSalesRows());
     }
+
+    public function testSaveValue_KeepsGiftcardAndPointsWhenSuspending(): void
+    {
+        $employeeId = $this->createEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $giftcardNumber = $this->createGiftcard(50.00);
+        $customerId = $this->createCustomerWithPoints(40);
+        $saleStatus = (string) SUSPENDED;
+        $items = $this->buildCartLine($itemId, 1, 30.00);
+        $salesTaxes = [[], []];
+        $payment = ['cash_refund' => 0, 'cash_adjustment' => 0, 'reference_code' => null];
+        $payments = [
+            ['payment_type' => lang('Sales.giftcard') . ':' . $giftcardNumber, 'payment_amount' => 20.00] + $payment,
+            ['payment_type' => lang('Sales.rewards'), 'payment_amount' => 10.00] + $payment,
+        ];
+
+        $saleId = model(Sale::class)->save_value(NEW_ENTRY, $saleStatus, $items, $customerId, $employeeId, '', null, null, null, SALE_TYPE_POS, $payments, null, $salesTaxes);
+
+        $this->assertGreaterThan(0, $saleId);
+        $this->assertEqualsWithDelta(50.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+        $this->assertSame(40, $this->getCustomerPoints($customerId));
+
+        $saleStatus = (string) COMPLETED;
+        $this->assertSame($saleId, model(Sale::class)->save_value($saleId, $saleStatus, $items, $customerId, $employeeId, '', null, null, null, SALE_TYPE_POS, $payments, null, $salesTaxes));
+        $this->assertEqualsWithDelta(30.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+        $this->assertSame(30, $this->getCustomerPoints($customerId));
+    }
 }

@@ -21,6 +21,17 @@ class Rewards extends Model
     ];
 
     /**
+     * Removes the points booked for a sale and returns how many it had earned.
+     */
+    public function takeBySale(int $saleId): float
+    {
+        $earned = (float) ($this->builder()->selectSum('earned')->where('sale_id', $saleId)->get()->getRow()->earned ?? 0);
+        $this->builder()->where('sale_id', $saleId)->delete();
+
+        return $earned;
+    }
+
+    /**
      * Inserts or updates a rewards
      */
     public function save_value(array &$rewardsData, bool $rewardsId = false): bool

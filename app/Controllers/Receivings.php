@@ -216,7 +216,7 @@ class Receivings extends Secure_Controller
     {
         $receivingDate = (string) $this->request->getPost('receiving_date');
 
-        if (!$this->isValidDate($receivingDate)) {
+        if ($receivingDate === '' || chosen_date_time($receivingDate) === null) {
             return $this->response->setJSON(['success' => false, 'message' => lang('Receivings.date_required')]);
         }
 
@@ -596,7 +596,8 @@ class Receivings extends Secure_Controller
             }
         }
 
-        $receivingTime = $this->receivingTime($storedReceiving?->receiving_time);
+        $receivingDate = (string) ($this->request->getPost('receiving_date') ?? $this->receiving_lib->getReceivingDate());
+        $receivingTime = chosen_date_time($receivingDate, $storedReceiving?->receiving_time);
 
         if ($receivingTime === null) {
             return $this->_reload(['error' => lang('Receivings.date_required')]);
@@ -671,28 +672,6 @@ class Receivings extends Secure_Controller
         $this->receiving_lib->clear_all();
 
         return $view;
-    }
-
-    private function isValidDate(string $date): bool
-    {
-        $parsedDate = date_create_from_format('!Y-m-d', $date);
-
-        return $parsedDate !== false && $parsedDate->format('Y-m-d') === $date;
-    }
-
-    /**
-     * Combines the chosen date with the stored or current time of day. Returns null when the chosen date is not valid.
-     */
-    private function receivingTime(?string $storedTime): ?string
-    {
-        $time = strtotime($storedTime ?? 'now');
-        $date = $this->request->getPost('receiving_date') ?? $this->receiving_lib->getReceivingDate();
-
-        if ($date === '') {
-            return date('Y-m-d H:i:s', $time);
-        }
-
-        return $this->isValidDate($date) ? $date . date(' H:i:s', $time) : null;
     }
 
     /**

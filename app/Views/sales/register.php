@@ -20,6 +20,9 @@
  * @var float $subtotal
  * @var array $taxes
  * @var float $total
+ * @var bool $editing_sale
+ * @var int $sale_id_num
+ * @var string $sale_date
  * @var float $payments_total
  * @var float $amount_due
  * @var bool $payments_cover_total
@@ -65,6 +68,10 @@ if (isset($success)) {
 
 helper('url');
 ?>
+
+<?php if ($editing_sale) { ?>
+    <div class="alert alert-info" id="editing_sale"><?= esc(lang('Sales.editing_sale', ['sale' => 'POS ' . $sale_id_num])) ?></div>
+<?php } ?>
 
 <div id="register_wrapper">
 
@@ -530,7 +537,7 @@ helper('url');
                                         ['class' => 'btn btn-danger btn-sm delete_payment_button', 'data-payment-id' => base64url_encode($payment_id)]
                                     ) ?></td>
                                     <td><?= $payment['payment_type'] ?></td>
-                                    <td style="text-align: right;"><?= to_currency($payment['payment_amount']) ?></td>
+                                    <td style="text-align: right;"><?= to_currency($payment['payment_amount'] - $payment['cash_refund']) ?></td>
                                 </tr>
                             <?php } ?>
                         </tbody>
@@ -540,7 +547,9 @@ helper('url');
 
             <?= form_open("$controller_name/cancel", ['id' => 'buttons_form', 'data-plugin-form' => 'true']) ?>
             <div class="form-group" id="buttons_sale">
-                <div class="btn btn-sm btn-default pull-left" id="suspend_sale_button"><span class="glyphicon glyphicon-align-justify">&nbsp;</span><?= lang(ucfirst($controller_name) . '.suspend_sale') ?></div>
+                <?php if (!$editing_sale) { ?>
+                    <div class="btn btn-sm btn-default pull-left" id="suspend_sale_button"><span class="glyphicon glyphicon-align-justify">&nbsp;</span><?= lang(ucfirst($controller_name) . '.suspend_sale') ?></div>
+                <?php } ?>
                 <?php if (!$pos_mode && isset($customer)) { // Only show this part if the payment covers the total ?>
                     <div class="btn btn-sm btn-success" id="finish_invoice_quote_button"><span class="glyphicon glyphicon-ok">&nbsp;</span><?= esc($mode_label) ?></div>
                 <?php } ?>
@@ -551,6 +560,14 @@ helper('url');
 
             <?php if ($payments_cover_total || !$pos_mode) { // Only show this part if the payment cover the total ?>
                 <div class="container-fluid">
+                    <div class="no-gutter row">
+                        <div class="form-group form-group-sm">
+                            <div class="col-xs-12">
+                                <label for="sale_date" class="control-label"><?= lang('Sales.date') ?></label>
+                                <?= form_input(['type' => 'date', 'name' => 'sale_date', 'id' => 'sale_date', 'class' => 'form-control input-sm', 'value' => $sale_date]) ?>
+                            </div>
+                        </div>
+                    </div>
                     <div class="no-gutter row">
                         <div class="form-group form-group-sm">
                             <div class="col-xs-12">
@@ -756,6 +773,32 @@ helper('url');
                 $('#add_payment_form').submit();
                 return false;
             }
+        });
+
+        let acceptedSaleDate = $('#sale_date').val();
+
+        $('#sale_date').change(function() {
+            const saleDate = $(this).val();
+
+            $.post("<?= esc(site_url("$controller_name/setSaleDate")) ?>", {
+                sale_date: saleDate
+            }, function(response) {
+                if (response.success) {
+                    acceptedSaleDate = saleDate;
+
+                    return;
+                }
+
+                if ($('#sale_date').val() === saleDate) {
+                    $('#sale_date').val(acceptedSaleDate);
+                }
+
+                $.notify({
+                    message: response.message
+                }, {
+                    type: 'danger'
+                });
+            }, 'json');
         });
 
         $('#comment').keyup(function() {

@@ -512,7 +512,7 @@ receiving's supplier is corrected, its payments move to the new supplier.
 ## Checkpoint 4
 - [x] All tests pass. Manual: create, edit, add payment, delete a receiving; stock, cost price and supplier balance are correct at each step
   (26 Dec 2026, over HTTP on :8080, plus the list, payment dialog, edit and date field in a browser)
-- [ ] Owner go for T24
+- [x] Owner go for T24 (26 Dec 2026: go through all remaining tasks, ask only about critical decisions)
 
 ---
 
@@ -523,13 +523,21 @@ receiving's supplier is corrected, its payments move to the new supplier.
 **Description:** Commits `350ca2dc1`, `027318aa3`, `a7b0dbe2d`. `Sales.php` diffs must be read with `-w`.
 
 **Acceptance criteria:**
-- [ ] Editing a completed sale keeps its existing payments unless they are explicitly removed
-- [ ] The sale date can be set on create and edit
-- [ ] No giftcard or reward side effects for suspended sales; `sales_delete`/edit grants checked
+- [x] Editing a completed sale keeps its existing payments unless they are explicitly removed
+- [x] The sale date can be set on create and edit
+- [x] No giftcard or reward side effects for suspended sales; `sales_delete`/edit grants checked
 
 **Verification:**
-- [ ] `SalesControllerTest`: `testPostComplete_EditKeepsExistingPayments`, `testPostComplete_UsesChosenSaleDate`
-- [ ] SV
+- [x] `SalesControllerTest`: `testPostComplete_EditKeepsExistingPayments`, `testPostComplete_UsesChosenSaleDate`
+- [x] SV. Full suite 26 Dec 2026: 5537 tests, 9382 assertions, 0 failures.
+
+**Notes:** the cart button in the sales list opens a completed sale in the register (`reports_sales` grant, and every stock location on
+the sale must be allowed). An edit keeps the time of day, employee, invoice number, line numbers and cost prices, and books only the
+difference in stock. When the total goes down, the Due row is lowered first and only the rest is given back as cash. A return works the
+same way: its Due credit shrinks with it, and a cash refund above the return total is refused. If anything on the sale changed after the
+edit was opened, saving is refused. Items keep the tax rates they were sold with (destination-based tax uses the current rates). A gift
+card or points payment is used only when the sale completes, so a suspended sale no longer takes it twice. `sales_delete` is needed only
+to delete a sale, not to edit one.
 
 **Dependencies:** Checkpoint 3
 **Files likely touched:** `app/Controllers/Sales.php`, `app/Libraries/Sale_lib.php`, `app/Models/Sale.php`, `app/Views/sales/register.php`
