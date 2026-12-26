@@ -49,4 +49,6 @@ return [
     'timeclocks_categories'      => 'İş Vaxtı Qeydiyyatı Kateqoriyaları',
     'timeclocks_categories_desc' => 'İş vaxtı qeydiyyatı kateqoriyalarını əlavə et, yenilə və sil.',
     'timeclocks_desc'            => 'Əməkdaşların iş vaxtı qeydiyyatını əlavə et, yenilə, sil və axtar.',
+    'warranties'                 => '',
+    'warranties_desc'            => '',
 ];

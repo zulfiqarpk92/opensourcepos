@@ -692,17 +692,20 @@ The browser check also showed that the add payment icon in the customer and supp
 **Description:** Commit `fe2c619b3`. Source SQL `3.3.2_warranties.sql`.
 
 **Acceptance criteria:**
-- [ ] Migration `20261218000004_RayyanWarranties.php`: `ospos_warranties` (utf8mb4), module, permission, grants for active employees, idempotent; `down()` reverses
-- [ ] `app/Models/Warranty.php` (search with status filter and allowlisted sort, get_info, save, mark received, delete)
-- [ ] `app/Language/en/Warranties.php` + module keys; stubs added
+- [x] Migration `20261218000004_RayyanWarranties.php`: `ospos_warranties` (utf8mb4), module, permission, grants for active employees, idempotent; `down()` reverses
+- [x] `app/Models/Warranty.php` (search with status filter and allowlisted sort, get_info, save, mark received, delete)
+- [x] `app/Language/en/Warranties.php` + module keys; stubs added
 
 **Verification:**
-- [ ] `tests/Models/WarrantyTest.php`
-- [ ] SV
+- [x] `tests/Models/WarrantyTest.php`
+- [x] SV. Full suite 26 Dec 2026: 5998 tests, 10236 assertions, 0 failures
 
 **Dependencies:** Checkpoint 1 (after T28 if done in the same session, to keep migration order)
 **Files likely touched:** migration, `app/Models/Warranty.php`, `app/Language/en/Warranties.php`, `app/Language/en/Module.php`
 **Estimated scope:** M
+
+**Notes:** Grants for active employees are added only when the module is new, so rights changed by hand survive (production already has the module).
+A serial lookup skips canceled sales and returns; the fork offered them.
 
 ## Task 31: Warranties: controller, views, icon
 

@@ -49,4 +49,6 @@ return [
     'timeclocks_categories'      => 'Категории табелей учета времени',
     'timeclocks_categories_desc' => 'Добавление, обновление и удаление категорий табелей учета времени.',
     'timeclocks_desc'            => 'Добавление, обновление, удаление и поиск табелей учета времени.',
+    'warranties'                 => '',
+    'warranties_desc'            => '',
 ];

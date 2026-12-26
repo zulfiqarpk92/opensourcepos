@@ -49,4 +49,6 @@ return [
     'timeclocks_categories'      => '',
     'timeclocks_categories_desc' => '',
     'timeclocks_desc'            => '',
+    'warranties'                 => 'Warranties',
+    'warranties_desc'            => 'Track items sent to vendors for warranty repair and their return status.',
 ];

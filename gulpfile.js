@@ -48,7 +48,8 @@ const MENUBAR_ICONS = [
     { source: 'bar-chart.svg', renamed: 'reports.svg' },
     { source: 'cart.svg', renamed: 'sales.svg' },
     { source: 'briefcase.svg', renamed: 'suppliers.svg' },
-    { source: 'money.svg', renamed: 'taxes.svg' }
+    { source: 'money.svg', renamed: 'taxes.svg' },
+    { source: 'support.svg', renamed: 'warranties.svg' }
 ];
 
 /**

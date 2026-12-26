@@ -53,12 +53,12 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/language/en-US/config_lang.php` | app/Language/en/Config.php | T11 | ported | Settings labels |
 | `application/language/en-US/items_lang.php` | app/Language/en/Items.php | T13, T14, T15 | ported | T13 wholesale labels done. T14 medical pricing labels done. T15 product/service and restore labels done |
 | `application/language/en-US/labors_lang.php` | app/Language/en/Labors.php | T28 | done | Labors catalog |
-| `application/language/en-US/module_lang.php` | app/Language/en/Module.php | T28, T30 | todo | T28 Labors done. Remaining: Warranties module names |
+| `application/language/en-US/module_lang.php` | app/Language/en/Module.php | T28, T30 | done | Labors and Warranties names done |
 | `application/language/en-US/receivings_lang.php` | app/Language/en/Receivings.php | T20, T23 | ported | List and payment labels |
 | `application/language/en-US/reports_lang.php` | app/Language/en/Reports.php | T32, T33, T34, T35, T36, T39 | todo | New report titles |
 | `application/language/en-US/sales_lang.php` | app/Language/en/Sales.php | T25, T26 | done | Discount and receipt labels; upstream labels kept |
 | `application/language/en-US/suppliers_lang.php` | app/Language/en/Suppliers.php | T16, T17 | ported | Supplier payment, purchase, and outstanding-balance labels |
-| `application/language/en-US/warranties_lang.php` | app/Language/en/Warranties.php | T30 | todo | Warranties catalog |
+| `application/language/en-US/warranties_lang.php` | app/Language/en/Warranties.php | T30 | done | Warranties catalog |
 | `application/libraries/Receiving_lib.php` | app/Libraries/Receiving_lib.php | T21, T22 | ported | Receiving save, edit and date |
 | `application/libraries/Sale_lib.php` | app/Libraries/Sale_lib.php | T24, T25 | done | T24 sale edit. Fixed line discount counts once per line. T25 bill discount amount and limit |
 | `application/migrations/20200920000000_supplier_payment.php` | app/Database/Migrations/20261218000001_RayyanSupplierPayments.php | T7 | ported | CI3 version clamped by T5 |
@@ -66,12 +66,12 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/migrations/20201206000000_montly_expense.php` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | ported | Monthly expense column |
 | `application/migrations/20201212000000_init_balance.php` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | ported | Opening balance columns |
 | `application/migrations/20210130000000_labors.php` | app/Database/Migrations/20261218000003_RayyanLabors.php | T28 | done | Labors schema |
-| `application/migrations/20260831000000_warranties.php` | app/Database/Migrations/20261218000004_RayyanWarranties.php | T30 | todo | Production CI3 version clamped by T5 |
+| `application/migrations/20260831000000_warranties.php` | app/Database/Migrations/20261218000004_RayyanWarranties.php | T30 | done | Production CI3 version clamped by T5 |
 | `application/migrations/sqlscripts/3.3.2_init_balance.sql` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | ported | Opening balances |
 | `application/migrations/sqlscripts/3.3.2_labors.sql` | app/Database/Migrations/20261218000003_RayyanLabors.php | T28 | done | Labors tables |
 | `application/migrations/sqlscripts/3.3.2_montly_expense.sql` | app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T8 | ported | is_monthly column |
 | `application/migrations/sqlscripts/3.3.2_supplierpayment.sql` | app/Database/Migrations/20261218000001_RayyanSupplierPayments.php | T7 | ported | Source SQL missing comma between KEY lines; CI4 migration adds both keys |
-| `application/migrations/sqlscripts/3.3.2_warranties.sql` | app/Database/Migrations/20261218000004_RayyanWarranties.php | T30 | todo | Warranties table |
+| `application/migrations/sqlscripts/3.3.2_warranties.sql` | app/Database/Migrations/20261218000004_RayyanWarranties.php | T30 | done | Warranties table |
 | `application/migrations/sqlscripts/3.3.2_wholesale.sql` | app/Database/Migrations/20210421000000_RayyanSupplierCategoryToInt.php; app/Database/Migrations/20261218000002_RayyanSharedColumns.php | T6, T8 | ported | T6 converted text categories; T8 added remaining columns; category VARCHAR and modules.active dropped |
 | `application/models/Customer.php` | app/Models/Customer.php | T18, T19 | ported | T18 payments live on Sale. T19 `get_closing_balance` uses Sale totals and applied payments |
 | `application/models/Expense.php` | app/Models/Expense.php | T27 | done | Monthly flag |
@@ -82,7 +82,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/models/Receiving.php` | app/Models/Receiving.php | T17, T20, T21, T22, T23, T40 | todo | T17 purchase-history and supplier purchase totals live here. T20 list search and T21 save, T22 edit, T23 delete done. Remaining: T40 |
 | `application/models/Sale.php` | app/Models/Sale.php | T12, T18, T19, T24, T25, T26 | done | T12 dropped: master already keeps the original invoice on return. T18 customer sale payments done. T19 customer sales and applied-payment totals done. T24 sale edit done. T25 discount payments counted. T26 receipt balance done. T27 payment dialog done |
 | `application/models/Supplier.php` | app/Models/Supplier.php; app/Models/Supplier_payment.php | T6, T7, T16, T17 | ported | T6 lab/x-ray category helpers; T7 payment table/model; T16 payment screens; T17 opening balance field |
-| `application/models/Warranty.php` | app/Models/Warranty.php | T30 | todo | Warranties model |
+| `application/models/Warranty.php` | app/Models/Warranty.php | T30 | done | Warranties model |
 | `application/models/reports/Cash_in_hand.php` | app/Models/Reports/Cash_in_hand.php | T34 | todo | Balance sheet / cash in hand |
 | `application/models/reports/Detailed_installation.php` | app/Models/Reports/Detailed_installation.php | T39 | todo | Installation report |
 | `application/models/reports/Detailed_receivings.php` | app/Models/Reports/Detailed_receivings.php | T40 | todo | Receiving quantity grouping |

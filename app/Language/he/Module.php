@@ -49,4 +49,6 @@ return [
     'timeclocks_categories'      => '',
     'timeclocks_categories_desc' => '',
     'timeclocks_desc'            => '',
+    'warranties'                 => '',
+    'warranties_desc'            => '',
 ];
