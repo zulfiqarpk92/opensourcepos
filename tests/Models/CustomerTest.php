@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Models;
 
 use App\Models\Customer;
+use App\Models\Sale;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use Config\Database;
@@ -59,6 +60,19 @@ class CustomerTest extends CIUnitTestCase
 
         $this->assertGreaterThan(0, $saleId);
         $this->assertSame('190.00', model(Customer::class)->get_closing_balance($customerId, null));
+    }
+
+    public function testGetClosingBalance_SubtractsOrderDiscount(): void
+    {
+        $customerId = $this->createCustomer('0.00');
+        $saleId     = $this->createCompletedSale($customerId, '100.00', '2026-01-10 10:00:00', [
+            ['type' => lang('Sales.due'), 'amount' => '90.00', 'time' => '2026-01-10 10:00:00'],
+            ['type' => 'Discount', 'amount' => '10.00', 'time' => '2026-01-10 10:00:00'],
+        ]);
+
+        $this->assertSame('90.00', model(Customer::class)->get_closing_balance($customerId, null));
+        $this->assertSame([$saleId], array_map('intval', array_column(model(Sale::class)->getPaymentsByCustomer($customerId), 'sale_id')));
+        $this->assertEqualsWithDelta(10.0, (float) model(Sale::class)->getCustomerSales($customerId)[0]['payment_total'], 0.001);
     }
 
     public function testGetClosingBalance_SettlesCashRoundedSale(): void

@@ -53,6 +53,9 @@ class SalesControllerTest extends CIUnitTestCase
         parent::setUp();
 
         config(OSPOS::class)->update_settings();
+
+        // Fixtures store translated payment types, so they need the language the requests will use
+        Services::language()->setLocale('en');
     }
 
     protected function tearDown(): void
@@ -1964,6 +1967,148 @@ class SalesControllerTest extends CIUnitTestCase
         ]));
 
         $this->assertSame([0.0, 1.0], array_map('floatval', array_column($this->salePayments($sale['saleId']), 'cash_refund')));
+    }
+
+    public function testPostAddPayment_OrderDiscountLowersDueAndIsStored(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+
+        $this->post('/sales/addPayment', ['payment_type' => PAYMENT_TYPE_ORDER_DISCOUNT, 'amount_tendered' => '15', 'order_discount_type' => (string) PERCENT])->assertStatus(200);
+        $this->withSession();
+        $this->post('/sales/complete')->assertStatus(200);
+
+        $this->assertNull(Services::session()->get('sales_edit_completed'));
+        $payments = $this->salePayments($sale['saleId']);
+        $this->assertSame([6.0, 2.5, 1.5], array_map('floatval', array_column($payments, 'payment_amount')));
+        $this->assertSame('Discount', $payments[2]['payment_type']);
+        $this->assertSame([0.0, 0.0, 0.0], array_map('floatval', array_column($payments, 'cash_refund')));
+
+        $this->withSession();
+        $this->startSaleEdit($sale['saleId']);
+        $this->assertCount(3, Services::session()->get('sales_payments'));
+    }
+
+    public function testPostAddPayment_RejectsOrderDiscountAboveAmountDue(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+
+        $this->post('/sales/addPayment', ['payment_type' => PAYMENT_TYPE_ORDER_DISCOUNT, 'amount_tendered' => '4.01'])->assertSee(lang('Sales.bill_discount_exceeds_due'));
+        $this->withSession();
+        $this->post('/sales/addPayment', ['payment_type' => PAYMENT_TYPE_ORDER_DISCOUNT, 'amount_tendered' => '101', 'order_discount_type' => (string) PERCENT])->assertSee(lang('Sales.discount_percent_exceeds_100'));
+
+        $this->assertCount(2, Services::session()->get('sales_payments'));
+    }
+
+    public function testPostAddPayment_OrderDiscountClearsDueOfUnroundedTotal(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $db = Database::connect();
+        $db->table('sales_items')->where('sale_id', $sale['saleId'])->update(['quantity_purchased' => '1.252', 'item_unit_price' => '2.00']);
+        $db->table('sales_payments')->where('payment_id', $sale['cashId'])->delete();
+        $db->table('sales_payments')->where('payment_id', $sale['dueId'])->update(['payment_amount' => '2.50']);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+
+        $this->post('/sales/addPayment', ['payment_type' => PAYMENT_TYPE_ORDER_DISCOUNT, 'amount_tendered' => '100', 'order_discount_type' => (string) PERCENT])->assertStatus(200);
+
+        $this->assertSame([PAYMENT_TYPE_ORDER_DISCOUNT], array_values(array_column(Services::session()->get('sales_payments'), 'payment_type')));
+    }
+
+    public function testPostComplete_AcceptsOrderDiscountWithRefundUpToTotal(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        $db = Database::connect();
+        $db->table('sales_payments')->where('payment_id', $sale['dueId'])->delete();
+        $db->table('sales_payments')->where('payment_id', $sale['cashId'])->update(['payment_type' => PAYMENT_TYPE_ORDER_DISCOUNT, 'payment_amount' => '12.00', 'cash_refund' => '2.00']);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+
+        $this->post('/sales/complete')->assertDontSee(lang('Sales.bill_discount_exceeds_total'));
+
+        $this->assertNull(Services::session()->get('sales_edit_completed'));
+        $this->assertSame(10.0, model(Sale::class)->getOrderDiscountTotal($sale['saleId']));
+    }
+
+    public function testPostAddPayment_ShowsPaymentTypeWithApostropheOnce(): void
+    {
+        $this->loginAs($this->createReportsSalesEmployee());
+
+        $body = $this->post('/sales/addPayment', ['payment_type' => "Dépôt d'Espèce", 'amount_tendered' => '1'])->getBody();
+
+        $this->assertStringNotContainsString('&amp;#', $body);
+    }
+
+    public function testPostComplete_RejectsOrderDiscountAboveTotal(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        Database::connect()->table('sales_payments')->where('payment_id', $sale['cashId'])->update(['payment_type' => PAYMENT_TYPE_ORDER_DISCOUNT]);
+        $before = $this->salePayments($sale['saleId']);
+        $this->loginAs($supervisorId);
+        $this->startSaleEdit($sale['saleId']);
+        $this->changeQuantity(3, '1');
+
+        $this->post('/sales/complete')->assertSee(lang('Sales.bill_discount_exceeds_total'));
+
+        $this->assertSame($before, $this->salePayments($sale['saleId']));
+    }
+
+    public function testPostAdd_WarnsWhenReturnedSaleHadOrderDiscount(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        Database::connect()->table('sales_payments')->where('payment_id', $sale['dueId'])->update(['payment_type' => PAYMENT_TYPE_ORDER_DISCOUNT]);
+        $this->loginAs($supervisorId);
+        $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
+
+        $this->post('/sales/add', ['item' => 'POS ' . $sale['saleId']])->assertSee('Add a bill discount to this return');
+        $this->withSession();
+        $this->post('/sales/addPayment', ['payment_type' => PAYMENT_TYPE_ORDER_DISCOUNT, 'amount_tendered' => '4'])->assertStatus(200);
+
+        $this->assertSame([-4.0], array_values(array_map('floatval', array_column(Services::session()->get('sales_payments'), 'payment_amount'))));
+    }
+
+    public function testGetEdit_KeepsOrderDiscountPaymentType(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        Database::connect()->table('sales_payments')->where('payment_id', $sale['dueId'])->update(['payment_type' => PAYMENT_TYPE_ORDER_DISCOUNT]);
+        $this->loginAs($supervisorId);
+
+        $body = $this->get("/sales/edit/{$sale['saleId']}")->getBody();
+
+        $this->assertMatchesRegularExpression('/name="payment_type_1".*?<option value="Discount" selected/s', $body);
+    }
+
+    public function testPostSave_RejectsOrderDiscountAboveBalance(): void
+    {
+        $supervisorId = $this->createReportsSalesEmployee();
+        $sale = $this->createPaidSale($supervisorId);
+        Database::connect()->table('sales_payments')->where('payment_id', $sale['dueId'])->delete();
+        $this->loginAs($supervisorId);
+        $fields = [
+            'number_of_payments' => '1', 'payment_id_0' => (string) $sale['cashId'], 'payment_type_0' => lang('Sales.cash'), 'payment_amount_0' => '6', 'refund_type_0' => lang('Sales.cash'), 'refund_amount_0' => '0',
+            'payment_type_new' => PAYMENT_TYPE_ORDER_DISCOUNT, 'date' => date(config(OSPOS::class)->settings['dateformat'] . ' ' . config(OSPOS::class)->settings['timeformat']), 'employee_id' => (string) $supervisorId,
+        ];
+
+        $rejected = json_decode((string) $this->post("/sales/save/{$sale['saleId']}", $fields + ['payment_amount_new' => '4.01'])->getJSON(), true);
+        $this->assertSame(lang('Sales.bill_discount_exceeds_due'), $rejected['message']);
+        $this->assertCount(1, $this->salePayments($sale['saleId']));
+
+        $unposted = json_decode((string) $this->post("/sales/save/{$sale['saleId']}", array_merge($fields, ['number_of_payments' => '0', 'payment_amount_new' => '10']))->getJSON(), true);
+        $this->assertFalse($unposted['success']);
+
+        $accepted = json_decode((string) $this->post("/sales/save/{$sale['saleId']}", $fields + ['payment_amount_new' => '4'])->getJSON(), true);
+        $this->assertTrue($accepted['success']);
+        $this->assertSame([6.0, 4.0], array_map('floatval', array_column($this->salePayments($sale['saleId']), 'payment_amount')));
     }
 
     public function testPostComplete_UsesChosenSaleDate(): void

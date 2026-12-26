@@ -601,7 +601,11 @@ class Sale extends Model
                 $this->db->table('sales_payments')
                     ->where(['payment_id' => $payment['payment_id'], 'sale_id' => $saleId])
                     ->update(['payment_amount' => $payment['payment_amount']]);
-                $totalAmount = floatval($totalAmount) + floatval($payment['payment_amount']) - floatval($payment['cash_refund']);
+
+                // A discount is not money spent, so it earns no points
+                if ($paymentPrefix !== PAYMENT_TYPE_ORDER_DISCOUNT) {
+                    $totalAmount = floatval($totalAmount) + floatval($payment['payment_amount']) - floatval($payment['cash_refund']);
+                }
 
                 if ($paymentPrefix === lang('Sales.rewards')) {
                     $totalAmountUsed = floatval($totalAmountUsed) + floatval($payment['payment_amount']);
@@ -654,7 +658,9 @@ class Sale extends Model
             $builder = $this->db->table('sales_payments');
             $builder->insert($salesPaymentsData);
 
-            $totalAmount = floatval($totalAmount) + floatval($payment['payment_amount']) - floatval($payment['cash_refund']);
+            if ($payment['payment_type'] !== PAYMENT_TYPE_ORDER_DISCOUNT) {
+                $totalAmount = floatval($totalAmount) + floatval($payment['payment_amount']) - floatval($payment['cash_refund']);
+            }
         }
 
         $previousPoints = $isEdit ? model(Rewards::class)->takeBySale($saleId) : 0.0;
@@ -1172,6 +1178,16 @@ class Sale extends Model
         $builder->where('sale_id', $saleId);
 
         return $builder->get();
+    }
+
+    public function getOrderDiscountTotal(int $saleId): float
+    {
+        $row = $this->db->table('sales_payments')
+            ->select('SUM(payment_amount - cash_refund) AS discount', false)
+            ->where(['sale_id' => $saleId, 'payment_type' => PAYMENT_TYPE_ORDER_DISCOUNT])
+            ->get()->getRow();
+
+        return (float) ($row?->discount ?? 0);
     }
 
     /**
@@ -1784,7 +1800,7 @@ class Sale extends Model
         $itemsTable = $dbPrefix . 'sales_items';
         $payTable   = $dbPrefix . 'sales_payments';
         $cashType   = $this->db->escape(lang('Sales.cash'));
-        $discType   = $this->db->escape(lang('Sales.discount'));
+        $discType   = $this->db->escape(PAYMENT_TYPE_ORDER_DISCOUNT);
         $dueType    = $this->db->escape(lang('Sales.due'));
         $saleTotal  = self::lineTotalSql("`{$itemsTable}`.", totals_decimals());
 
@@ -1819,7 +1835,7 @@ class Sale extends Model
             ->where('sales.customer_id', $customerId)
             ->groupStart()
             ->where('sales_payments.payment_type', lang('Sales.cash'))
-            ->orWhere('sales_payments.payment_type', lang('Sales.discount'))
+            ->orWhere('sales_payments.payment_type', PAYMENT_TYPE_ORDER_DISCOUNT)
             ->groupEnd()
             ->orderBy('sales_payments.payment_time', 'ASC')
             ->get()

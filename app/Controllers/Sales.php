@@ -405,6 +405,37 @@ class Sales extends Secure_Controller
     }
 
     /**
+     * Records a discount on the whole sale and lowers what the customer owes by the same amount.
+     *
+     * @return string|null Error message, or null when the discount was added
+     */
+    private function addOrderDiscount(float $value): ?string
+    {
+        $discountType = $this->request->getPost('order_discount_type') === (string) PERCENT ? PERCENT : FIXED;
+
+        if ($discountType === PERCENT && abs($value) > 100.0) {
+            return lang('Sales.discount_percent_exceeds_100');
+        }
+
+        $amount = $this->sale_lib->getOrderDiscountAmount($value, $discountType);
+
+        if ($amount === null) {
+            return lang('Sales.bill_discount_exceeds_due');
+        }
+
+        $decimals = totals_decimals();
+        $paid = (float) bcsub($this->sale_lib->get_payments_total(), $this->sale_lib->get_total(false));
+        $overpaid = number_format($paid + (float) $amount, $decimals, '.', '');
+        $this->sale_lib->addPayment(PAYMENT_TYPE_ORDER_DISCOUNT, $amount);
+
+        if (bccomp($overpaid, '0') === bccomp($amount, '0')) {
+            $this->sale_lib->reduceDuePayments($overpaid);
+        }
+
+        return null;
+    }
+
+    /**
      * Add a payment to the sale. Used in app/Views/sales/register.php
      *
      * @noinspection PhpUnused
@@ -522,6 +553,12 @@ class Sales extends Secure_Controller
                         $this->sale_lib->addPayment($paymentType, $amountTendered);
                     }
                 }
+            } elseif ($paymentType === PAYMENT_TYPE_ORDER_DISCOUNT) {
+                $error = $this->addOrderDiscount((float) parse_decimals($this->request->getPost('amount_tendered')));
+
+                if ($error !== null) {
+                    $data['error'] = $error;
+                }
             } elseif ($paymentType === lang('Sales.cash')) {
                 $amountDue = $this->sale_lib->get_total();
                 $salesTotal = $this->sale_lib->get_total(false);
@@ -594,6 +631,11 @@ class Sales extends Secure_Controller
 
         if ($mode == 'return' && !$this->sale_lib->isEditingCompletedSale() && $this->sale->isValidReceipt($item_id_or_number_or_item_kit_or_receipt)) {
             $this->sale_lib->return_entire_sale($item_id_or_number_or_item_kit_or_receipt);
+            $orderDiscount = $this->sale->getOrderDiscountTotal((int) $this->session->get('return_original_sale_id'));
+
+            if ($orderDiscount > 0.0) {
+                $data['warning'] = lang('Sales.return_has_bill_discount', ['amount' => to_currency((string) $orderDiscount)]);
+            }
         } elseif ($this->item_kit->is_valid_item_kit($item_id_or_number_or_item_kit_or_receipt)) {
             // Add kit item to order if one is assigned
             $pieces = explode(' ', $item_id_or_number_or_item_kit_or_receipt);
@@ -841,6 +883,12 @@ class Sales extends Secure_Controller
         // Prevent negative total sales (fraud/theft vector) - returns can have negative totals for legitimate refunds
         if ($this->sale_lib->get_mode() != 'return' && bccomp($totals['total'], '0') < 0) {
             $data['error'] = lang('Sales.negative_total_invalid');
+            return $this->reload($data);
+        }
+
+        if ($this->sale_lib->isOrderDiscountAboveTotal($totals['total'])) {
+            $data['error'] = lang('Sales.bill_discount_exceeds_total');
+
             return $this->reload($data);
         }
 
@@ -1421,6 +1469,11 @@ class Sales extends Secure_Controller
             $data['payment_options'] = $this->sale->get_payment_options();
         }
 
+        // The rest is already recorded as owed, so only a discount can still be added
+        $data['only_order_discount'] = $data['payments_cover_total'] && bccomp($this->sale_lib->getDuePaymentsTotal(), '0') !== 0;
+        $discountOption = [PAYMENT_TYPE_ORDER_DISCOUNT => lang('Sales.bill_discount')];
+        $data['payment_options'] = $data['only_order_discount'] ? $discountOption : $data['payment_options'] + $discountOption;
+
         $data['reference_code_payment_types'] = get_reference_code_payment_types();
 
         $data['items_module_allowed'] = $this->employee->has_grant('items', $this->employee->get_logged_in_employee_info()->person_id);
@@ -1514,6 +1567,7 @@ class Sales extends Secure_Controller
         $invoiceNumber = $invoiceNumber === '' ? null : $invoiceNumber;
         $error = match (true) {
             !$isReturn && bccomp($totals['total'], '0') < 0 => lang('Sales.negative_total_invalid'),
+            $this->sale_lib->isOrderDiscountAboveTotal($totals['total']) => lang('Sales.bill_discount_exceeds_total'),
             !$totals['payments_cover_total'] && !$this->sale_lib->is_invoice_mode() => lang('Sales.amount_due_not_covered'),
             $isReturn => $this->validateGiftcardCreditForReturn($this->sale_lib->getPayments(), $totals['total']),
             $invoiceNumber !== null && $invoiceNumber !== $sale->invoice_number && $this->sale->check_invoice_number_exists($invoiceNumber) => lang('Sales.invoice_number_duplicate', [$invoiceNumber]),
@@ -1674,6 +1728,8 @@ class Sales extends Secure_Controller
         if ($this->sale_lib->reset_cash_rounding()) {
             $paymentOptions[lang('Sales.cash_adjustment')] = lang('Sales.cash_adjustment');
         }
+
+        $paymentOptions[PAYMENT_TYPE_ORDER_DISCOUNT] = lang('Sales.bill_discount');
 
         $data['payment_options'] = $paymentOptions;
         $data['reference_code_payment_types'] = get_reference_code_payment_types();
@@ -1857,6 +1913,23 @@ class Sales extends Secure_Controller
         if ($paymentType != PAYMENT_TYPE_UNASSIGNED && !empty($paymentAmountNew)) {
             $paymentAmount = parse_decimals($paymentAmountNew);
             $cashRefund = 0;
+
+            if ($paymentType === PAYMENT_TYPE_ORDER_DISCOUNT) {
+                $balance = (float) $this->sale->getInfo($saleId)->getRowArray()['amount_due'];
+
+                foreach ($this->sale->getSalePayments($saleId)->getResultArray() as $stored) {
+                    if ((int) $stored['cash_adjustment'] === CASH_ADJUSTMENT_FALSE) {
+                        $balance -= (float) $stored['payment_amount'] - (float) $stored['cash_refund'];
+                    }
+                }
+
+                $balance = round($balance, totals_decimals());
+
+                if ((float) $paymentAmount <= 0.0 || (float) $paymentAmount > $balance) {
+                    return $this->response->setJSON(['success' => false, 'message' => lang('Sales.bill_discount_exceeds_due'), 'id' => $saleId]);
+                }
+            }
+
             if ($paymentType == lang('Sales.cash_adjustment')) {
                 $cashAdjustment = CASH_ADJUSTMENT_TRUE;
             } else {

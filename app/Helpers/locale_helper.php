@@ -231,6 +231,14 @@ function get_timeformats(): array
 
 
 /**
+ * Text to show for a stored payment type.
+ */
+function get_payment_type_label(string $paymentType): string
+{
+    return $paymentType === PAYMENT_TYPE_ORDER_DISCOUNT ? lang('Sales.bill_discount') : $paymentType;
+}
+
+/**
  * Gets the payment options
  */
 function get_payment_options(): array

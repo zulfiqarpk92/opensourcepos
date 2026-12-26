@@ -560,12 +560,22 @@ Seen on the way: one completed sale of 38,850.00 is stored as a quote, so the sa
 **Description:** Commit `135119cc7`. A discount on the whole sale, in addition to line discounts.
 
 **Acceptance criteria:**
-- [ ] Fixed and percent order discounts are applied after line discounts; the tax calculation stays correct
-- [ ] Stored with the sale and reloaded when editing
+- [x] Fixed and percent order discounts are applied after line discounts; the tax calculation stays correct
+- [x] Stored with the sale and reloaded when editing
 
 **Verification:**
-- [ ] `tests/Libraries/Sale_libTest.php` (create; don't add to `Sale_libPaymentTest.php`): `testGetTotal_AppliesOrderDiscountAfterLineDiscounts`, `testGetTotal_RejectsDiscountAboveTotal`
-- [ ] SV
+- [x] `tests/Libraries/Sale_libTest.php`: `testGetOrderDiscountAmount_AppliesAfterLineDiscounts`, `testGetOrderDiscountAmount_CountsDueAsUnpaid`
+- [x] SV. Full suite 26 Dec 2026: 5568 tests, 9447 assertions, 0 failures.
+
+**Plan change:** the planned tests `testGetTotal_AppliesOrderDiscountAfterLineDiscounts` and `testGetTotal_RejectsDiscountAboveTotal` assumed
+that the discount lowers `get_total()`. The fork stores it as a payment row of type `Discount` (53 rows on 51 sales in the production copy) and
+leaves the sale total and tax alone. Lowering the total as well would count those discounts twice. So the discount lowers what the
+customer still has to pay, and the tests check that instead, including the "above total" case.
+
+**Notes:** new compared with the fork: the discount can be entered in the register, fixed or percent. It cannot exceed what is unpaid
+(Due counts as unpaid) and lowers Due by the same amount. Completing is refused when the discount is larger than the sale. The sale
+dialog now offers the type, so saving it no longer turns a stored discount into cash. Customer payments (T18) looked for `Disc`
+instead of `Discount` and missed all 53 rows; fixed. Returning a discounted sale shows a warning, because lines are returned at full price.
 
 **Dependencies:** T24
 **Files likely touched:** `app/Libraries/Sale_lib.php`, `app/Models/Sale.php`, `app/Views/sales/register.php`, `app/Language/en/Sales.php`, test

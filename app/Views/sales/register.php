@@ -27,6 +27,7 @@
  * @var float $amount_due
  * @var bool $payments_cover_total
  * @var array $payment_options
+ * @var bool $only_order_discount
  * @var array $reference_code_payment_types
  * @var array $selected_payment_type
  * @var bool $pos_mode
@@ -420,22 +421,22 @@ helper('url');
                             <tr>
                                 <td><?= lang(ucfirst($controller_name) . '.payment') ?></td>
                                 <td>
-                                    <?= form_dropdown('payment_type', $payment_options, $selected_payment_type, ['id' => 'payment_types', 'class' => 'selectpicker show-menu-arrow', 'data-style' => 'btn-default btn-sm', 'data-width' => '100%', 'disabled' => 'disabled']) ?>
+                                    <?= form_dropdown('payment_type', $payment_options, $selected_payment_type, ['id' => 'payment_types', 'class' => 'selectpicker show-menu-arrow', 'data-style' => 'btn-default btn-sm', 'data-width' => '100%'] + ($only_order_discount ? [] : ['disabled' => 'disabled'])) ?>
                                 </td>
                             </tr>
+                            <?= view('sales/order_discount_type', ['config' => $config]) ?>
                             <tr>
                                 <td><span id="amount_tendered_label"><?= lang(ucfirst($controller_name) . '.amount_tendered') ?></span></td>
                                 <td>
                                     <?= form_input([
                                         'name' => 'amount_tendered',
                                         'id' => 'amount_tendered',
-                                        'class' => 'form-control input-sm disabled',
-                                        'disabled' => 'disabled',
+                                        'class' => 'form-control input-sm' . ($only_order_discount ? '' : ' disabled'),
                                         'value' => '0',
                                         'size' => '5',
                                         'tabindex' => ++$tabindex,
                                         'onClick' => 'this.select();'
-                                    ]) ?>
+                                    ] + ($only_order_discount ? [] : ['disabled' => 'disabled'])) ?>
                                 </td>
                             </tr>
                             <tr class="reference-code-input reference-code-input-hidden">
@@ -455,6 +456,12 @@ helper('url');
                             </tr>
                         </table>
                     <?= form_close() ?>
+
+                    <?php if ($only_order_discount) { ?>
+                        <div class="btn btn-sm btn-default pull-right" id="add_payment_button" tabindex="<?= ++$tabindex ?>">
+                            <span class="glyphicon glyphicon-tag">&nbsp;</span><?= lang('Sales.bill_discount') ?>
+                        </div>
+                    <?php } ?>
 
                     <?php
                     // Only show this part if in sale or return mode
@@ -488,6 +495,7 @@ helper('url');
                                     <?= form_dropdown('payment_type', $payment_options,  $selected_payment_type, ['id' => 'payment_types', 'class' => 'selectpicker show-menu-arrow', 'data-style' => 'btn-default btn-sm', 'data-width' => '100%']) ?>
                                 </td>
                             </tr>
+                            <?= view('sales/order_discount_type', ['config' => $config]) ?>
                             <tr>
                                 <td><span id="amount_tendered_label"><?= lang(ucfirst($controller_name) . '.amount_tendered') ?></span></td>
                                 <td>
@@ -536,7 +544,7 @@ helper('url');
                                         '<span class="glyphicon glyphicon-trash"></span>',
                                         ['class' => 'btn btn-danger btn-sm delete_payment_button', 'data-payment-id' => base64url_encode($payment_id)]
                                     ) ?></td>
-                                    <td><?= $payment['payment_type'] ?></td>
+                                    <td><?= esc(html_entity_decode(get_payment_type_label($payment['payment_type']), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?></td>
                                     <td style="text-align: right;"><?= to_currency($payment['payment_amount'] - $payment['cash_refund']) ?></td>
                                 </tr>
                             <?php } ?>
@@ -923,7 +931,11 @@ helper('url');
         const paymentType = $("#payment_types").val();
         const isGiftCard = paymentType == "<?= lang(ucfirst($controller_name) . '.giftcard') ?>";
         const isCash = paymentType == "<?= lang(ucfirst($controller_name) . '.cash') ?>";
+        const isOrderDiscount = paymentType === <?= json_encode(PAYMENT_TYPE_ORDER_DISCOUNT) ?>;
         const needsReferenceCode = referenceCodePaymentTypes.indexOf(paymentType) !== -1;
+
+        $(".order-discount-input").toggle(isOrderDiscount);
+        $("#order_discount_type").attr('disabled', !isOrderDiscount);
 
         if (isGiftCard) {
             $("#sale_total").html("<?= to_currency($total) ?>");
@@ -956,6 +968,11 @@ helper('url');
             } else {
                 $(".reference-code-input").hide();
                 $(".reference-code-input input").attr('disabled', true);
+            }
+
+            if (isOrderDiscount) {
+                $("#amount_tendered_label").html(<?= json_encode(lang('Sales.bill_discount'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                $("#amount_tendered:enabled").val('0');
             }
         }
     }
@@ -991,7 +1008,7 @@ helper('url');
                 case shortcutCodes.complete:
                     if (paymentsCoverTotal && $("#finish_sale_button").length) {
                         $("#finish_sale_button").click();
-                    } else {
+                    } else if (!paymentsCoverTotal) {
                         $("#add_payment_button").click();
                     }
                     break;

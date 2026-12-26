@@ -1297,6 +1297,58 @@ class Sale_lib
     }
 
     /**
+     * Money value of a discount on the whole sale, after line discounts and tax. It has the sign of the total, so it is negative for a return.
+     *
+     * @return string|null Null when the value is zero, or more than the customer still has to pay or owes
+     */
+    public function getOrderDiscountAmount(float $value, int $discountType): ?string
+    {
+        $total = $this->get_total(false);
+        $sign = bccomp($total, '0');
+        $amount = $discountType === PERCENT ? (float) $total * abs($value) / 100 : $sign * abs($value);
+        $amount = (float) Rounding_mode::round_number(Rounding_mode::HALF_UP, $amount, totals_decimals());
+        $limit = round((float) bcsub(bcadd($total, $this->getDuePaymentsTotal()), $this->get_payments_total()), totals_decimals());
+
+        if ($amount === 0.0 || abs($amount) > $sign * $limit) {
+            return null;
+        }
+
+        return number_format($amount, totals_decimals(), '.', '');
+    }
+
+    /**
+     * True when the order discounts are more than the sale itself, for example because lines were removed afterwards.
+     */
+    public function isOrderDiscountAboveTotal(string $total): bool
+    {
+        $discount = 0.0;
+
+        foreach ($this->getPayments() as $payment) {
+            if ($payment['payment_type'] === PAYMENT_TYPE_ORDER_DISCOUNT) {
+                $discount += (float) $payment['payment_amount'] - (float) $payment['cash_refund'];
+            }
+        }
+
+        return round(abs($discount) - (float) $total * ($discount <=> 0.0), totals_decimals()) > 0;
+    }
+
+    /**
+     * What the customer owes on this sale after the payments that were entered.
+     */
+    public function getDuePaymentsTotal(): string
+    {
+        $due = '0';
+
+        foreach ($this->getPayments() as $payment) {
+            if ($payment['payment_type'] === lang('Sales.due')) {
+                $due = bcadd($due, (string) $payment['payment_amount']);
+            }
+        }
+
+        return $due;
+    }
+
+    /**
      * A lower total first reduces what the customer still owes. Only the rest is money to give back.
      */
     public function reduceDuePayments(string $overpaid): void

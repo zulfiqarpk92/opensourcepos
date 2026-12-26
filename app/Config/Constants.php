@@ -155,6 +155,11 @@ const PRICE_MODE_KIT = 1;
 
 const PAYMENT_TYPE_UNASSIGNED = '--';
 
+/**
+ * Stored payment type of a discount on the whole sale. Not translated, because it is matched in stored data.
+ */
+const PAYMENT_TYPE_ORDER_DISCOUNT = 'Discount';
+
 const CASH_ADJUSTMENT_TRUE = 1;
 const CASH_ADJUSTMENT_FALSE = 0;
 const CASH_MODE_TRUE = 1;
