@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Zote',
     'authority'                               => 'Mamlaka',
+    'business_reports'                        => '',
     'canceled'                                => 'Imeghairiwa',
     'categories'                              => 'Karegoria',
     'categories_summary_report'               => 'Ripoti ya Muhtasari wa Karegoria',

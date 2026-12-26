@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Alles',
     'authority'                               => 'Instantie',
+    'business_reports'                        => '',
     'canceled'                                => 'Geannuleerd',
     'categories'                              => 'Categorieën',
     'categories_summary_report'               => 'Categorieën overzicht rapport',

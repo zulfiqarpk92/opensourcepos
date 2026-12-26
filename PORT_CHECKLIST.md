@@ -105,7 +105,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/login.php` | app/Views/login.php | T41 | todo | Mobile layout |
 | `application/views/partial/bootstrap_tables_locale.php` | app/Views/partial/bootstrap_tables_locale.php | T28 | done | Labors table locale |
 | `application/views/partial/datepicker_locale.php` | app/Views/partial/datepicker_locale.php | T42 | todo | Sale/receiving date picker |
-| `application/views/partial/daterangepicker.php` | app/Views/partial/daterangepicker.php | T32 | todo | Current-month default |
+| `application/views/partial/daterangepicker.php` | app/Views/partial/daterangepicker.php | T32 | done | Current-month default |
 | `application/views/partial/footer.php` | app/Views/partial/footer.php | T41 | todo | Mobile layout |
 | `application/views/partial/header.php` | app/Views/partial/header.php | T41, T42 | todo | Sub-menu and date picker |
 | `application/views/partial/print_receipt.php` | app/Views/partial/print_receipt.php | T26 | done | Hides the table toolbar when printing |
@@ -119,7 +119,7 @@ One row per file from `git diff --name-only b4fadbf84 rayyancctv -- . ':!public/
 | `application/views/receivings/receiving_new.php` | app/Views/receivings/receiving.php | T22 | ported | Not added as a second view: its Vue draft adds nothing over receiving.php |
 | `application/views/reports/balance_sheet.php` | app/Views/reports/balance_sheet.php | T34 | todo | Balance sheet view |
 | `application/views/reports/customer_details.php` | app/Views/reports/customer_details.php | T35 | todo | Customer statement view |
-| `application/views/reports/date_input.php` | app/Views/reports/date_input.php | T32 | todo | Current-month default |
+| `application/views/reports/date_input.php` | app/Views/reports/date_input.php | T32 | done | Current-month default |
 | `application/views/reports/ledger.php` | app/Views/reports/ledger.php | T37, T38 | todo | Shared ledger view |
 | `application/views/reports/listing.php` | app/Views/reports/listing.php | T32, T33, T34, T35, T36, T37, T38, T39 | todo | Report menu links |
 | `application/views/reports/supplier_details.php` | app/Views/reports/supplier_details.php | T36 | todo | Supplier statement view |
@@ -157,7 +157,7 @@ One row per commit from `git log --reverse --oneline b4fadbf84..rayyancctv`.
 | `e418d3089` | Fix returning items so receiving quantities are not reduced twice. | T21 | ported | Receiving returns reduce stock once |
 | `6c77bb92a` | Add a database migration for the supplier payment table. | T7 | ported | Supplier payment table migration |
 | `1e36b0dbe` | Simplify the datetime picker used on sale and receiving forms. | T42 | todo | Datetime picker; also touched dropped docker/index files |
-| `0a2da8852` | Default report date ranges to the current month. | T32 | todo | Current-month default report dates |
+| `0a2da8852` | Default report date ranges to the current month. | T32 | done | Current-month default report dates |
 | `40181463a` | Commit the compiled public/dist assets used by the shop UI. | T3 | dropped | Compiled public/dist; master builds assets |
 | `f023cd56a` | Update item cost price when a receiving is saved. | T21 | ported | Update item cost price on receiving save |
 | `350ca2dc1` | Allow editing completed sales and purchases. | T22, T24 | ported | Receivings (T22) and sales (T24) |

@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'هەموو',
     'authority'                               => 'دەسەڵات',
+    'business_reports'                        => '',
     'canceled'                                => 'هەڵوەشایەوە',
     'categories'                              => 'پۆلێنەکان',
     'categories_summary_report'               => 'ڕاپۆرتی پوختەی پۆلێنەکان',

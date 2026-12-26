@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Vše',
     'authority'                               => '',
+    'business_reports'                        => '',
     'canceled'                                => 'Zrušené',
     'categories'                              => 'Kategorie',
     'categories_summary_report'               => 'Přehled dle kategorií',

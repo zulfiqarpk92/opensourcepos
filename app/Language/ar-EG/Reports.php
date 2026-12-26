@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'الكل',
     'authority'                               => 'السلطة',
+    'business_reports'                        => '',
     'canceled'                                => 'ملغى',
     'categories'                              => 'التصنيفات',
     'categories_summary_report'               => 'تقرير ملخص التصنيفات',

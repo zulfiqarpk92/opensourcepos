@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Svi',
     'authority'                               => '',
+    'business_reports'                        => '',
     'canceled'                                => '',
     'categories'                              => 'Kategorije',
     'categories_summary_report'               => 'Zbrojni izvještaj po kategorijama',

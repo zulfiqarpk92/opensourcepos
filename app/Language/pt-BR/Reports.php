@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Todos',
     'authority'                               => 'Autoridade',
+    'business_reports'                        => '',
     'canceled'                                => 'Cancelado',
     'categories'                              => 'Categorias',
     'categories_summary_report'               => 'Relatório Resumo de Categorias',

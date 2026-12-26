@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Toate',
     'authority'                               => 'Autoritate',
+    'business_reports'                        => '',
     'canceled'                                => 'Anulată',
     'categories'                              => 'Categorii',
     'categories_summary_report'               => 'Raport sumar pe categorii',

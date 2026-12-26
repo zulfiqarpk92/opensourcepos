@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Svi',
     'authority'                               => 'Ovlašćenja',
+    'business_reports'                        => '',
     'canceled'                                => 'Otkazano',
     'categories'                              => 'Kategorije',
     'categories_summary_report'               => 'Zbirni izvještaj po kategorijama',

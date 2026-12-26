@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Semua',
     'authority'                               => 'Otoritas',
+    'business_reports'                        => '',
     'canceled'                                => 'Dibatalkan',
     'categories'                              => 'Kategori',
     'categories_summary_report'               => 'Laporan Ringkasan Kategori',

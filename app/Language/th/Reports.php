@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'ทั้งหมด',
     'authority'                               => 'ผู้ได้รับอนุญาติ',
+    'business_reports'                        => '',
     'canceled'                                => 'ถูกยกเลิก',
     'categories'                              => 'หมวดหมู่',
     'categories_summary_report'               => 'รายงานสรุปหมวดหมู่',

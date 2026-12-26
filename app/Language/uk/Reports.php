@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Все',
     'authority'                               => 'Управління',
+    'business_reports'                        => '',
     'canceled'                                => 'Скасовано',
     'categories'                              => 'Категорії',
     'categories_summary_report'               => 'Звіт категорій',

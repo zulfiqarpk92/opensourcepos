@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'همه',
     'authority'                               => 'قدرت',
+    'business_reports'                        => '',
     'canceled'                                => 'لغو شد',
     'categories'                              => 'دسته بندی ها',
     'categories_summary_report'               => 'گزارش خلاصه دسته‌ها',

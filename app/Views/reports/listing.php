@@ -13,6 +13,10 @@ $detailed_reports = [
     'reports_employees'  => 'specific',
     'reports_suppliers'  => 'specific',
 ];
+
+/** Report name, URL prefix, required grant and title of the reports made for this shop */
+$business_reports = array_filter([
+], static fn (array $report): bool => in_array($report[2], $permission_ids, true));
 ?>
 
 <?= view('partial/header') ?>
@@ -88,6 +92,21 @@ if (isset($error)) {
                 ?>
             </div>
         </div>
+
+        <?php if ($business_reports !== []) { ?>
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title"><span class="glyphicon glyphicon-briefcase">&nbsp;</span><?= lang('Reports.business_reports') ?></h3>
+                </div>
+                <div class="list-group">
+                    <?php foreach ($business_reports as [$report_name, $prefix, , $title]) {
+                        $link = get_report_link($report_name, $prefix, $title);
+                    ?>
+                        <a class="list-group-item" href="<?= $link['path'] ?>"><?= esc($link['label']) ?></a>
+                    <?php } ?>
+                </div>
+            </div>
+        <?php } ?>
 
         <?php if (in_array('reports_inventory', $permission_ids, true)) { ?>
             <div class="panel panel-primary">

@@ -3,6 +3,7 @@
 return [
     'all'                                     => '全部',
     'authority'                               => '',
+    'business_reports'                        => '',
     'canceled'                                => '',
     'categories'                              => '類別',
     'categories_summary_report'               => '分類摘要報告',

@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Hamısı',
     'authority'                               => 'Səlahiyyət',
+    'business_reports'                        => '',
     'canceled'                                => 'Ləğv Edilmiş',
     'categories'                              => 'Kateqoriyalar',
     'categories_summary_report'               => 'Kateqoriyaların Yekun Hesabatı',

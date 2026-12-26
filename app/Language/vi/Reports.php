@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Tất cả',
     'authority'                               => 'Thẩm quyền',
+    'business_reports'                        => '',
     'canceled'                                => 'Đã hủy',
     'categories'                              => 'Thể loại',
     'categories_summary_report'               => 'Báo cáo tổng thể thể loại',

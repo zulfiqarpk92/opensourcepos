@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'அனைத்தும்',
     'authority'                               => 'அதிகாரம்',
+    'business_reports'                        => '',
     'canceled'                                => 'ரத்து செய்யப்பட்டது',
     'categories'                              => 'வகைகள்',
     'categories_summary_report'               => 'வகைகளின் சுருக்க அறிக்கை',

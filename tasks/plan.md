@@ -177,7 +177,7 @@ T1 save WIP ── T2 worktree+env ── T3 checklist ── T4 lang tool
 ### Checkpoint 6
 
 ### Phase 7: Reports
-- [ ] T32 Report routes/menu groundwork + current-month default date range
+- [x] T32 Report routes/menu groundwork + current-month default date range
 - [ ] T33 Daily summary (store / lab / x-ray)
 - [ ] T34 Balance sheet / cash in hand
 - [ ] T35 Customer statement

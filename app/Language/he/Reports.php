@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'הכול',
     'authority'                               => 'הרשאות',
+    'business_reports'                        => '',
     'canceled'                                => 'מבוטל',
     'categories'                              => 'קטגוריות',
     'categories_summary_report'               => 'דוח סיכום קטגוריות',

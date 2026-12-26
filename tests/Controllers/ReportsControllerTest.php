@@ -511,4 +511,30 @@ class ReportsControllerTest extends CIUnitTestCase
 
         $response->assertStatus(200);
     }
+
+    public function testDateInput_DefaultsToCurrentMonth(): void
+    {
+        $this->loginWithGrants(['reports_sales', 'reports_payments']);
+        $settings = config(OSPOS::class)->settings;
+
+        foreach (['summary_sales', 'summary_payments', 'detailed_sales'] as $report) {
+            $body = $this->get("/reports/{$report}")->getBody();
+            $this->assertStringContainsString('let start_date = "' . date('Y-m-01') . '"', $body);
+            $this->assertStringContainsString('let end_date = "' . date('Y-m-d') . '"', $body);
+            $this->assertStringContainsString('"startDate": "' . date($settings['dateformat'], strtotime(date('Y-m-01'))) . '"', $body);
+        }
+
+        config(OSPOS::class)->settings['date_or_time_format'] = '1';
+        $body = $this->get('/reports/summary_sales')->getBody();
+        config(OSPOS::class)->update_settings();
+
+        $this->assertStringContainsString('let start_date = "' . date('Y-m-01 00:00:00') . '"', $body);
+        $this->assertStringContainsString('"startDate": "' . date($settings['dateformat'] . ' ' . $settings['timeformat'], strtotime(date('Y-m-01'))) . '"', $body);
+    }
+
+    private function loginWithGrants(array $reportGrants): void
+    {
+        $grants = array_map(static fn (string $grant): array => ['permission_id' => $grant, 'menu_group' => '--'], $reportGrants);
+        $this->loginAs($this->createNonAdminEmployee(['grants' => [['permission_id' => 'reports', 'menu_group' => 'home'], ...$grants]]));
+    }
 }

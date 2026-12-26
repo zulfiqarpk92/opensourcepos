@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Összes',
     'authority'                               => '',
+    'business_reports'                        => '',
     'canceled'                                => '',
     'categories'                              => 'Kategóriák',
     'categories_summary_report'               => 'Kategóriák összegző riport',

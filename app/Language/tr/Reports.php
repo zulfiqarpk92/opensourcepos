@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Tümü',
     'authority'                               => 'Yetki',
+    'business_reports'                        => '',
     'canceled'                                => 'İptal edildi',
     'categories'                              => 'Kategoriler',
     'categories_summary_report'               => 'Kategori Özet Raporu',

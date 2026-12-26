@@ -747,16 +747,21 @@ The source method names are in `rayyancctv:application/controllers/Reports.php`.
 **Description:** Commit `0a2da8852`. Report date pickers default to the current month; prepare the listing section for the new reports.
 
 **Acceptance criteria:**
-- [ ] Every date-input page opens with the first day of the current month to today
-- [ ] The listing has a section for the fork's reports (links are added by T33–T39)
+- [x] Every date-input page opens with the first day of the current month to today
+- [x] The listing has a section for the fork's reports (links are added by T33–T39)
 
 **Verification:**
-- [ ] `ReportsControllerTest`: `testGetDateInput_DefaultsToCurrentMonth`
-- [ ] SV
+- [x] `ReportsControllerTest`: `testGetDateInput_DefaultsToCurrentMonth`
+- [x] SV. Full suite 26 Dec 2026: 6010 tests, 10356 assertions, 0 failures
 
 **Dependencies:** Checkpoint 5
 **Files likely touched:** `app/Controllers/Reports.php`, `app/Views/reports/date_input.php`, `app/Views/partial/daterangepicker.php`, `app/Views/reports/listing.php`
 **Estimated scope:** S
+
+**Notes:** The shared date picker opens on the current month, so the sales, receivings, expenses and cash-up lists do too, as in the fork. Items and warranties keep all dates.
+The date-and-time mode also starts on the first of the month (the fork missed it), and its "Today" preset no longer repeats the date.
+The "Business Reports" panel shows only when the employee may open one of its reports.
+The fork's stock type filter (same source commit) is added in its own commit.
 
 ## Task 33: Daily summary (store / lab / x-ray)
 
