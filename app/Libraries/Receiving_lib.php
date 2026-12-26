@@ -418,7 +418,7 @@ class Receiving_lib
     {
         $extended_quantity = bcmul($quantity, $receivingQuantity);
         $total = bcmul($extended_quantity, $price);
-        $discount_amount = $discount;
+        $discount_amount = ($quantity <=> 0.0) * abs($discount);
 
         if ($discountType == PERCENT) {
             $discount_fraction = bcdiv($discount, 100);

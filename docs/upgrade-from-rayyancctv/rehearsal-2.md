@@ -76,3 +76,10 @@ statement has no meaningful balance.
 | 2020-01-01 to 2026-12-31 | 834 | 3,359,699.98 | equal |
 
 The queries of T33, T34 and T37 to T39 also run with `ONLY_FULL_GROUP_BY`.
+
+## Notes from the review before Checkpoint 7
+
+- A returned receiving line with a fixed discount counted the discount twice (100 less 10 was 90 when bought and -110 when returned). Fixed in the register, the reports and the
+  supplier balance. No stored return has such a discount, so no figure above changes.
+- The daily summary leaves out cash rounding, as the fork's did. This only matters if the shop starts to round cash; it has the same number of decimals for cash and other payments and no
+  rounding rows.

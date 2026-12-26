@@ -927,7 +927,10 @@ Line descriptions are stored HTML-encoded by the register, so the text is search
 the profit ignored the pack size, and refreshing the row of a deleted receiving crashed (now 404).
 
 ## Checkpoint 7
-- [ ] All tests pass; `rehearsal-2.md` shows every new report matching the fork for the same ranges (differences explained)
+- [x] All tests pass; `rehearsal-2.md` shows every new report matching the fork for the same ranges (differences explained)
+
+**Notes:** Full suite 26 Dec 2026: 6067 tests, 10618 assertions, 0 failures. A separate review found two defects, both fixed: fixed discounts on returned receivings, and
+double-encoded comments on ledgers and statements. Later checkpoints need no stop: the owner asked on 26 Dec 2026 to continue and to be asked only about critical decisions.
 
 ---
 

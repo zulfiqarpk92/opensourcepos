@@ -9,6 +9,7 @@ use DateTimeImmutable;
  *
  * Documents are sales or receivings: ['id' => int, 'time' => string, 'amount' => string, ...].
  * Payments have the same three keys. Every other key is passed through to the entries.
+ * The forms store voucher, against and comment HTML-encoded, so the entries hold them decoded.
  */
 class Ledger_lib
 {
@@ -56,6 +57,10 @@ class Ledger_lib
     {
         $isDebit = (bccomp($row['amount'], '0', 2) >= 0) === $isDocument;
         $amount  = ltrim($row['amount'], '-');
+
+        foreach (array_intersect_key($row, ['voucher' => true, 'against' => true, 'comment' => true]) as $key => $text) {
+            $row[$key] = html_entity_decode((string) $text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        }
 
         return $row + [
             'date'       => substr($row['time'], 0, 10),

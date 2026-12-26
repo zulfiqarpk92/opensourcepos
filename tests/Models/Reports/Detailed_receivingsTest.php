@@ -57,6 +57,20 @@ final class Detailed_receivingsTest extends CIUnitTestCase
         $this->assertSame(1137.0, (float) $report->getSummaryData($inputs)['total']);
     }
 
+    public function testGetData_ReturnMirrorsFixedDiscount(): void
+    {
+        $line   = ['item_id' => $this->createTestItem(), 'receiving_quantity' => 1, 'item_unit_price' => 100, 'item_cost_price' => 100, 'discount' => 10, 'discount_type' => FIXED];
+        $bought = $this->addReceiving([['quantity_purchased' => 1] + $line]);
+        $return = $this->addReceiving([['quantity_purchased' => -1] + $line]);
+        $report = model(Detailed_receivings::class);
+
+        $report->create(['start_date' => '2031-04-01', 'end_date' => '2031-04-30']);
+
+        $this->assertSame(90.0, (float) $report->getDataByReceivingId((string) $bought)['total']);
+        $this->assertSame(-90.0, (float) $report->getDataByReceivingId((string) $return)['total']);
+        $this->assertSame(10.0, (float) $report->getDataByReceivingId((string) $return)['profit']);
+    }
+
     private function addReceiving(array $lines): int
     {
         $db = Database::connect();

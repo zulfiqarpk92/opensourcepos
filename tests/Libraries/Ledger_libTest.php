@@ -35,6 +35,17 @@ final class Ledger_libTest extends CIUnitTestCase
         );
     }
 
+    public function testBuild_DecodesStoredTexts(): void
+    {
+        $documents = [['id' => 1, 'time' => '2026-01-05 10:00:00', 'amount' => '10.00', 'voucher' => 'A&amp;B-12', 'comment' => 'Don&#039;t &lt;call&gt;']];
+        $payments  = [['id' => 2, 'time' => '2026-01-06 10:00:00', 'amount' => '10.00', 'against' => 'A&amp;B-12', 'comment' => null]];
+
+        [$document, $payment] = (new Ledger_lib())->build('0.00', $documents, $payments, '2026-01-01', '2026-01-31')['entries'];
+
+        $this->assertSame(['A&B-12', "Don't <call>"], [$document['voucher'], $document['comment']]);
+        $this->assertSame(['A&B-12', ''], [$payment['against'], $payment['comment']]);
+    }
+
     public function testBuild_PutsPaymentsAfterDocumentsOfTheSameDay(): void
     {
         $ledger = (new Ledger_lib())->build('0.00', [$this->row(10, '2031-02-01 12:00:00', '5.00'), $this->row(9, '2031-02-01 12:00:00', '5.00')], [$this->row(1, '2031-02-01 07:00:00', '10.00')], '2031-02-01', '2031-02-01');

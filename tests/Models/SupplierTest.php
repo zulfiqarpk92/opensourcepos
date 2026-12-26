@@ -55,4 +55,25 @@ final class SupplierTest extends CIUnitTestCase
         $this->assertSame('100.50', $supplier->getOutstandingBalance($supplierId, '2031-03-04 23:59:59'));
         $this->assertSame('0.00', $supplier->getOutstandingBalance(0));
     }
+
+    public function testGetOutstandingBalance_IsUnchangedByFullReturnOfDiscountedReceiving(): void
+    {
+        $db = Database::connect();
+        $db->table('people')->insert(['first_name' => 'Return', 'last_name' => 'Supplier']);
+        $supplierId = (int) $db->insertID();
+        $db->table('suppliers')->insert(['person_id' => $supplierId, 'company_name' => 'Return Supplier', 'init_balance' => '0']);
+        $itemId = $this->createTestItem();
+        $supplier = model(Supplier::class);
+
+        foreach ([10 => '930.00', -10 => '0.00'] as $quantity => $balance) {
+            $db->table('receivings')->insert(['receiving_time' => '2031-04-05 12:00:00', 'supplier_id' => $supplierId, 'employee_id' => 1, 'comment' => '']);
+            $receivingId = (int) $db->insertID();
+
+            foreach ([[90, 50, FIXED], [10, 20, PERCENT]] as $line => [$price, $discount, $type]) {
+                $db->table('receivings_items')->insert(['receiving_id' => $receivingId, 'item_id' => $itemId, 'line' => $line + 1, 'quantity_purchased' => $quantity, 'receiving_quantity' => 1, 'item_cost_price' => 0, 'item_unit_price' => $price, 'discount' => $discount, 'discount_type' => $type, 'item_location' => 1]);
+            }
+
+            $this->assertSame($balance, $supplier->getOutstandingBalance($supplierId));
+        }
+    }
 }
