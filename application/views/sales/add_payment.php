@@ -27,9 +27,11 @@
 
         <?php
         $payment_options = [
-                'Cash' => 'Cash',
-                'Discount' => 'Discount'
+                'Cash' => 'Cash'
         ];
+        if (!empty($change_discount)) {
+                $payment_options['Discount'] = 'Discount';
+        }
         $payment_type = 'Cash';
         ?>
         <div class="form-group form-group-sm">

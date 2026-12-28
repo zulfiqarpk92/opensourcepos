@@ -851,6 +851,16 @@ class Sale_lib
 			}
 		}
 
+		$discount_item = array(
+			'name' => $item_info->name,
+			'description' => $description != NULL ? $description : $item_info->description,
+			'category' => isset($item_info->category) ? $item_info->category : '',
+			'quantity' => $quantity,
+			'price' => $price,
+			'cost_price' => $cost_price
+		);
+		list($discount, $discount_type) = $this->limit_discount_to_profit($discount_item, $discount, $discount_type);
+
 		$total = $this->get_item_total($quantity, $price, $discount, $discount_type);
 		$discounted_total = $this->get_item_total($quantity, $price, $discount, $discount_type, TRUE);
 
@@ -888,6 +898,7 @@ class Sale_lib
 					'print_option' => $print_option_selected,
 					'stock_type' => $stock_type,
 					'item_type' => $item_type,
+					'category' => isset($item_info->category) ? $item_info->category : '',
 					'hsn_code' => $item_info->hsn_code,
 					'tax_category_id' => $item_info->tax_category_id
 				)
@@ -899,11 +910,14 @@ class Sale_lib
 		{
 			$line = &$items[$updatekey];
 			$line['quantity'] = $quantity;
+			$line['discount'] = $discount;
+			$line['discount_type'] = $discount_type;
 			$line['total'] = $total;
 			$line['discounted_total'] = $discounted_total;
 		}
 
 		$this->set_cart($items);
+		$this->reapply_profit_discount();
 
 		return TRUE;
 	}
@@ -978,15 +992,19 @@ class Sale_lib
 			$line['description'] = $description;
 			$line['serialnumber'] = $serialnumber;
 			$line['quantity'] = $quantity;
-			$line['discount'] = $discount;
+			$line['price'] = $price;
 			if(!is_null($discount_type))
 			{
 				$line['discount_type'] = $discount_type;
 			}
-			$line['price'] = $price;
+			list($discount, $limited_type) = $this->limit_discount_to_profit($line, $discount, $line['discount_type']);
+			$line['discount'] = $discount;
+			$line['discount_type'] = $limited_type;
 			$line['total'] = $this->get_item_total($quantity, $price, $discount, $line['discount_type']);
 			$line['discounted_total'] = $this->get_item_total($quantity, $price, $discount, $line['discount_type'], TRUE);
 			$this->set_cart($items);
+			$this->remember_profit_discount_base($line['line'], $discount, $line['discount_type']);
+			$this->reapply_profit_discount();
 		}
 
 		return FALSE;
@@ -1003,6 +1021,8 @@ class Sale_lib
 		}
 		unset($items[$line]);
 		$this->set_cart($items);
+		$this->forget_profit_discount_base($line);
+		$this->reapply_profit_discount();
 	}
 
 	public function return_entire_sale($receipt_sale_id)
@@ -1046,6 +1066,7 @@ class Sale_lib
 	{
 		$this->empty_cart();
 		$this->remove_customer();
+		$this->clear_profit_discount();
 
 		foreach($this->CI->Sale->get_sale_items_ordered($sale_id)->result() as $row)
 		{
@@ -1104,6 +1125,7 @@ class Sale_lib
 		$this->empty_payments();
 		$this->remove_customer();
 		$this->clear_cash_flags();
+		$this->clear_profit_discount();
 	}
 
 	public function clear_cash_flags()
@@ -1158,13 +1180,16 @@ class Sale_lib
 			// set a new discount only if the current one is 0
 			if($item['discount'] == 0.0)
 			{
-				$item['discount'] = $discount;
-				$item['total'] = $this->get_item_total($quantity, $price, $discount, $discount_type);
-				$item['discounted_total'] = $this->get_item_total($quantity, $price, $discount, $discount_type, TRUE);
+				list($limited_discount, $limited_type) = $this->limit_discount_to_profit($item, $discount, $discount_type);
+				$item['discount'] = $limited_discount;
+				$item['discount_type'] = $limited_type;
+				$item['total'] = $this->get_item_total($quantity, $price, $limited_discount, $limited_type);
+				$item['discounted_total'] = $this->get_item_total($quantity, $price, $limited_discount, $limited_type, TRUE);
 			}
 		}
 
 		$this->set_cart($items);
+		$this->reapply_profit_discount();
 	}
 
 	public function get_discount()
@@ -1329,6 +1354,275 @@ class Sale_lib
 		$rounded_total = $total;
 
 		return Rounding_mode::round_number($cash_rounding_code, $total, $cash_decimals);
+	}
+
+	public function is_discount_excluded_item($item)
+	{
+		$haystack = strtolower(
+			(isset($item['name']) ? $item['name'] : '') . ' ' .
+			(isset($item['description']) ? $item['description'] : '') . ' ' .
+			(isset($item['category']) ? $item['category'] : '')
+		);
+
+		return (strpos($haystack, 'service') !== FALSE) || (strpos($haystack, 'installation') !== FALSE);
+	}
+
+	public function get_line_cost_total($item)
+	{
+		$quantity = isset($item['quantity']) ? (float)$item['quantity'] : 0;
+		$cost_price = isset($item['cost_price']) ? (float)$item['cost_price'] : 0;
+
+		return bcmul(abs($quantity), $cost_price);
+	}
+
+	public function get_line_remaining_profit($item)
+	{
+		if(!isset($item['quantity']) || (float)$item['quantity'] <= 0)
+		{
+			return 0;
+		}
+
+		$discounted_total = $this->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], TRUE);
+		$profit = bcsub($discounted_total, $this->get_line_cost_total($item));
+
+		return ((float)$profit > 0) ? $profit : 0;
+	}
+
+	public function limit_discount_to_profit($item, $discount, $discount_type)
+	{
+		$discount = ($discount === NULL || $discount === '') ? 0 : $discount;
+		$discount_type = ($discount_type === NULL || $discount_type === '') ? PERCENT : $discount_type;
+
+		if($this->is_discount_excluded_item($item) || !isset($item['quantity']) || (float)$item['quantity'] <= 0)
+		{
+			return array(0, $discount_type);
+		}
+
+		$selling_total = bcmul($item['quantity'], $item['price']);
+		$max_discount = bcsub($selling_total, $this->get_line_cost_total($item));
+		if((float)$max_discount < 0)
+		{
+			$max_discount = 0;
+		}
+
+		$requested = $this->get_item_discount($item['quantity'], $item['price'], $discount, $discount_type);
+		if((float)$requested <= (float)$max_discount)
+		{
+			return array($discount, $discount_type);
+		}
+
+		if($discount_type == PERCENT)
+		{
+			if((float)$selling_total <= 0)
+			{
+				return array(0, PERCENT);
+			}
+
+			$percent = bcmul(bcdiv($max_discount, $selling_total, 6), 100);
+
+			return array(round($percent, totals_decimals(), PHP_ROUND_HALF_UP), PERCENT);
+		}
+
+		return array(round($max_discount, totals_decimals(), PHP_ROUND_HALF_UP), FIXED);
+	}
+
+	public function get_profit_summary()
+	{
+		$profit = 0;
+		$max_discount = 0;
+
+		foreach($this->get_cart() as $item)
+		{
+			$quantity = isset($item['quantity']) ? $item['quantity'] : 0;
+			$discount = isset($item['discount']) ? $item['discount'] : 0;
+			$discount_type = isset($item['discount_type']) ? $item['discount_type'] : PERCENT;
+			$discounted_total = $this->get_item_total($quantity, $item['price'], $discount, $discount_type, TRUE);
+			$line_profit = bcsub($discounted_total, bcmul($quantity, isset($item['cost_price']) ? $item['cost_price'] : 0));
+			$profit = bcadd($profit, $line_profit);
+
+			if(!$this->is_discount_excluded_item($item))
+			{
+				$max_discount = bcadd($max_discount, $this->get_line_remaining_profit($item));
+			}
+		}
+
+		$applied = $this->get_profit_discount_amount();
+
+		return array(
+			'profit' => $profit,
+			'max_discount' => bcadd($max_discount, $applied),
+			'applied_discount' => $applied
+		);
+	}
+
+	public function get_profit_discount_amount()
+	{
+		$amount = $this->CI->session->userdata('profit_discount_amount');
+
+		return ($amount === NULL || $amount === '') ? 0 : $amount;
+	}
+
+	public function apply_profit_discount($requested_amount)
+	{
+		$requested_amount = (float)$requested_amount;
+		if($requested_amount < 0)
+		{
+			$requested_amount = 0;
+		}
+
+		$this->restore_profit_discount_bases();
+
+		if($requested_amount == 0)
+		{
+			$this->clear_profit_discount();
+
+			return array(
+				'applied' => 0,
+				'max_discount' => $this->get_profit_summary()['max_discount'],
+				'requested' => 0
+			);
+		}
+
+		$items = $this->get_cart();
+		$bases = array();
+		foreach($items as $line => $item)
+		{
+			$bases[$line] = array(
+				'discount' => $item['discount'],
+				'discount_type' => $item['discount_type']
+			);
+		}
+
+		$eligible = array();
+		foreach($items as $line => $item)
+		{
+			if($this->is_discount_excluded_item($item))
+			{
+				continue;
+			}
+
+			$remaining = $this->get_line_remaining_profit($item);
+			if((float)$remaining > 0)
+			{
+				$eligible[] = array('line' => $line, 'profit' => (float)$remaining);
+			}
+		}
+
+		usort($eligible, function($a, $b)
+		{
+			if($a['profit'] == $b['profit'])
+			{
+				return $a['line'] - $b['line'];
+			}
+
+			return ($a['profit'] < $b['profit']) ? 1 : -1;
+		});
+
+		$max_discount = 0;
+		foreach($eligible as $row)
+		{
+			$max_discount += $row['profit'];
+		}
+
+		$to_apply = min($requested_amount, $max_discount);
+		$left = $to_apply;
+		$applied = 0;
+
+		foreach($eligible as $row)
+		{
+			if($left <= 0)
+			{
+				break;
+			}
+
+			$take = min($row['profit'], $left);
+			$item = &$items[$row['line']];
+			$existing = $this->get_item_discount($item['quantity'], $item['price'], $item['discount'], $item['discount_type']);
+			$item['discount'] = round($existing + $take, totals_decimals(), PHP_ROUND_HALF_UP);
+			$item['discount_type'] = FIXED;
+			$item['total'] = $this->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type']);
+			$item['discounted_total'] = $this->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], TRUE);
+			unset($item);
+
+			$left -= $take;
+			$applied += $take;
+		}
+
+		$this->set_cart($items);
+		$this->CI->session->set_userdata('profit_discount_bases', $bases);
+		$this->CI->session->set_userdata('profit_discount_amount', round($applied, totals_decimals(), PHP_ROUND_HALF_UP));
+		$this->CI->session->set_userdata('profit_discount_requested', round($requested_amount, totals_decimals(), PHP_ROUND_HALF_UP));
+
+		return array(
+			'applied' => round($applied, totals_decimals(), PHP_ROUND_HALF_UP),
+			'max_discount' => round($max_discount, totals_decimals(), PHP_ROUND_HALF_UP),
+			'requested' => round($requested_amount, totals_decimals(), PHP_ROUND_HALF_UP)
+		);
+	}
+
+	public function reapply_profit_discount()
+	{
+		$requested = $this->CI->session->userdata('profit_discount_requested');
+		if($requested === NULL || $requested === '' || (float)$requested <= 0)
+		{
+			return;
+		}
+
+		$this->apply_profit_discount($requested);
+	}
+
+	public function clear_profit_discount()
+	{
+		$this->CI->session->unset_userdata('profit_discount_bases');
+		$this->CI->session->unset_userdata('profit_discount_amount');
+		$this->CI->session->unset_userdata('profit_discount_requested');
+	}
+
+	private function restore_profit_discount_bases()
+	{
+		$bases = $this->CI->session->userdata('profit_discount_bases');
+		if(empty($bases) || !is_array($bases))
+		{
+			return;
+		}
+
+		$items = $this->get_cart();
+		foreach($items as $line => &$item)
+		{
+			if(isset($bases[$line]))
+			{
+				$item['discount'] = $bases[$line]['discount'];
+				$item['discount_type'] = $bases[$line]['discount_type'];
+				$item['total'] = $this->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type']);
+				$item['discounted_total'] = $this->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], TRUE);
+			}
+		}
+		unset($item);
+		$this->set_cart($items);
+	}
+
+	private function remember_profit_discount_base($line, $discount, $discount_type)
+	{
+		$bases = $this->CI->session->userdata('profit_discount_bases');
+		if(empty($bases) || !is_array($bases))
+		{
+			return;
+		}
+
+		$bases[$line] = array('discount' => $discount, 'discount_type' => $discount_type);
+		$this->CI->session->set_userdata('profit_discount_bases', $bases);
+	}
+
+	private function forget_profit_discount_base($line)
+	{
+		$bases = $this->CI->session->userdata('profit_discount_bases');
+		if(empty($bases) || !is_array($bases) || !isset($bases[$line]))
+		{
+			return;
+		}
+
+		unset($bases[$line]);
+		$this->CI->session->set_userdata('profit_discount_bases', $bases);
 	}
 }
 

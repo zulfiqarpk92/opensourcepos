@@ -89,6 +89,15 @@ class Sales extends Secure_Controller
 
         $data['items_module_allowed'] = $this->Employee->has_grant('items', $this->Employee->get_logged_in_employee_info()->person_id);
         $data['change_price'] = $this->Employee->has_grant('sales_change_price', $this->Employee->get_logged_in_employee_info()->person_id);
+        $data['change_discount'] = $this->_can_give_discount();
+        $profit_summary = $this->sale_lib->get_profit_summary();
+        $data['sale_profit'] = $profit_summary['profit'];
+        $data['max_discount'] = $profit_summary['max_discount'];
+        $data['applied_profit_discount'] = $profit_summary['applied_discount'];
+
+        if ($data['change_discount']) {
+            $data['payment_options']['Discount'] = 'Discount';
+        }
 
         $invoice_number = $this->sale_lib->get_invoice_number();
 
@@ -583,6 +592,14 @@ class Sales extends Secure_Controller
         $item_location = $this->input->post('location');
         $discounted_total = $this->input->post('discounted_total') != '' ? $this->input->post('discounted_total') : NULL;
 
+        if (!$this->_can_give_discount()) {
+            $cart = $this->sale_lib->get_cart();
+            if (isset($cart[$item_id])) {
+                $discount = $cart[$item_id]['discount'];
+                $discount_type = $cart[$item_id]['discount_type'];
+            }
+        }
+
         if ($this->form_validation->run() != FALSE) {
             $this->sale_lib->edit_item($item_id, $description, $serialnumber, $quantity, $discount, $discount_type, $price, $discounted_total);
         } else {
@@ -590,6 +607,33 @@ class Sales extends Secure_Controller
         }
 
         $data['warning'] = $this->sale_lib->out_of_stock($this->sale_lib->get_item_id($item_id), $item_location);
+
+        $this->_reload($data);
+    }
+
+    public function apply_profit_discount()
+    {
+        $data = array();
+
+        if (!$this->_can_give_discount()) {
+            $data['error'] = $this->lang->line('sales_discount_permission_denied');
+            $this->_reload($data);
+            return;
+        }
+
+        $requested = parse_decimals($this->input->post('profit_discount'));
+        if ($requested === '' || $requested === NULL || !is_numeric($requested) || $requested < 0) {
+            $data['error'] = $this->lang->line('sales_discount_invalid_amount');
+            $this->_reload($data);
+            return;
+        }
+
+        $result = $this->sale_lib->apply_profit_discount($requested);
+        if ((float)$result['requested'] > (float)$result['applied']) {
+            $data['warning'] = $this->lang->line('sales_discount_limited_to_profit', to_currency($result['applied']));
+        } else {
+            $data['success'] = $this->lang->line('sales_discount_applied');
+        }
 
         $this->_reload($data);
     }
@@ -931,6 +975,20 @@ class Sales extends Secure_Controller
             // assuming these are mistakes introduced at sale time.
             // This is now done in models/Sale.php
 
+            if ($payment_type == 'Discount' && !$this->_can_give_discount()) {
+                $existing_is_discount = FALSE;
+                foreach ($this->Sale->get_sale_payments($sale_id)->result() as $existing_payment) {
+                    if ((int)$existing_payment->payment_id === (int)$payment_id && $existing_payment->payment_type == 'Discount') {
+                        $existing_is_discount = TRUE;
+                        break;
+                    }
+                }
+                if (!$existing_is_discount) {
+                    echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('sales_discount_permission_denied'), 'id' => $sale_id));
+                    return;
+                }
+            }
+
             $payments[] = array('payment_id' => $payment_id, 'payment_type' => $payment_type, 'payment_amount' => $payment_amount, 'cash_refund' => $cash_refund, 'employee_id' => $employee_id);
         }
 
@@ -939,6 +997,10 @@ class Sales extends Secure_Controller
         $payment_type = $this->input->post('payment_type_new');
 
         if ($payment_type != PAYMENT_TYPE_UNASSIGNED && $payment_amount <> 0) {
+            if ($payment_type == 'Discount' && !$this->_can_give_discount()) {
+                echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('sales_discount_permission_denied'), 'id' => $sale_id));
+                return;
+            }
             $payments[] = array('payment_id' => $payment_id, 'payment_type' => $payment_type, 'payment_amount' => $payment_amount, 'cash_refund' => 0.00, 'employee_id' => $employee_id);
         }
 
@@ -1139,9 +1201,13 @@ class Sales extends Secure_Controller
         }
 
         $data['payments'] = array();
+        $has_discount_payment = FALSE;
         foreach ($this->Sale->get_sale_payments($sale_id)->result() as $payment) {
             foreach (get_object_vars($payment) as $property => $value) {
                 $payment->$property = $this->xss_clean($value);
+            }
+            if ($payment->payment_type == 'Discount') {
+                $has_discount_payment = TRUE;
             }
             $data['payments'][] = $payment;
         }
@@ -1153,7 +1219,9 @@ class Sales extends Secure_Controller
 
         // don't allow gift card to be a payment option in a sale transaction edit because it's a complex change
         $new_payment_options = $this->xss_clean($this->Sale->get_payment_options(FALSE));
-        $new_payment_options['Discount'] = 'Discount';
+        if ($this->_can_give_discount() || $has_discount_payment) {
+            $new_payment_options['Discount'] = 'Discount';
+        }
         $data['payment_options'] = $new_payment_options;
 
         // Set up a slightly modified list of payment types for new payment entry
@@ -1416,10 +1484,15 @@ class Sales extends Secure_Controller
         }
         $data['sale_info'] = $info;
         $data['balance'] = $info->amount_due - $cash_total;
+        $data['change_discount'] = $this->_can_give_discount();
         if ($this->input->post('add_payment')) {
             $payment_amount = $this->input->post('payment_amount');
             $payment_id = 0;
             if ($payment_amount) {
+                if ($this->input->post('payment_type') == 'Discount' && !$this->_can_give_discount()) {
+                    echo json_encode(array('success' => FALSE, 'message' => $this->lang->line('sales_discount_permission_denied'), 'id' => $sale_id));
+                    return;
+                }
                 if ($payment_amount > $data['balance']) {
                     echo json_encode(array(
                         'success' => FALSE,
@@ -1540,12 +1613,29 @@ class Sales extends Secure_Controller
                     }
                 }
             } else {
-                $amount_tendered = $this->input->post('amount_tendered');
-                $this->sale_lib->add_payment($payment_type, $amount_tendered);
+                if ($payment_type == 'Discount' && !$this->_can_give_discount()) {
+                    $data['error'] = $this->lang->line('sales_discount_permission_denied');
+                } else {
+                    $amount_tendered = $this->input->post('amount_tendered');
+                    if ($payment_type == 'Discount') {
+                        $max_discount = $this->sale_lib->get_profit_summary()['max_discount'];
+                        if ((float)$amount_tendered > (float)$max_discount) {
+                            $data['error'] = $this->lang->line('sales_discount_exceeds_profit', to_currency($max_discount));
+                            $this->_reload($data);
+                            return;
+                        }
+                    }
+                    $this->sale_lib->add_payment($payment_type, $amount_tendered);
+                }
             }
         }
 
         $this->_reload($data);
+    }
+
+    private function _can_give_discount()
+    {
+        return $this->Employee->has_grant('sales_discount', $this->Employee->get_logged_in_employee_info()->person_id);
     }
 }
 

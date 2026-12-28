@@ -211,12 +211,25 @@ if(isset($success))
                 </td>
 
                 <td class="w-120">
+                  <?php
+                  if(!empty($change_discount))
+                  {
+                  ?>
                   <div class="input-group">
                     <?php echo form_input(array('name'=>'discount', 'class'=>'form-control input-sm', 'value'=>$item['discount'], 'tabindex'=>++$tabindex, 'onClick'=>'this.select();')); ?>
                     <span class="input-group-btn">
                       <?php echo form_checkbox(array('id'=>'discount_toggle', 'name'=>'discount_toggle', 'value'=>1, 'data-toggle'=>"toggle",'data-size'=>'small', 'data-onstyle'=>'success', 'data-on'=>'<b>'.$this->config->item('currency_symbol').'</b>', 'data-off'=>'<b>%</b>', 'data-line'=>$line, 'checked'=>$item['discount_type'])); ?>
                     </span>
                   </div>
+                  <?php
+                  }
+                  else
+                  {
+                    echo ($item['discount_type'] == FIXED) ? to_currency($item['discount']) : $item['discount'] . '%';
+                    echo form_hidden('discount', $item['discount']);
+                    echo form_hidden('discount_type', $item['discount_type']);
+                  }
+                  ?>
                 </td>
 
                 <td>
@@ -463,6 +476,44 @@ if(isset($success))
 				<th style="width: 45%; text-align: right;"><span id="sale_total"><?php echo to_currency($total); ?></span></th>
 			</tr>
 		</table>
+
+		<?php
+		if(!empty($change_discount) && count($cart) > 0)
+		{
+		?>
+			<div id="profit_discount_box" style="margin-top: 10px;">
+				<button type="button" class="btn btn-default btn-sm" id="profit_discount_toggle">
+					<span class="glyphicon glyphicon-stats">&nbsp;</span><?php echo $this->lang->line('sales_profit_discount'); ?>
+				</button>
+				<div id="profit_discount_details" style="display: none; margin-top: 8px;">
+					<table class="sales_table_100">
+						<tr>
+							<th style="width: 55%;"><?php echo $this->lang->line('sales_profit'); ?></th>
+							<th style="width: 45%; text-align: right;"><?php echo to_currency($sale_profit); ?></th>
+						</tr>
+						<tr>
+							<th style="width: 55%;"><?php echo $this->lang->line('sales_max_discount'); ?></th>
+							<th style="width: 45%; text-align: right;"><?php echo to_currency($max_discount); ?></th>
+						</tr>
+					</table>
+				</div>
+				<?php echo form_open($controller_name."/apply_profit_discount", array('id'=>'apply_profit_discount_form', 'class'=>'form-horizontal', 'style'=>'margin-top: 8px;')); ?>
+					<table class="sales_table_100">
+						<tr>
+							<td style="width: 40%;"><?php echo $this->lang->line('sales_total_discount'); ?></td>
+							<td style="width: 35%;">
+								<?php echo form_input(array('name'=>'profit_discount', 'id'=>'profit_discount', 'class'=>'form-control input-sm', 'value'=>to_currency_no_money($applied_profit_discount), 'onClick'=>'this.select();')); ?>
+							</td>
+							<td style="width: 25%; text-align: right;">
+								<button type="submit" class="btn btn-primary btn-sm" id="apply_profit_discount_button"><?php echo $this->lang->line('sales_apply_discount'); ?></button>
+							</td>
+						</tr>
+					</table>
+				<?php echo form_close(); ?>
+			</div>
+		<?php
+		}
+		?>
 
 		<?php
 		// Only show this part if there are Items already in the sale.
@@ -946,6 +997,20 @@ $(document).ready(function()
 		var input = $("<input>").attr("type", "hidden").attr("name", "discount_type").val(($(this).prop('checked'))?1:0);
 		$('#cart_'+ $(this).attr('data-line')).append($(input));
 		$('#cart_'+ $(this).attr('data-line')).submit();
+	});
+
+	$("#profit_discount_toggle").click(function()
+	{
+		$("#profit_discount_details").toggle();
+	});
+
+	$("#profit_discount").keypress(function(event)
+	{
+		if(event.which == 13)
+		{
+			$('#apply_profit_discount_form').submit();
+			return false;
+		}
 	});
 });
 
